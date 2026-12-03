@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
  * The polling interval: the one the user picked while the UI is visible, and a slower one (at
  * least [INTERVAL_SERVICE_INDEX]) in alarm mode while the app is in the background.
  */
-object TimeIntervalManager {
+object TimeIntervalManager : PollingIntervals {
     private const val DEFAULT_INTERVAL_INDEX = 2
     private const val INTERVAL_SERVICE_INDEX = 4
 
@@ -34,27 +34,20 @@ object TimeIntervalManager {
 
     private var isAlarmMode = false
 
-    /** The intervals the user can pick from, such as "10 secs". */
-    val options: List<String> by lazy { intervals.map { it.toString() } }
+    override val options: List<String> by lazy { intervals.map { it.toString() } }
 
     private val _selectedIndex = MutableStateFlow(getSelectedIndex())
 
-    /** The index in [options] of the interval in effect. */
-    val selectedIndex: StateFlow<Int> = _selectedIndex.asStateFlow()
+    override val selectedIndex: StateFlow<Int> = _selectedIndex.asStateFlow()
 
     private val _selection = MutableStateFlow(intervals[getSelectedIndex()].toString())
 
-    /** The interval in effect, such as "10 secs". */
-    val selection: StateFlow<String> = _selection.asStateFlow()
+    override val selection: StateFlow<String> = _selection.asStateFlow()
 
     // Like the RxJava PublishSubject it replaces: no replay, and nothing is kept without collectors.
     private val _intervalUpdates = MutableSharedFlow<Boolean>(extraBufferCapacity = 8)
 
-    /**
-     * Emits when the polling interval should be re-applied. The value is true when providers
-     * should fetch immediately.
-     */
-    val intervalUpdates: SharedFlow<Boolean> = _intervalUpdates.asSharedFlow()
+    override val intervalUpdates: SharedFlow<Boolean> = _intervalUpdates.asSharedFlow()
 
     fun setAlarmMode(enabled: Boolean) {
         isAlarmMode = enabled
@@ -66,8 +59,7 @@ object TimeIntervalManager {
         _intervalUpdates.tryEmit(true)
     }
 
-    /** Makes the interval at [index] in [options] the user's choice. */
-    fun select(index: Int) {
+    override fun select(index: Int) {
         if (index == getSelectedIndex()) return
         selectedIntervalIndexUser = index.coerceIn(0, intervals.lastIndex)
         Prefs.saveInterval(App.context(), intervals[selectedIntervalIndexUser].to(TimeUnit.MILLISECONDS))
@@ -93,7 +85,7 @@ object TimeIntervalManager {
         maxOf(selectedIntervalIndexUser, INTERVAL_SERVICE_INDEX)
     }
 
-    fun getPollingInterval(): Long =
+    override fun getPollingInterval(): Long =
         if (!isAlarmMode && selectedIntervalIndexUser < 0) {
             if (prefIntervalMillis < 0) {
                 intervals[DEFAULT_INTERVAL_INDEX].to(TimeUnit.MILLISECONDS)

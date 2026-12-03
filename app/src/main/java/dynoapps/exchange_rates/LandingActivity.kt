@@ -16,19 +16,20 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.core.content.ContextCompat
 import dynoapps.exchange_rates.alarm.AlarmManager
-import dynoapps.exchange_rates.data.RatesHolder
 import dynoapps.exchange_rates.ui.compose.PickerDialog
 import dynoapps.exchange_rates.ui.compose.PickerDialogs
 import dynoapps.exchange_rates.ui.compose.setRatesContent
-import dynoapps.exchange_rates.util.RateUtils
 
 class LandingActivity : BaseServiceActivity() {
 
     private val viewModel: LandingViewModel by viewModels {
         viewModelFactory {
             initializer {
+                val container = App.getInstance().container
                 LandingViewModel(
-                    App.getInstance().container.sourcesRepository,
+                    container.ratesRepository,
+                    container.sourcesRepository,
+                    container.pollingIntervals,
                     sellLabel = getString(R.string.sell),
                     buyLabel = getString(R.string.buy),
                 )
@@ -44,11 +45,10 @@ class LandingActivity : BaseServiceActivity() {
         super.onCreate(savedInstanceState)
         setRatesContent {
             var openDialog by rememberSaveable { mutableStateOf<PickerDialog?>(null) }
-            val sources by viewModel.sources.collectAsStateWithLifecycle()
-            val selectedInterval by viewModel.selectedIntervalIndex.collectAsStateWithLifecycle()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
             LandingScreen(
-                rows = viewModel.rows,
-                intervalSelection = viewModel.intervalSelection,
+                rows = state.rows,
+                intervalSelection = state.intervalSelection,
                 onCardClick = ::openChart,
                 onCardLongClick = ::offerAlarm,
                 onMenuClick = ::showNavigationSheet,
@@ -58,9 +58,9 @@ class LandingActivity : BaseServiceActivity() {
             )
             PickerDialogs(
                 open = openDialog,
-                sources = sources,
+                sources = state.sources,
                 intervalOptions = viewModel.intervalOptions,
-                selectedInterval = selectedInterval,
+                selectedInterval = state.selectedIntervalIndex,
                 onSourcesApply = viewModel::setEnabledSources,
                 onIntervalApply = viewModel::selectInterval,
                 onClose = { openDialog = null },
@@ -75,7 +75,7 @@ class LandingActivity : BaseServiceActivity() {
 
     /** Opens the add-alarm dialog prefilled with the card's source, rate and current value. */
     private fun offerAlarm(rateType: Int, card: RateCardState) {
-        val rate = RateUtils.getRate(RatesHolder.getLatestEvent(card.sourceType)?.rates, rateType)
+        val rate = viewModel.latestRate(card.sourceType, rateType)
         AlarmManager.addAlarmDialog(
             activity = this,
             sourceType = card.sourceType,

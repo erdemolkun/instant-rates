@@ -1,24 +1,23 @@
 package dynoapps.exchange_rates
 
 import androidx.annotation.DrawableRes
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dynoapps.exchange_rates.data.CurrencySource
-import dynoapps.exchange_rates.data.RatesHolder
+import dynoapps.exchange_rates.data.RatesRepository
 import dynoapps.exchange_rates.data.SourcesRepository
+import dynoapps.exchange_rates.event.RatesEvent
 import dynoapps.exchange_rates.interfaces.ValueType
 import dynoapps.exchange_rates.model.rates.AvgRate
 import dynoapps.exchange_rates.model.rates.BaseRate
 import dynoapps.exchange_rates.model.rates.BuySellRate
 import dynoapps.exchange_rates.model.rates.IRate
-import dynoapps.exchange_rates.time.TimeIntervalManager
+import dynoapps.exchange_rates.time.PollingIntervals
 import dynoapps.exchange_rates.util.RateUtils
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 
 /** One card on the main screen: a source's buy, sell or average value for a rate type. */
 data class RateCardState(
@@ -38,91 +37,96 @@ data class RateRowState(
     val cards: List<RateCardState>,
 )
 
+/** Everything the main screen shows, including what its pickers need. */
+data class LandingUiState(
+    val rows: List<RateRowState>,
+    /** The polling interval, such as "10 secs". */
+    val intervalSelection: String,
+    /** Every source, for the source picker. */
+    val sources: List<CurrencySource>,
+    /** The index of the selected interval in [LandingViewModel.intervalOptions]. */
+    val selectedIntervalIndex: Int,
+)
+
 /**
- * State of the main screen: a row per rate type with a card per enabled source that provides it.
- * Starts the rate providers and keeps them in step with the source selection.
+ * State of the main screen: a row per rate type with a card per enabled source that provides it,
+ * built from [ratesRepository] and [sourcesRepository]. Polling is the repository's job, so this
+ * only shows its results.
+ *
+ * [formatValue] is replaced in tests, which run without Android resources.
  */
 class LandingViewModel(
+    private val ratesRepository: RatesRepository,
     private val sourcesRepository: SourcesRepository,
+    private val intervals: PollingIntervals,
     /** The words added to buy/sell card titles, such as "Altın.in Sell". */
     private val sellLabel: String,
     private val buyLabel: String,
+    private val formatValue: (value: Float, rateType: Int) -> String = RateUtils::valueToUI,
 ) : ViewModel() {
 
-    /** The latest rates per source type. */
-    private val latestRates = HashMap<Int, List<BaseRate>>()
+    val uiState: StateFlow<LandingUiState> = combine(
+        sourcesRepository.sources,
+        ratesRepository.latestRates,
+        intervals.selection,
+        intervals.selectedIndex,
+        ::toUiState,
+    ).stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
+        toUiState(
+            sourcesRepository.sources.value,
+            ratesRepository.latestRates.value,
+            intervals.selection.value,
+            intervals.selectedIndex.value,
+        ),
+    )
 
-    var rows: List<RateRowState> by mutableStateOf(emptyList())
-        private set
-
-    /** The polling interval, such as "10 secs". */
-    var intervalSelection: String by mutableStateOf(TimeIntervalManager.selection.value)
-        private set
-
-    /** Every source, for the source picker. */
-    val sources: StateFlow<List<CurrencySource>> = sourcesRepository.sources
-
-    /** The interval options and the selected one, for the interval picker. */
-    val intervalOptions: List<String> get() = TimeIntervalManager.options
-    val selectedIntervalIndex: StateFlow<Int> = TimeIntervalManager.selectedIndex
-
-    init {
-        ProvidersManager.startSources()
-
-        // Show the cached rates until the next fetch arrives.
-        for (source in sourcesRepository.sources.value) {
-            RatesHolder.getLatestEvent(source.type)?.let { latestRates[it.sourceType] = it.rates }
-        }
-        rows = buildRows()
-
-        // viewModelScope runs on the main thread, as the providers and screen state expect.
-        viewModelScope.launch {
-            // Skip the current value: the providers were just started with it.
-            sourcesRepository.sources.drop(1).collect {
-                ProvidersManager.startOrStopSources()
-                rows = buildRows()
-            }
-        }
-        viewModelScope.launch {
-            TimeIntervalManager.intervalUpdates.collect { immediateShort ->
-                ProvidersManager.refreshIntervals(immediateShort)
-            }
-        }
-        viewModelScope.launch {
-            TimeIntervalManager.selection.collect { intervalSelection = it }
-        }
-        viewModelScope.launch {
-            ProvidersManager.ratesEvents.collect { event ->
-                latestRates[event.sourceType] = event.rates
-                rows = buildRows()
-            }
-        }
-    }
+    /** The intervals the user can pick from. */
+    val intervalOptions: List<String> get() = intervals.options
 
     fun setEnabledSources(types: Set<Int>) {
         sourcesRepository.setEnabled(types)
     }
 
     fun selectInterval(index: Int) {
-        TimeIntervalManager.select(index)
+        intervals.select(index)
     }
 
-    private fun buildRows(): List<RateRowState> = ROWS.map { (rateType, icon, insetIcon) ->
-        val cards = sourcesRepository.sources.value
-            .filter { it.isEnabled && it.isRateSupported(rateType) }
-            .flatMap { source ->
-                val valueTypes = if (source.isAverage) {
-                    listOf(ValueType.AVG)
-                } else {
-                    listOf(ValueType.BUY, ValueType.SELL)
+    /** The latest rate of [rateType] from [sourceType], to prefill the add-alarm dialog. */
+    fun latestRate(sourceType: Int, rateType: Int): BaseRate? =
+        RateUtils.getRate(ratesRepository.latestRates.value[sourceType]?.rates, rateType)
+
+    private fun toUiState(
+        sources: List<CurrencySource>,
+        latestRates: Map<Int, RatesEvent<*>>,
+        intervalSelection: String,
+        selectedIntervalIndex: Int,
+    ) = LandingUiState(
+        rows = buildRows(sources, latestRates),
+        intervalSelection = intervalSelection,
+        sources = sources,
+        selectedIntervalIndex = selectedIntervalIndex,
+    )
+
+    private fun buildRows(sources: List<CurrencySource>, latestRates: Map<Int, RatesEvent<*>>): List<RateRowState> =
+        ROWS.map { (rateType, icon, insetIcon) ->
+            val cards = sources
+                .filter { it.isEnabled && it.isRateSupported(rateType) }
+                .flatMap { source ->
+                    val valueTypes = if (source.isAverage) listOf(ValueType.AVG) else listOf(ValueType.BUY, ValueType.SELL)
+                    valueTypes.map { valueType -> card(source, valueType, rateType, latestRates) }
                 }
-                valueTypes.map { valueType -> card(source, valueType, rateType) }
-            }
-        RateRowState(rateType, icon, insetIcon, cards)
-    }
+            RateRowState(rateType, icon, insetIcon, cards)
+        }
 
-    private fun card(source: CurrencySource, valueType: Int, rateType: Int): RateCardState {
-        val rate = RateUtils.getRate(latestRates[source.type], rateType)
+    private fun card(
+        source: CurrencySource,
+        valueType: Int,
+        rateType: Int,
+        latestRates: Map<Int, RatesEvent<*>>,
+    ): RateCardState {
+        val rate = RateUtils.getRate(latestRates[source.type]?.rates, rateType)
         val value: Float? = when {
             rate is BuySellRate && valueType == ValueType.SELL -> rate.valueSellReal
             rate is BuySellRate && valueType == ValueType.BUY -> rate.valueBuyReal
@@ -137,11 +141,14 @@ class LandingViewModel(
                 ValueType.BUY -> "${source.name} $buyLabel"
                 else -> source.name
             },
-            value = if (rate != null && value != null) rate.getFormatted(value) else "",
+            value = if (rate != null && value != null) formatValue(value, rate.rateType) else "",
         )
     }
 
     private companion object {
+        /** Keeps the flows running across a configuration change. */
+        const val STOP_TIMEOUT_MILLIS = 5_000L
+
         /** The rows in screen order: rate type, icon, and whether the icon is inset. */
         val ROWS = listOf(
             Triple(IRate.USD, R.drawable.ic_dollar, true),

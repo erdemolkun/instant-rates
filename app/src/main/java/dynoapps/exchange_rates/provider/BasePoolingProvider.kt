@@ -3,7 +3,6 @@ package dynoapps.exchange_rates.provider
 import android.os.Handler
 import android.os.Looper
 import androidx.annotation.VisibleForTesting
-import dynoapps.exchange_rates.App
 import dynoapps.exchange_rates.model.rates.BaseRate
 import dynoapps.exchange_rates.time.TimeIntervalManager
 import java.util.concurrent.atomic.AtomicBoolean
@@ -49,19 +48,16 @@ abstract class BasePoolingProvider<T : BaseRate>(
     @VisibleForTesting
     fun fetchBlocking(): List<T> = runBlocking { fetch() }
 
-    private val isEnabled: Boolean
-        get() = App.getInstance().container.sourcesRepository.source(sourceType)?.isEnabled == true
-
     override fun oneShot() {
         job(singleRun = true)
     }
 
-    override fun cancel() {
+    private fun cancel() {
         scope.coroutineContext.cancelChildren()
     }
 
     override fun start() {
-        if (!isEnabled || isWorking.get() || isStarted.get()) return
+        if (isWorking.get() || isStarted.get()) return
         Timber.tag(tag).i("Started")
         postWork(0)
         isStarted.set(true)
@@ -74,7 +70,7 @@ abstract class BasePoolingProvider<T : BaseRate>(
     }
 
     private fun fetchAgain(wasError: Boolean) {
-        if (!isEnabled || !isStarted.get()) return
+        if (!isStarted.get()) return
         val delay = if (wasError) {
             errorRetryDelay(errorCount, successCount)
         } else {
@@ -87,7 +83,6 @@ abstract class BasePoolingProvider<T : BaseRate>(
         // Stopped providers (e.g. non-alarm sources in the background) must stay stopped.
         if (!isStarted.get()) return
         cancelWorks()
-        if (!isEnabled) return
         postWork(if (immediateShort) 0 else TimeIntervalManager.getPollingInterval())
     }
 
@@ -107,13 +102,6 @@ abstract class BasePoolingProvider<T : BaseRate>(
         successCount++
         if (!isWorking.get()) return
         onResult(rates, sourceType)
-    }
-
-    override fun stopNonAlarmSources() {
-        val alarms = App.getInstance().provideAlarmsRepository().alarms.value
-        if (alarms.none { it.sourceType == sourceType && it.isEnabled }) {
-            stop()
-        }
     }
 
     private fun job(singleRun: Boolean) {

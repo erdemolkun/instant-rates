@@ -1,28 +1,34 @@
 package dynoapps.exchange_rates
 
 import androidx.annotation.ColorInt
-import dynoapps.exchange_rates.data.CurrencySource
-import dynoapps.exchange_rates.data.SourcesRepository
-import kotlinx.coroutines.flow.StateFlow
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.github.mikephil.charting.components.YAxis
 import com.github.mikephil.charting.data.Entry
 import com.github.mikephil.charting.data.LineData
 import com.github.mikephil.charting.data.LineDataSet
-import dynoapps.exchange_rates.data.RatesHolder
+import dynoapps.exchange_rates.data.CurrencySource
+import dynoapps.exchange_rates.data.RatesRepository
+import dynoapps.exchange_rates.data.SourcesRepository
 import dynoapps.exchange_rates.model.rates.AvgRate
 import dynoapps.exchange_rates.model.rates.BaseRate
 import dynoapps.exchange_rates.model.rates.BuySellRate
 import dynoapps.exchange_rates.model.rates.IRate
-import dynoapps.exchange_rates.time.TimeIntervalManager
+import dynoapps.exchange_rates.time.PollingIntervals
 import dynoapps.exchange_rates.util.RateUtils
 import kotlin.math.abs
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+/** Tells the chart to refresh: [version] changes with every added entry. */
+data class ChartUiState(
+    val version: Int,
+    /** The x value of the newest entry, which the chart keeps in view. */
+    val latestX: Float?,
+)
 
 /**
  * The live chart data of one rate type across all sources: one data set per average source, two
@@ -31,29 +37,28 @@ import kotlinx.coroutines.launch
  * visible time range.
  */
 class ChartViewModel(
+    private val ratesRepository: RatesRepository,
     private val sourcesRepository: SourcesRepository,
+    private val intervals: PollingIntervals,
     @IRate.RateDef val rateType: Int,
     sellLabel: String,
     buyLabel: String,
 ) : ViewModel() {
 
-    /** Changed in place; [version] tells the chart when. */
+    /** Changed in place; [chartState] tells the chart when. */
     val lineData = LineData()
 
     /** Chart x values are milliseconds since this time. */
     private var startMillis: Long = System.currentTimeMillis()
 
-    /** Increases with every added entry, so the chart knows to refresh. */
-    var version: Int by mutableIntStateOf(0)
-        private set
+    private val _chartState = MutableStateFlow(ChartUiState(version = 0, latestX = null))
 
-    /** The x value of the newest entry, which the chart keeps in view. */
-    var latestX: Float? by mutableStateOf(null)
-        private set
+    /** Changes with every entry added to [lineData], so the chart knows to refresh. */
+    val chartState: StateFlow<ChartUiState> = _chartState.asStateFlow()
 
     /** The time range the chart shows: [DATA_COUNT] polling intervals. */
     val visibleTimeMillis: Long
-        get() = TimeIntervalManager.getPollingInterval() * DATA_COUNT
+        get() = intervals.getPollingInterval() * DATA_COUNT
 
     init {
         for (source in sourcesRepository.sources.value) {
@@ -66,14 +71,15 @@ class ChartViewModel(
         }
 
         // Plot the cached rates, starting the time axis at the oldest of them.
+        val latestRates = ratesRepository.latestRates.value
         val cachedEvents = sourcesRepository.sources.value
             .filter { it.isEnabled }
-            .mapNotNull { RatesHolder.getLatestEvent(it.type) }
+            .mapNotNull { latestRates[it.type] }
         cachedEvents.minOfOrNull { it.fetchTime }?.let { startMillis = minOf(startMillis, it) }
         cachedEvents.forEach { add(it.rates, it.sourceType, it.fetchTime) }
 
         viewModelScope.launch {
-            ProvidersManager.ratesEvents.collect { event -> add(event.rates, event.sourceType, event.fetchTime) }
+            ratesRepository.rateEvents.collect { event -> add(event.rates, event.sourceType, event.fetchTime) }
         }
     }
 
@@ -81,15 +87,20 @@ class ChartViewModel(
     val sources: StateFlow<List<CurrencySource>> = sourcesRepository.sources
 
     /** The interval options and the selected one, for the interval picker. */
-    val intervalOptions: List<String> get() = TimeIntervalManager.options
-    val selectedIntervalIndex: StateFlow<Int> = TimeIntervalManager.selectedIndex
+    val intervalOptions: List<String> get() = intervals.options
+    val selectedIntervalIndex: StateFlow<Int> = intervals.selectedIndex
 
     fun setEnabledSources(types: Set<Int>) {
         sourcesRepository.setEnabled(types)
     }
 
     fun selectInterval(index: Int) {
-        TimeIntervalManager.select(index)
+        intervals.select(index)
+    }
+
+    /** Asks every polling source for new rates now. */
+    fun refresh() {
+        ratesRepository.refresh()
     }
 
     private fun add(rates: List<BaseRate>, sourceType: Int, fetchTimeMillis: Long) {
@@ -113,8 +124,7 @@ class ChartViewModel(
         if (abs(dataSet.xMin - dataSet.xMax) > visibleTimeMillis * 3 && dataSet.entryCount > DATA_COUNT) {
             dataSet.removeEntry(0)
         }
-        latestX = newX
-        version++
+        _chartState.update { ChartUiState(version = it.version + 1, latestX = newX) }
     }
 
     private fun createDataSet(@ColorInt color: Int, name: String): LineDataSet<Nothing?> =

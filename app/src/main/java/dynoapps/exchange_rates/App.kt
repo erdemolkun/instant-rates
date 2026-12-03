@@ -22,9 +22,11 @@ class App : Application() {
         // Release builds plant no tree, so they log nothing.
         if (BuildConfig.DEBUG) Timber.plant(Timber.DebugTree())
         // Start observing the alarms now, so their list is current before the app can first go to
-        // the background and decide whether to start the polling service.
+        // the background and decide whether to start the polling service. Starting the alarm
+        // checker also creates the rates repository, so the checker sees every fetch.
         container.alarmsRepository
-        registerActivityLifecycleCallbacks(AppVisibilityTracker())
+        container.alarmChecker
+        registerActivityLifecycleCallbacks(AppVisibilityTracker(container))
     }
 
     companion object {

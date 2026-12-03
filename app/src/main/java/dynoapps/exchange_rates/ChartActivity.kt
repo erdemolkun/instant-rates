@@ -25,8 +25,11 @@ class ChartActivity : BaseActivity() {
     private val viewModel: ChartViewModel by viewModels {
         viewModelFactory {
             initializer {
+                val container = App.getInstance().container
                 ChartViewModel(
-                    App.getInstance().container.sourcesRepository,
+                    container.ratesRepository,
+                    container.sourcesRepository,
+                    container.pollingIntervals,
                     rateType,
                     getString(R.string.sell),
                     getString(R.string.buy),
@@ -74,7 +77,7 @@ class ChartActivity : BaseActivity() {
 
     /** Asks every source for new rates; the indicator shows for a second. */
     private fun refresh() {
-        ProvidersManager.triggerUpdate()
+        viewModel.refresh()
         isRefreshing = true
         lifecycleScope.launch {
             delay(1_000)

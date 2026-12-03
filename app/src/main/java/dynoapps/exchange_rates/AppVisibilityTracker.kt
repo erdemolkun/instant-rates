@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.core.content.ContextCompat
+import dynoapps.exchange_rates.data.PollingMode
 import dynoapps.exchange_rates.service.RatePollingService
 import dynoapps.exchange_rates.time.TimeIntervalManager
 import timber.log.Timber
@@ -19,7 +20,7 @@ import timber.log.Timber
  * service. It also covers pressing back on the root activity, which on Android 12+ moves the task
  * to the back instead of destroying the activity.
  */
-internal class AppVisibilityTracker : Application.ActivityLifecycleCallbacks {
+internal class AppVisibilityTracker(private val container: AppContainer) : Application.ActivityLifecycleCallbacks {
 
     private var startedActivities = 0
 
@@ -36,27 +37,24 @@ internal class AppVisibilityTracker : Application.ActivityLifecycleCallbacks {
     private fun onAppForeground(context: Context) {
         context.stopService(Intent(context, RatePollingService::class.java))
         TimeIntervalManager.setAlarmMode(false)
-        if (ProvidersManager.pollingSources != null) {
-            ProvidersManager.startOrStopSources()
-        }
+        container.ratesRepository.setPollingMode(PollingMode.Foreground)
     }
 
     private fun onAppBackground(context: Context) {
-        val pollingSources = ProvidersManager.pollingSources
-        if (pollingSources == null || !App.getInstance().provideAlarmsRepository().hasAnyActive()) {
-            ProvidersManager.stopAll()
+        if (!container.alarmsRepository.hasAnyActive()) {
+            container.ratesRepository.setPollingMode(PollingMode.Stopped)
             return
         }
 
         TimeIntervalManager.setAlarmMode(true)
-        pollingSources.forEach { it.stopNonAlarmSources() }
+        container.ratesRepository.setPollingMode(PollingMode.AlarmsOnly)
         try {
             ContextCompat.startForegroundService(context, Intent(context, RatePollingService::class.java))
         } catch (e: IllegalStateException) {
             // ForegroundServiceStartNotAllowedException on Android 12+ if the system no longer
             // considers the app as leaving a visible state. Alarms then only fire while open.
             Timber.tag(TAG).e(e, "Starting the polling service failed")
-            ProvidersManager.stopAll()
+            container.ratesRepository.setPollingMode(PollingMode.Stopped)
         }
     }
 

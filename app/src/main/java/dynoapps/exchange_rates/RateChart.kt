@@ -1,5 +1,7 @@
 package dynoapps.exchange_rates
 
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize
@@ -37,6 +39,7 @@ fun RateChart(viewModel: ChartViewModel, contentDescription: String, modifier: M
     val background = RatesTheme.colors.card.toArgb()
     val textColor = Color.Black.toArgb()
     val handled = remember { HandledVersion() }
+    val chartState by viewModel.chartState.collectAsStateWithLifecycle()
     LineChart(
         data = viewModel.lineData,
         modifier = modifier,
@@ -83,8 +86,8 @@ fun RateChart(viewModel: ChartViewModel, contentDescription: String, modifier: M
 
             // Reading the version reruns this block for every new entry. Other reruns, such as a
             // theme change, leave the viewport where the user put it.
-            val version = viewModel.version
-            val newX = viewModel.latestX
+            val version = chartState.version
+            val newX = chartState.latestX
             if (version != handled.version && newX != null) {
                 handled.version = version
                 notifyDataSetChanged()

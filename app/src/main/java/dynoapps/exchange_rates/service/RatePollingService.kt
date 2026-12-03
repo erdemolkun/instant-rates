@@ -9,7 +9,9 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import dynoapps.exchange_rates.LandingActivity
-import dynoapps.exchange_rates.ProvidersManager
+import dynoapps.exchange_rates.App
+import dynoapps.exchange_rates.data.PollingMode
+import dynoapps.exchange_rates.time.TimeIntervalManager
 import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.notification.NotificationHelper
 import kotlinx.coroutines.MainScope
@@ -36,7 +38,10 @@ class RatePollingService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // startForeground must be called promptly after startForegroundService on every start.
         showForegroundNotification()
-        ProvidersManager.startSources()
+        // Normally already set by AppVisibilityTracker; also covers a restart of the sticky service
+        // after the process was killed, when no activity is around.
+        TimeIntervalManager.setAlarmMode(true)
+        App.getInstance().container.ratesRepository.setPollingMode(PollingMode.AlarmsOnly)
         return START_STICKY
     }
 
@@ -54,7 +59,7 @@ class RatePollingService : Service() {
     }
 
     private fun stopPolling() {
-        ProvidersManager.stopAll()
+        App.getInstance().container.ratesRepository.setPollingMode(PollingMode.Stopped)
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
     }

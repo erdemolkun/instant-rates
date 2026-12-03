@@ -1,6 +1,6 @@
 # Plan: repositories as the source of truth, StateFlow in the ViewModels
 
-Status: in progress · Written 2026-11-13 · Parts 1 (alarms) and 2 (sources) done 2026-12-03
+Status: in progress · Written 2026-11-13 · Parts 1–3 (alarms, sources, rates) done 2026-12-03
 
 The screens are Compose with a ViewModel each, but the data they show still comes from global
 singletons that the ViewModels poke directly. This plan moves rates, sources and alarms behind
@@ -161,6 +161,16 @@ starts. The app keeps working after every step.
    - Move `LandingViewModel` and `ChartViewModel` to `StateFlow`.
    - Delete `ProvidersManager` and `RatesHolder`.
    - Tests: `LandingViewModel` and `AlarmChecker` unit tests with fakes.
+   - **Done.** `PollingRatesRepository` owns the providers and decides which ones poll from a
+     `PollingMode` (`Stopped`, `Foreground`, `AlarmsOnly`) plus the sources and alarms; the rule is
+     the pure `activeSourceTypes` function. `AppVisibilityTracker` and `RatePollingService` only set
+     the mode, so providers no longer read global state and `stopNonAlarmSources()` is gone.
+     `AlarmChecker` is started by `App` and shows notifications through
+     `NotificationHelper.showTriggeredAlarm`. The ViewModels read the interval through the new
+     `PollingIntervals` interface, which `TimeIntervalManager` implements. Behaviour changes: the
+     master alarm switch now stops alarms firing while the app is open too (before, only the
+     background service respected it), and the background service no longer restarts sources
+     without alarms when it starts.
 4. **Cleanup**
    - Delete `AppScope` and what's left of `SourcesManager`.
    - Remove the remaining `App.getInstance()` uses outside `AppContainer`.
