@@ -76,12 +76,16 @@ object SourcesManager {
         val altinInSupported = intArrayOf(IRate.USD, IRate.EUR, IRate.EUR_USD, IRate.ONS)
         val yapikrediSupported = intArrayOf(IRate.USD, IRate.EUR, IRate.ONS_TRY)
         val bloombergSupported = intArrayOf(IRate.USD, IRate.EUR, IRate.EUR_USD, IRate.ONS)
+        val truncgilSupported = intArrayOf(IRate.USD, IRate.EUR, IRate.ONS_TRY)
+        val tcmbSupported = intArrayOf(IRate.USD, IRate.EUR, IRate.EUR_USD)
 
         val sources = listOf(
             CurrencySource("Altın.in", CurrencyType.ALTININ, color(R.color.colorYorumlar), true, altinInSupported),
             CurrencySource("Bigpara", CurrencyType.BIGPARA, color(R.color.colorBigPara), false, onlyUsdTry),
             CurrencySource("Yapı Kredi", CurrencyType.YAPIKREDI, color(R.color.colorYapiKredi), false, yapikrediSupported),
             CurrencySource("Bloomberg HT", CurrencyType.BLOOMBERGHT, color(R.color.colorBloomberg), true, bloombergSupported),
+            CurrencySource("Truncgil", CurrencyType.TRUNCGIL, color(R.color.colorTruncgil), false, truncgilSupported),
+            CurrencySource("TCMB", CurrencyType.TCMB, color(R.color.colorTcmb), false, tcmbSupported),
         )
 
         // Average sources take one chart line, buy/sell sources take two.

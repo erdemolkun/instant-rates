@@ -11,4 +11,6 @@ object CurrencyType {
     const val BIGPARA = 3
     const val YAPIKREDI = 5
     const val BLOOMBERGHT = 8
+    const val TRUNCGIL = 9
+    const val TCMB = 10
 }

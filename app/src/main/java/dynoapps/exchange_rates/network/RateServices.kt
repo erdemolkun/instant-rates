@@ -2,6 +2,8 @@ package dynoapps.exchange_rates.network
 
 import dynoapps.exchange_rates.model.rates.BigparaRate
 import dynoapps.exchange_rates.model.rates.BloombergRate
+import dynoapps.exchange_rates.model.rates.TcmbRate
+import dynoapps.exchange_rates.model.rates.TruncgilRate
 import dynoapps.exchange_rates.model.rates.YapıKrediRate
 import dynoapps.exchange_rates.model.rates.YorumlarRate
 import retrofit2.http.GET
@@ -23,6 +25,18 @@ interface BloombergService {
 interface YapiKrediService {
     @GET("yatirimci-kosesi/doviz-kurlari/")
     suspend fun rates(): List<YapıKrediRate>
+}
+
+interface TruncgilService {
+    /** Currencies and gold prices, refreshed every few minutes. */
+    @GET("v4/today.json")
+    suspend fun rates(): List<TruncgilRate>
+}
+
+interface TcmbService {
+    /** The Central Bank's indicative rates, published once each business day. */
+    @GET("kurlar/today.xml")
+    suspend fun rates(): List<TcmbRate>
 }
 
 interface YorumlarService {

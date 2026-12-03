@@ -11,6 +11,8 @@ import dynoapps.exchange_rates.model.rates.IRate
 import dynoapps.exchange_rates.notification.NotificationHelper
 import dynoapps.exchange_rates.provider.BigparaRateProvider
 import dynoapps.exchange_rates.provider.BloombergRateProvider
+import dynoapps.exchange_rates.provider.TcmbRateProvider
+import dynoapps.exchange_rates.provider.TruncgilRateProvider
 import dynoapps.exchange_rates.provider.IPollingSource
 import dynoapps.exchange_rates.provider.YapıKrediRateProvider
 import dynoapps.exchange_rates.provider.YorumlarRateProvider
@@ -61,6 +63,8 @@ object ProvidersManager {
             BigparaRateProvider(onResult),
             YapıKrediRateProvider(onResult),
             BloombergRateProvider(onResult),
+            TruncgilRateProvider(onResult),
+            TcmbRateProvider(onResult),
         )
     }
 

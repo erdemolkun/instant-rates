@@ -6,6 +6,8 @@
     <color name="colorBigPara">#f57c00</color>
     <color name="colorYapiKredi">#3F51B5</color>
     <color name="colorBloomberg">#39466a</color><!--57 70 107-->
+    <color name="colorTruncgil">#00897b</color>
+    <color name="colorTcmb">#c62828</color>
 
     <!-- Rate cards, alarm cards and the chart. -->
     <color name="card_background">#f3f3f3</color>

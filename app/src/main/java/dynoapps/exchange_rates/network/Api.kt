@@ -3,6 +3,8 @@ package dynoapps.exchange_rates.network
 import dynoapps.exchange_rates.converters.BigparaConverter
 import dynoapps.exchange_rates.converters.BloombergConverter
 import dynoapps.exchange_rates.converters.SingleConverterFactory
+import dynoapps.exchange_rates.converters.TcmbConverter
+import dynoapps.exchange_rates.converters.TruncgilConverter
 import dynoapps.exchange_rates.converters.YapiKrediConverter
 import dynoapps.exchange_rates.converters.YorumlarConverter
 import okhttp3.OkHttpClient
@@ -33,6 +35,14 @@ object Api {
 
     val yapiKrediService: YapiKrediService by lazy {
         create("https://www.yapikredi.com.tr/", YapiKrediConverter)
+    }
+
+    val truncgilService: TruncgilService by lazy {
+        create("https://finans.truncgil.com/", TruncgilConverter)
+    }
+
+    val tcmbService: TcmbService by lazy {
+        create("https://www.tcmb.gov.tr/", TcmbConverter)
     }
 
     private inline fun <reified S> create(baseUrl: String, converter: Converter<okhttp3.ResponseBody, *>): S =
