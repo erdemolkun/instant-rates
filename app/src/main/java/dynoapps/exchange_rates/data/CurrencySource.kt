@@ -2,18 +2,21 @@ package dynoapps.exchange_rates.data
 
 import androidx.annotation.ColorInt
 
-class CurrencySource(
+/** A rate source and whether the user enabled it. Immutable: changes go through [SourcesRepository]. */
+data class CurrencySource(
     val name: String,
+    /** One of [CurrencyType]'s constants. */
     val type: Int,
     @ColorInt val color: Int,
-    var isEnabled: Boolean,
-    val supportedRates: IntArray?,
+    val isEnabled: Boolean,
+    /** The rate types this source provides; empty means all of them. */
+    val supportedRates: List<Int>,
+    /** True for sources with a single average value per rate, false for buy/sell sources. */
+    val isAverage: Boolean = false,
+    /** The first chart line of this source: average sources take one line, buy/sell sources two. */
+    val chartIndex: Int = 0,
 ) {
-    var chartIndex: Int = 0
-
-    /** Sources without an explicit list support every rate type. */
-    fun isRateSupported(rateType: Int): Boolean =
-        supportedRates == null || supportedRates.isEmpty() || rateType in supportedRates
+    fun isRateSupported(rateType: Int): Boolean = supportedRates.isEmpty() || rateType in supportedRates
 
     override fun toString(): String = name
 }

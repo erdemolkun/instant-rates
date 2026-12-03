@@ -1,5 +1,7 @@
 package dynoapps.exchange_rates.alarm
 
+import dynoapps.exchange_rates.data.CurrencySource
+import dynoapps.exchange_rates.data.SourcesRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -64,6 +66,12 @@ class AlarmsViewModelTest {
         override fun hasAnyActive(): Boolean = alarms.value.any { it.isEnabled }
     }
 
+    /** No sources: alarms are shown without a source name or colour. */
+    private object NoSources : SourcesRepository {
+        override val sources = MutableStateFlow(emptyList<CurrencySource>())
+        override fun setEnabled(types: Set<Int>) = Unit
+    }
+
     private fun alarm(id: Long, sourceType: Int, rateType: Int, value: Float) = Alarm().apply {
         this.id = id
         this.sourceType = sourceType
@@ -74,8 +82,8 @@ class AlarmsViewModelTest {
     private fun TestScope.viewModel(repository: AlarmsRepository): AlarmsViewModel {
         val viewModel = AlarmsViewModel(
             repository,
+            NoSources,
             CoroutineScope(UnconfinedTestDispatcher(testScheduler)),
-            findSource = { null },
             formatValue = { value, _ -> value.toString() },
         )
         // A screen collecting the state keeps it updated.

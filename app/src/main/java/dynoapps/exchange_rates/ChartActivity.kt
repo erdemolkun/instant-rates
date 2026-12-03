@@ -4,12 +4,15 @@ import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import dynoapps.exchange_rates.model.rates.IRate
-import dynoapps.exchange_rates.time.TimeIntervalManager
+import dynoapps.exchange_rates.ui.compose.PickerDialog
+import dynoapps.exchange_rates.ui.compose.PickerDialogs
 import dynoapps.exchange_rates.ui.compose.setRatesContent
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -21,7 +24,14 @@ class ChartActivity : BaseActivity() {
 
     private val viewModel: ChartViewModel by viewModels {
         viewModelFactory {
-            initializer { ChartViewModel(rateType, getString(R.string.sell), getString(R.string.buy)) }
+            initializer {
+                ChartViewModel(
+                    App.getInstance().container.sourcesRepository,
+                    rateType,
+                    getString(R.string.sell),
+                    getString(R.string.buy),
+                )
+            }
         }
     }
 
@@ -38,14 +48,26 @@ class ChartActivity : BaseActivity() {
             }
         )
         setRatesContent {
+            var openDialog by rememberSaveable { mutableStateOf<PickerDialog?>(null) }
+            val sources by viewModel.sources.collectAsStateWithLifecycle()
+            val selectedInterval by viewModel.selectedIntervalIndex.collectAsStateWithLifecycle()
             ChartScreen(
                 title = title,
                 isRefreshing = isRefreshing,
                 onRefresh = ::refresh,
                 onBack = ::finish,
-                onIntervalClick = { TimeIntervalManager.selectInterval(this) },
-                onSourcesClick = { SourcesManager.selectSources(this) },
+                onIntervalClick = { openDialog = PickerDialog.Interval },
+                onSourcesClick = { openDialog = PickerDialog.Sources },
                 chart = { modifier -> RateChart(viewModel, contentDescription = title, modifier = modifier) },
+            )
+            PickerDialogs(
+                open = openDialog,
+                sources = sources,
+                intervalOptions = viewModel.intervalOptions,
+                selectedInterval = selectedInterval,
+                onSourcesApply = viewModel::setEnabledSources,
+                onIntervalApply = viewModel::selectInterval,
+                onClose = { openDialog = null },
             )
         }
     }

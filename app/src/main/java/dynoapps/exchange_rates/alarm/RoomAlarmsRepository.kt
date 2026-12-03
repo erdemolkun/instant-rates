@@ -1,7 +1,7 @@
 package dynoapps.exchange_rates.alarm
 
 import dynoapps.exchange_rates.Prefs
-import dynoapps.exchange_rates.SourcesManager
+import dynoapps.exchange_rates.data.SourcesRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -18,6 +18,7 @@ import timber.log.Timber
  */
 class RoomAlarmsRepository(
     private val dao: AlarmDao,
+    private val sourcesRepository: SourcesRepository,
     scope: CoroutineScope,
 ) : AlarmsRepository {
 
@@ -51,7 +52,7 @@ class RoomAlarmsRepository(
 
     override fun hasAnyActive(): Boolean {
         if (!alarmsEnabled.value) return false
-        val enabledSources = SourcesManager.getCurrencySources().filter { it.isEnabled }.map { it.type }.toSet()
+        val enabledSources = sourcesRepository.sources.value.filter { it.isEnabled }.map { it.type }.toSet()
         return alarms.value.any { it.isEnabled && it.sourceType in enabledSources }
     }
 

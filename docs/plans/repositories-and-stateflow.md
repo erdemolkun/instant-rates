@@ -1,6 +1,6 @@
 # Plan: repositories as the source of truth, StateFlow in the ViewModels
 
-Status: in progress · Written 2026-11-13 · Part 1 (alarms) done 2026-12-03
+Status: in progress · Written 2026-11-13 · Parts 1 (alarms) and 2 (sources) done 2026-12-03
 
 The screens are Compose with a ViewModel each, but the data they show still comes from global
 singletons that the ViewModels poke directly. This plan moves rates, sources and alarms behind
@@ -147,6 +147,14 @@ starts. The app keeps working after every step.
    - Move the source picker dialog into the screens.
    - Give `TimeIntervalManager` a `selection: StateFlow<String>`.
    - Update every reader of `SourcesManager`.
+   - **Done.** `SourcesManager` is gone. `CurrencySource` is a data class with `isAverage` and
+     `chartIndex` set by `DefaultSourcesRepository`. The ViewModels and `RoomAlarmsRepository` get
+     `SourcesRepository` through their constructors. `ProvidersManager` and `BasePoolingProvider`
+     read it from `AppContainer` until part 3 replaces them. The pickers are `SourcesDialog` and
+     `IntervalDialog`, shown by each screen from its own `PickerDialog` state.
+     `TimeIntervalManager` keeps its global role but exposes `options`, `selectedIndex` and
+     `selection` as flows and has no UI. `LandingViewModel` and `ChartViewModel` still hold Compose
+     state; part 3 moves them to `StateFlow`.
 3. **Rates**
    - Add `RatesRepository` and `AlarmChecker`.
    - Let `AppVisibilityTracker` set the app mode instead of calling providers.

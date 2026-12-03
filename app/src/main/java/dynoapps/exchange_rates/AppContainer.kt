@@ -3,6 +3,8 @@ package dynoapps.exchange_rates
 import android.content.Context
 import dynoapps.exchange_rates.alarm.AlarmsRepository
 import dynoapps.exchange_rates.alarm.RoomAlarmsRepository
+import dynoapps.exchange_rates.data.DefaultSourcesRepository
+import dynoapps.exchange_rates.data.SourcesRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -22,7 +24,9 @@ class AppContainer(context: Context) {
 
     private val database: AppDatabase by lazy { AppDatabase.getInstance(context) }
 
+    val sourcesRepository: SourcesRepository by lazy { DefaultSourcesRepository(context) }
+
     val alarmsRepository: AlarmsRepository by lazy {
-        RoomAlarmsRepository(database.alarm(), applicationScope)
+        RoomAlarmsRepository(database.alarm(), sourcesRepository, applicationScope)
     }
 }

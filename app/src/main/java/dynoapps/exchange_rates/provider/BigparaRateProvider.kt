@@ -12,7 +12,7 @@ class BigparaRateProvider(onResult: (List<BigparaRate>, Int) -> Unit) :
     override suspend fun fetch(): List<BigparaRate> = Api.bigparaService.rates(SYMBOLS)
 
     private companion object {
-        // Only the rates Bigpara is listed for in SourcesManager. The converter also knows EURTRY,
+        // Only the rates Bigpara is listed for in DefaultSourcesRepository. The converter also knows EURTRY,
         // EURUSD, XAUUSD and GLDGR.
         const val SYMBOLS = "USDTRY"
     }

@@ -32,6 +32,10 @@ object ProvidersManager {
     private val formatter2 = Formatter(3, 0)
     private val formatter5 = Formatter(5, 1)
 
+    // TODO(part 3 of docs/plans/repositories-and-stateflow.md): replaced by RatesRepository, which
+    //  gets the sources through its constructor.
+    private val sources get() = App.getInstance().container.sourcesRepository
+
     private val _ratesEvents = MutableSharedFlow<RatesEvent<*>>(extraBufferCapacity = 16)
 
     /** Emits every successful fetch from any provider. */
@@ -45,7 +49,7 @@ object ProvidersManager {
         pollingSources?.firstOrNull { it.sourceType == sourceType }
 
     fun triggerUpdate() {
-        SourcesManager.getCurrencySources()
+        sources.sources.value
             .filter { it.isEnabled }
             .forEach { providerFor(it.type)?.oneShot() }
     }
@@ -88,7 +92,7 @@ object ProvidersManager {
     }
 
     fun startOrStopSources() {
-        for (source in SourcesManager.getCurrencySources()) {
+        for (source in sources.sources.value) {
             val provider = providerFor(source.type) ?: continue
             if (source.isEnabled) provider.start() else provider.stop()
         }
@@ -132,7 +136,7 @@ object ProvidersManager {
             val context = App.context()
             val message = context.getString(
                 if (crossedAbove) R.string.is_above_val else R.string.is_below_value,
-                SourcesManager.getSourceName(alarm.sourceType),
+                sources.source(alarm.sourceType)?.name.orEmpty(),
                 RateUtils.rateName(alarm.rateType),
                 formattedValue,
             )

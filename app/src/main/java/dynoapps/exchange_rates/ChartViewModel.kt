@@ -1,6 +1,9 @@
 package dynoapps.exchange_rates
 
 import androidx.annotation.ColorInt
+import dynoapps.exchange_rates.data.CurrencySource
+import dynoapps.exchange_rates.data.SourcesRepository
+import kotlinx.coroutines.flow.StateFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +31,7 @@ import kotlinx.coroutines.launch
  * visible time range.
  */
 class ChartViewModel(
+    private val sourcesRepository: SourcesRepository,
     @IRate.RateDef val rateType: Int,
     sellLabel: String,
     buyLabel: String,
@@ -52,8 +56,8 @@ class ChartViewModel(
         get() = TimeIntervalManager.getPollingInterval() * DATA_COUNT
 
     init {
-        for (source in SourcesManager.getCurrencySources()) {
-            if (SourcesManager.isAvgType(source.type)) {
+        for (source in sourcesRepository.sources.value) {
+            if (source.isAverage) {
                 lineData.addDataSet(createDataSet(source.color, source.name))
             } else {
                 lineData.addDataSet(createDataSet(source.color, "${source.name} $sellLabel"))
@@ -62,7 +66,7 @@ class ChartViewModel(
         }
 
         // Plot the cached rates, starting the time axis at the oldest of them.
-        val cachedEvents = SourcesManager.getCurrencySources()
+        val cachedEvents = sourcesRepository.sources.value
             .filter { it.isEnabled }
             .mapNotNull { RatesHolder.getLatestEvent(it.type) }
         cachedEvents.minOfOrNull { it.fetchTime }?.let { startMillis = minOf(startMillis, it) }
@@ -73,9 +77,24 @@ class ChartViewModel(
         }
     }
 
+    /** Every source, for the source picker. */
+    val sources: StateFlow<List<CurrencySource>> = sourcesRepository.sources
+
+    /** The interval options and the selected one, for the interval picker. */
+    val intervalOptions: List<String> get() = TimeIntervalManager.options
+    val selectedIntervalIndex: StateFlow<Int> = TimeIntervalManager.selectedIndex
+
+    fun setEnabledSources(types: Set<Int>) {
+        sourcesRepository.setEnabled(types)
+    }
+
+    fun selectInterval(index: Int) {
+        TimeIntervalManager.select(index)
+    }
+
     private fun add(rates: List<BaseRate>, sourceType: Int, fetchTimeMillis: Long) {
         val rate = RateUtils.getRate(rates, rateType) ?: return
-        val chartIndex = SourcesManager.getSource(sourceType)?.chartIndex ?: return
+        val chartIndex = sourcesRepository.source(sourceType)?.chartIndex ?: return
         when (rate) {
             is AvgRate -> addEntry(rate.val_real_avg, chartIndex, fetchTimeMillis)
             is BuySellRate -> {

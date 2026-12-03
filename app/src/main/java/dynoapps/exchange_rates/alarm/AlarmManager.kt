@@ -3,7 +3,6 @@ package dynoapps.exchange_rates.alarm
 import androidx.activity.ComponentActivity
 import dynoapps.exchange_rates.App
 import dynoapps.exchange_rates.AppScope
-import dynoapps.exchange_rates.SourcesManager
 import dynoapps.exchange_rates.interfaces.ValueType
 import dynoapps.exchange_rates.ui.compose.showComposeDialog
 
@@ -22,9 +21,11 @@ object AlarmManager {
         valueType: Int = ValueType.NONE,
         defaultValue: Float? = null,
     ) {
+        // The sources can't change while the dialog is open, so read them once.
+        val sources = App.getInstance().container.sourcesRepository.sources.value.filter { it.isEnabled }
         activity.showComposeDialog { dismiss ->
             AddAlarmDialog(
-                sources = SourcesManager.getCurrencySources().filter { it.isEnabled },
+                sources = sources,
                 initialSourceType = sourceType,
                 initialRateType = rateType,
                 initialValue = defaultValue?.let(::alarmInputText).orEmpty(),

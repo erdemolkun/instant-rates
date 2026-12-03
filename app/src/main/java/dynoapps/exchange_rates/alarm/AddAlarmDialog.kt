@@ -98,7 +98,7 @@ fun AddAlarmDialog(
         mutableStateOf(sources.firstOrNull { it.type == initialSourceType } ?: sources.firstOrNull())
     }
     val rateTypes = remember(source) {
-        source?.supportedRates?.filter { RateUtils.rateName(it).isNotEmpty() }.orEmpty()
+        source?.supportedRates.orEmpty().filter { RateUtils.rateName(it).isNotEmpty() }
     }
     // Reset to the requested rate type, or the first one, whenever the source changes.
     var rateType by remember(source) {
@@ -242,8 +242,8 @@ private fun <T> DropdownField(
 private fun AddAlarmDialogPreview() = RatesTheme {
     AddAlarmDialog(
         sources = listOf(
-            CurrencySource("Altın.in", CurrencyType.ALTININ, 0, true, intArrayOf(IRate.USD, IRate.EUR)),
-            CurrencySource("Bloomberg HT", CurrencyType.BLOOMBERGHT, 0, true, intArrayOf(IRate.USD)),
+            CurrencySource("Altın.in", CurrencyType.ALTININ, 0, true, listOf(IRate.USD, IRate.EUR), isAverage = true),
+            CurrencySource("Bloomberg HT", CurrencyType.BLOOMBERGHT, 0, true, listOf(IRate.USD), isAverage = true),
         ),
         initialSourceType = CurrencyType.ALTININ,
         initialRateType = IRate.EUR,

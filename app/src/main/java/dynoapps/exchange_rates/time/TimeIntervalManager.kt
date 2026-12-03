@@ -1,15 +1,14 @@
 package dynoapps.exchange_rates.time
 
-import androidx.activity.ComponentActivity
 import dynoapps.exchange_rates.App
 import dynoapps.exchange_rates.Prefs
-import dynoapps.exchange_rates.R
-import dynoapps.exchange_rates.ui.compose.SingleChoiceDialog
-import dynoapps.exchange_rates.ui.compose.showComposeDialog
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * The polling interval: the one the user picked while the UI is visible, and a slower one (at
@@ -35,6 +34,19 @@ object TimeIntervalManager {
 
     private var isAlarmMode = false
 
+    /** The intervals the user can pick from, such as "10 secs". */
+    val options: List<String> by lazy { intervals.map { it.toString() } }
+
+    private val _selectedIndex = MutableStateFlow(getSelectedIndex())
+
+    /** The index in [options] of the interval in effect. */
+    val selectedIndex: StateFlow<Int> = _selectedIndex.asStateFlow()
+
+    private val _selection = MutableStateFlow(intervals[getSelectedIndex()].toString())
+
+    /** The interval in effect, such as "10 secs". */
+    val selection: StateFlow<String> = _selection.asStateFlow()
+
     // Like the RxJava PublishSubject it replaces: no replay, and nothing is kept without collectors.
     private val _intervalUpdates = MutableSharedFlow<Boolean>(extraBufferCapacity = 8)
 
@@ -46,6 +58,7 @@ object TimeIntervalManager {
 
     fun setAlarmMode(enabled: Boolean) {
         isAlarmMode = enabled
+        publishSelection()
         updateIntervalsToUIMode()
     }
 
@@ -53,26 +66,19 @@ object TimeIntervalManager {
         _intervalUpdates.tryEmit(true)
     }
 
-    fun getSelectionStr(): String = intervals[getSelectedIndex()].toString()
+    /** Makes the interval at [index] in [options] the user's choice. */
+    fun select(index: Int) {
+        if (index == getSelectedIndex()) return
+        selectedIntervalIndexUser = index.coerceIn(0, intervals.lastIndex)
+        Prefs.saveInterval(App.context(), intervals[selectedIntervalIndexUser].to(TimeUnit.MILLISECONDS))
+        publishSelection()
+        _intervalUpdates.tryEmit(false)
+    }
 
-    fun selectInterval(activity: ComponentActivity) {
-        activity.showComposeDialog { dismiss ->
-            SingleChoiceDialog(
-                title = activity.getString(R.string.select_time_interval),
-                items = intervals.map { it.toString() },
-                initialSelection = getSelectedIndex(),
-                confirmText = activity.getString(R.string.apply),
-                dismissText = activity.getString(R.string.dismiss),
-                onConfirm = { selected ->
-                    if (selected != getSelectedIndex()) {
-                        updateUserIntervalSelection(selected)
-                        _intervalUpdates.tryEmit(false)
-                    }
-                    dismiss()
-                },
-                onDismiss = dismiss,
-            )
-        }
+    private fun publishSelection() {
+        val index = getSelectedIndex()
+        _selectedIndex.value = index
+        _selection.value = intervals[index].toString()
     }
 
     private fun selectedIndexFromPrefs(): Int {
@@ -85,11 +91,6 @@ object TimeIntervalManager {
         if (selectedIntervalIndexUser < 0) DEFAULT_INTERVAL_INDEX else selectedIntervalIndexUser
     } else {
         maxOf(selectedIntervalIndexUser, INTERVAL_SERVICE_INDEX)
-    }
-
-    private fun updateUserIntervalSelection(index: Int) {
-        selectedIntervalIndexUser = index.coerceIn(0, intervals.lastIndex)
-        Prefs.saveInterval(App.context(), intervals[selectedIntervalIndexUser].to(TimeUnit.MILLISECONDS))
     }
 
     fun getPollingInterval(): Long =

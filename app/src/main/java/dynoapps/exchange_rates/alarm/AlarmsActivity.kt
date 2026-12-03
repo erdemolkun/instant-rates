@@ -16,7 +16,7 @@ class AlarmsActivity : BaseActivity() {
         viewModelFactory {
             initializer {
                 val container = App.getInstance().container
-                AlarmsViewModel(container.alarmsRepository, container.applicationScope)
+                AlarmsViewModel(container.alarmsRepository, container.sourcesRepository, container.applicationScope)
             }
         }
     }

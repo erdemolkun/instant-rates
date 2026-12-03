@@ -4,7 +4,6 @@ import android.os.Handler
 import android.os.Looper
 import androidx.annotation.VisibleForTesting
 import dynoapps.exchange_rates.App
-import dynoapps.exchange_rates.SourcesManager
 import dynoapps.exchange_rates.model.rates.BaseRate
 import dynoapps.exchange_rates.time.TimeIntervalManager
 import java.util.concurrent.atomic.AtomicBoolean
@@ -51,7 +50,7 @@ abstract class BasePoolingProvider<T : BaseRate>(
     fun fetchBlocking(): List<T> = runBlocking { fetch() }
 
     private val isEnabled: Boolean
-        get() = SourcesManager.getSource(sourceType)?.isEnabled == true
+        get() = App.getInstance().container.sourcesRepository.source(sourceType)?.isEnabled == true
 
     override fun oneShot() {
         job(singleRun = true)

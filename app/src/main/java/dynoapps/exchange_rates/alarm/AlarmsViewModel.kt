@@ -4,8 +4,7 @@ import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dynoapps.exchange_rates.SourcesManager
-import dynoapps.exchange_rates.data.CurrencySource
+import dynoapps.exchange_rates.data.SourcesRepository
 import dynoapps.exchange_rates.util.RateUtils
 import dynoapps.exchange_rates.util.launchLogging
 import kotlinx.coroutines.CoroutineScope
@@ -38,13 +37,12 @@ data class AlarmsUiState(
  * come back through its flows, so the screen always shows what is stored.
  *
  * Writes run in [applicationScope], so leaving the screen right away doesn't cancel them.
- * [findSource] and [formatValue] are replaced in tests; part 2 of
- * docs/plans/repositories-and-stateflow.md replaces [findSource] with a sources repository.
+ * [formatValue] is replaced in tests, which run without Android resources.
  */
 class AlarmsViewModel(
     private val repository: AlarmsRepository,
+    private val sourcesRepository: SourcesRepository,
     private val applicationScope: CoroutineScope,
-    private val findSource: (sourceType: Int) -> CurrencySource? = SourcesManager::getSource,
     private val formatValue: (value: Float?, rateType: Int) -> String = RateUtils::valueToUI,
 ) : ViewModel() {
 
@@ -74,7 +72,7 @@ class AlarmsViewModel(
     )
 
     private fun toItemState(alarm: Alarm): AlarmItemState {
-        val source = findSource(alarm.sourceType)
+        val source = sourcesRepository.source(alarm.sourceType)
         return AlarmItemState(
             id = alarm.id,
             isAbove = alarm.isAbove,
