@@ -3,6 +3,7 @@ package dynoapps.exchange_rates
 import androidx.annotation.DrawableRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import dynoapps.exchange_rates.data.CurrencySource
 import dynoapps.exchange_rates.data.RatesRepository
 import dynoapps.exchange_rates.data.SourcesRepository
@@ -13,7 +14,9 @@ import dynoapps.exchange_rates.model.rates.BaseRate
 import dynoapps.exchange_rates.model.rates.BuySellRate
 import dynoapps.exchange_rates.model.rates.IRate
 import dynoapps.exchange_rates.time.PollingIntervals
+import dynoapps.exchange_rates.util.RateFormatter
 import dynoapps.exchange_rates.util.RateUtils
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -53,16 +56,14 @@ data class LandingUiState(
  * built from [ratesRepository] and [sourcesRepository]. Polling is the repository's job, so this
  * only shows its results.
  *
- * [formatValue] is replaced in tests, which run without Android resources.
  */
-class LandingViewModel(
+@HiltViewModel
+class LandingViewModel @Inject constructor(
     private val ratesRepository: RatesRepository,
     private val sourcesRepository: SourcesRepository,
     private val intervals: PollingIntervals,
-    /** The words added to buy/sell card titles, such as "Altın.in Sell". */
-    private val sellLabel: String,
-    private val buyLabel: String,
-    private val formatValue: (value: Float, rateType: Int) -> String = RateUtils::valueToUI,
+    private val labels: ValueLabels,
+    private val formatter: RateFormatter,
 ) : ViewModel() {
 
     val uiState: StateFlow<LandingUiState> = combine(
@@ -137,11 +138,11 @@ class LandingViewModel(
             sourceType = source.type,
             valueType = valueType,
             title = when (valueType) {
-                ValueType.SELL -> "${source.name} $sellLabel"
-                ValueType.BUY -> "${source.name} $buyLabel"
+                ValueType.SELL -> "${source.name} ${labels.sell}"
+                ValueType.BUY -> "${source.name} ${labels.buy}"
                 else -> source.name
             },
-            value = if (rate != null && value != null) formatValue(value, rate.rateType) else "",
+            value = if (rate != null && value != null) formatter.format(value, rate.rateType) else "",
         )
     }
 

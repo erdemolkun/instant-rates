@@ -11,31 +11,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.core.content.ContextCompat
-import dynoapps.exchange_rates.alarm.AlarmManager
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dagger.hilt.android.AndroidEntryPoint
+import dynoapps.exchange_rates.alarm.AddAlarmLauncher
 import dynoapps.exchange_rates.ui.compose.PickerDialog
 import dynoapps.exchange_rates.ui.compose.PickerDialogs
 import dynoapps.exchange_rates.ui.compose.setRatesContent
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class LandingActivity : BaseServiceActivity() {
 
-    private val viewModel: LandingViewModel by viewModels {
-        viewModelFactory {
-            initializer {
-                val container = appContainer
-                LandingViewModel(
-                    container.ratesRepository,
-                    container.sourcesRepository,
-                    container.pollingIntervals,
-                    sellLabel = getString(R.string.sell),
-                    buyLabel = getString(R.string.buy),
-                )
-            }
-        }
-    }
+    private val viewModel: LandingViewModel by viewModels()
+
+    @Inject lateinit var addAlarm: AddAlarmLauncher
 
     // Alarm notifications are simply not shown when the permission is denied.
     private val notificationPermissionLauncher =
@@ -54,7 +44,7 @@ class LandingActivity : BaseServiceActivity() {
                 onMenuClick = ::showNavigationSheet,
                 onIntervalClick = { openDialog = PickerDialog.Interval },
                 onSourcesClick = { openDialog = PickerDialog.Sources },
-                onAddAlarmClick = { AlarmManager.addAlarmDialog(this) },
+                onAddAlarmClick = { addAlarm.show(this) },
             )
             PickerDialogs(
                 open = openDialog,
@@ -76,7 +66,7 @@ class LandingActivity : BaseServiceActivity() {
     /** Opens the add-alarm dialog prefilled with the card's source, rate and current value. */
     private fun offerAlarm(rateType: Int, card: RateCardState) {
         val rate = viewModel.latestRate(card.sourceType, rateType)
-        AlarmManager.addAlarmDialog(
+        addAlarm.show(
             activity = this,
             sourceType = card.sourceType,
             rateType = rate?.rateType ?: rateType,

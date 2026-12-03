@@ -1,6 +1,7 @@
 package dynoapps.exchange_rates
 
 import androidx.test.core.app.ApplicationProvider
+import dynoapps.exchange_rates.di.AppEntryPoint
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dynoapps.exchange_rates.model.rates.AvgRate
 import dynoapps.exchange_rates.model.rates.BaseRate
@@ -40,7 +41,7 @@ class SourcesProbeTest {
 
         val report = buildString {
             for (provider in providers) {
-                val name = ApplicationProvider.getApplicationContext<App>().container.sourcesRepository.source(provider.sourceType)?.name.orEmpty()
+                val name = AppEntryPoint.from(ApplicationProvider.getApplicationContext()).sourcesRepository().source(provider.sourceType)?.name.orEmpty()
                 val line = try {
                     val rates = provider.fetchBlocking().filter { it.rateType != IRate.UNKNOWN }
                     if (rates.isEmpty()) {

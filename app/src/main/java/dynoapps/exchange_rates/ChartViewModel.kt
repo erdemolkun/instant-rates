@@ -1,12 +1,14 @@
 package dynoapps.exchange_rates
 
 import androidx.annotation.ColorInt
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.github.mikephil.charting.components.YAxis
 import com.github.mikephil.charting.data.Entry
 import com.github.mikephil.charting.data.LineData
 import com.github.mikephil.charting.data.LineDataSet
+import dagger.hilt.android.lifecycle.HiltViewModel
 import dynoapps.exchange_rates.data.CurrencySource
 import dynoapps.exchange_rates.data.RatesRepository
 import dynoapps.exchange_rates.data.SourcesRepository
@@ -16,6 +18,7 @@ import dynoapps.exchange_rates.model.rates.BuySellRate
 import dynoapps.exchange_rates.model.rates.IRate
 import dynoapps.exchange_rates.time.PollingIntervals
 import dynoapps.exchange_rates.util.RateUtils
+import javax.inject.Inject
 import kotlin.math.abs
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -36,14 +39,18 @@ data class ChartUiState(
  * milliseconds since [startMillis]. Old entries are dropped once a data set spans well beyond the
  * visible time range.
  */
-class ChartViewModel(
+@HiltViewModel
+class ChartViewModel @Inject constructor(
     private val ratesRepository: RatesRepository,
     private val sourcesRepository: SourcesRepository,
     private val intervals: PollingIntervals,
-    @IRate.RateDef val rateType: Int,
-    sellLabel: String,
-    buyLabel: String,
+    savedStateHandle: SavedStateHandle,
+    labels: ValueLabels,
 ) : ViewModel() {
+
+    /** The rate type to chart, from the activity's [ChartActivity.EXTRA_RATE_TYPE] extra. */
+    @IRate.RateDef
+    val rateType: Int = savedStateHandle[ChartActivity.EXTRA_RATE_TYPE] ?: IRate.USD
 
     /** Changed in place; [chartState] tells the chart when. */
     val lineData = LineData()
@@ -65,8 +72,8 @@ class ChartViewModel(
             if (source.isAverage) {
                 lineData.addDataSet(createDataSet(source.color, source.name))
             } else {
-                lineData.addDataSet(createDataSet(source.color, "${source.name} $sellLabel"))
-                lineData.addDataSet(createDataSet(source.color, "${source.name} $buyLabel"))
+                lineData.addDataSet(createDataSet(source.color, "${source.name} ${labels.sell}"))
+                lineData.addDataSet(createDataSet(source.color, "${source.name} ${labels.buy}"))
             }
         }
 

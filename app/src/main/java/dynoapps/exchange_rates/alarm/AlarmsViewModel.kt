@@ -4,9 +4,13 @@ import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import dynoapps.exchange_rates.data.SourcesRepository
+import dynoapps.exchange_rates.di.ApplicationScope
+import dynoapps.exchange_rates.util.RateFormatter
 import dynoapps.exchange_rates.util.RateUtils
 import dynoapps.exchange_rates.util.launchLogging
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -37,13 +41,13 @@ data class AlarmsUiState(
  * come back through its flows, so the screen always shows what is stored.
  *
  * Writes run in [applicationScope], so leaving the screen right away doesn't cancel them.
- * [formatValue] is replaced in tests, which run without Android resources.
  */
-class AlarmsViewModel(
+@HiltViewModel
+class AlarmsViewModel @Inject constructor(
     private val repository: AlarmsRepository,
     private val sourcesRepository: SourcesRepository,
-    private val applicationScope: CoroutineScope,
-    private val formatValue: (value: Float?, rateType: Int) -> String = RateUtils::valueToUI,
+    @ApplicationScope private val applicationScope: CoroutineScope,
+    private val formatter: RateFormatter,
 ) : ViewModel() {
 
     val uiState: StateFlow<AlarmsUiState> =
@@ -76,7 +80,7 @@ class AlarmsViewModel(
         return AlarmItemState(
             id = alarm.id,
             isAbove = alarm.isAbove,
-            value = formatValue(alarm.value, alarm.rateType),
+            value = alarm.value?.let { formatter.format(it, alarm.rateType) }.orEmpty(),
             rateIcon = RateUtils.getRateIcon(alarm.rateType).takeIf { it != -1 },
             sourceName = source?.name,
             sourceColor = source?.color,

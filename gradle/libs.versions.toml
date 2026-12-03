@@ -2,6 +2,7 @@
 agp = "9.5.1"
 kotlin = "2.4.21"
 ksp = "2.3.13"
+hilt = "2.61"
 versionsPlugin = "0.67.0"
 
 compileSdk = "37"
@@ -44,6 +45,8 @@ androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
+hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
+hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hilt" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
 jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
@@ -64,4 +67,5 @@ androidx-test-ext-junit = { module = "androidx.test.ext:junit-ktx", version.ref 
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 versions = { id = "com.github.ben-manes.versions", version.ref = "versionsPlugin" }

@@ -69,7 +69,7 @@ class LandingViewModelTest {
     private val intervals = FakeIntervals()
 
     private fun TestScope.viewModel(): LandingViewModel {
-        val viewModel = LandingViewModel(rates, sources, intervals, "Sell", "Buy", formatValue = { value, _ -> "$value" })
+        val viewModel = LandingViewModel(rates, sources, intervals, ValueLabels("Sell", "Buy"), { value, _ -> "$value" })
         // A screen collecting the state keeps it updated.
         viewModel.uiState.launchIn(backgroundScope)
         return viewModel

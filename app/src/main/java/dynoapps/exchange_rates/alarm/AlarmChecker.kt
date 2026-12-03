@@ -1,5 +1,6 @@
 package dynoapps.exchange_rates.alarm
 
+import dynoapps.exchange_rates.di.ApplicationScope
 import dynoapps.exchange_rates.event.RatesEvent
 import dynoapps.exchange_rates.interfaces.ValueType
 import dynoapps.exchange_rates.model.rates.AvgRate
@@ -7,6 +8,8 @@ import dynoapps.exchange_rates.model.rates.BaseRate
 import dynoapps.exchange_rates.model.rates.BuySellRate
 import dynoapps.exchange_rates.util.RateUtils
 import dynoapps.exchange_rates.util.launchLogging
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -17,13 +20,13 @@ data class TriggeredAlarm(val alarm: Alarm, val crossedAbove: Boolean)
 /**
  * Fires price alarms. It compares every fetch with the previous fetch from the same source, and an
  * enabled alarm fires when the rate crosses its value in the alarm's direction. A fired alarm is
- * deleted and passed to [onTriggered], which shows the notification. Nothing fires while the
- * master switch is off.
+ * deleted and passed to [notifier]. Nothing fires while the master switch is off.
  */
-class AlarmChecker(
+@Singleton
+class AlarmChecker @Inject constructor(
     private val alarmsRepository: AlarmsRepository,
-    private val scope: CoroutineScope,
-    private val onTriggered: (TriggeredAlarm) -> Unit,
+    @ApplicationScope private val scope: CoroutineScope,
+    private val notifier: AlarmNotifier,
 ) {
 
     /** The previous fetch per source type. */
@@ -51,7 +54,7 @@ class AlarmChecker(
             if (!crossedAbove && !crossedBelow) continue
 
             scope.launchLogging(TAG, "Deleting alarm failed") { alarmsRepository.delete(alarm.id) }
-            onTriggered(TriggeredAlarm(alarm, crossedAbove))
+            notifier.notify(TriggeredAlarm(alarm, crossedAbove))
         }
     }
 

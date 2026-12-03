@@ -1,0 +1,74 @@
+package dynoapps.exchange_rates.di
+
+import android.content.Context
+import dagger.Binds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import dynoapps.exchange_rates.AppDatabase
+import dynoapps.exchange_rates.R
+import dynoapps.exchange_rates.ValueLabels
+import dynoapps.exchange_rates.alarm.AlarmDao
+import dynoapps.exchange_rates.alarm.AlarmNotifier
+import dynoapps.exchange_rates.alarm.AlarmsRepository
+import dynoapps.exchange_rates.alarm.NotificationAlarmNotifier
+import dynoapps.exchange_rates.alarm.RoomAlarmsRepository
+import dynoapps.exchange_rates.data.DefaultSourcesRepository
+import dynoapps.exchange_rates.data.PollingRatesRepository
+import dynoapps.exchange_rates.data.RatesRepository
+import dynoapps.exchange_rates.data.SourcesRepository
+import dynoapps.exchange_rates.time.PollingIntervals
+import dynoapps.exchange_rates.time.TimeIntervalManager
+import dynoapps.exchange_rates.util.DefaultRateFormatter
+import dynoapps.exchange_rates.util.RateFormatter
+import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+
+/** The app's singletons and the implementations behind its interfaces. */
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class AppModule {
+
+    @Binds
+    abstract fun alarmsRepository(impl: RoomAlarmsRepository): AlarmsRepository
+
+    @Binds
+    abstract fun sourcesRepository(impl: DefaultSourcesRepository): SourcesRepository
+
+    @Binds
+    abstract fun ratesRepository(impl: PollingRatesRepository): RatesRepository
+
+    @Binds
+    abstract fun alarmNotifier(impl: NotificationAlarmNotifier): AlarmNotifier
+
+    @Binds
+    abstract fun rateFormatter(impl: DefaultRateFormatter): RateFormatter
+
+    companion object {
+
+        // Main.immediate: started on the main thread, work runs right away until it first suspends.
+        @Provides
+        @Singleton
+        @ApplicationScope
+        fun applicationScope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+        @Provides
+        @Singleton
+        fun database(@ApplicationContext context: Context): AppDatabase = AppDatabase.getInstance(context)
+
+        @Provides
+        fun alarmDao(database: AppDatabase): AlarmDao = database.alarm()
+
+        // TimeIntervalManager is still a global object; it moves to DataStore in a later step.
+        @Provides
+        fun pollingIntervals(): PollingIntervals = TimeIntervalManager
+
+        @Provides
+        fun valueLabels(@ApplicationContext context: Context): ValueLabels =
+            ValueLabels(sell = context.getString(R.string.sell), buy = context.getString(R.string.buy))
+    }
+}

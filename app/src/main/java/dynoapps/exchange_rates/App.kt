@@ -2,38 +2,40 @@ package dynoapps.exchange_rates
 
 import android.app.Application
 import android.content.Context
+import dagger.hilt.android.HiltAndroidApp
+import dynoapps.exchange_rates.alarm.AlarmChecker
+import dynoapps.exchange_rates.data.RatesRepository
+import javax.inject.Inject
 import timber.log.Timber
 
+@HiltAndroidApp
 class App : Application() {
 
-    /** The app's long-lived objects. Set first thing in [onCreate]. */
-    lateinit var container: AppContainer
-        private set
+    @Inject lateinit var alarmChecker: AlarmChecker
+
+    @Inject lateinit var ratesRepository: RatesRepository
+
+    @Inject lateinit var visibilityTracker: AppVisibilityTracker
 
     override fun onCreate() {
-        super.onCreate()
+        // Set before Hilt injects: some singletons read settings through context() as they're built.
         instance = this
-        container = AppContainer(this)
         // Release builds plant no tree, so they log nothing.
         if (BuildConfig.DEBUG) Timber.plant(Timber.DebugTree())
-        // Start observing the alarms now, so their list is current before the app can first go to
-        // the background and decide whether to start the polling service. Starting the alarm
-        // checker also creates the rates repository, so the checker sees every fetch.
-        container.alarmsRepository
-        container.alarmChecker
-        registerActivityLifecycleCallbacks(AppVisibilityTracker(container))
+        super.onCreate()
+        // Injecting the checker also creates the alarms repository, which starts observing the
+        // alarms now, so their list is current before the app can first go to the background and
+        // decide whether to start the polling service. The checker must see every fetch, so it
+        // starts before any screen can start polling.
+        alarmChecker.start(ratesRepository.rateEvents)
+        registerActivityLifecycleCallbacks(visibilityTracker)
     }
 
     companion object {
         private lateinit var instance: App
 
+        // TODO: remove once settings move to DataStore; the formatting and settings helpers still
+        //  use it.
         fun context(): Context = instance.applicationContext
     }
 }
-
-/**
- * The app's [AppContainer], for entry points the system creates (activities, services), which hand
- * its objects to everything else through constructors.
- */
-val Context.appContainer: AppContainer
-    get() = (applicationContext as App).container

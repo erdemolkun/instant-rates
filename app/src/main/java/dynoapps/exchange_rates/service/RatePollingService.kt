@@ -9,7 +9,9 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import dynoapps.exchange_rates.LandingActivity
-import dynoapps.exchange_rates.appContainer
+import dagger.hilt.android.AndroidEntryPoint
+import dynoapps.exchange_rates.data.RatesRepository
+import javax.inject.Inject
 import dynoapps.exchange_rates.data.PollingMode
 import dynoapps.exchange_rates.time.TimeIntervalManager
 import dynoapps.exchange_rates.R
@@ -23,7 +25,11 @@ import timber.log.Timber
  * Foreground service that keeps the rate providers polling while the UI is closed so that price
  * alarms can still fire.
  */
+@AndroidEntryPoint
 class RatePollingService : Service() {
+
+    @Inject lateinit var ratesRepository: RatesRepository
+
 
     private val scope = MainScope()
 
@@ -41,7 +47,7 @@ class RatePollingService : Service() {
         // Normally already set by AppVisibilityTracker; also covers a restart of the sticky service
         // after the process was killed, when no activity is around.
         TimeIntervalManager.setAlarmMode(true)
-        appContainer.ratesRepository.setPollingMode(PollingMode.AlarmsOnly)
+        ratesRepository.setPollingMode(PollingMode.AlarmsOnly)
         return START_STICKY
     }
 
@@ -59,7 +65,7 @@ class RatePollingService : Service() {
     }
 
     private fun stopPolling() {
-        appContainer.ratesRepository.setPollingMode(PollingMode.Stopped)
+        ratesRepository.setPollingMode(PollingMode.Stopped)
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
     }

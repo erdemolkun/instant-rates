@@ -8,8 +8,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
+import dagger.hilt.android.AndroidEntryPoint
 import dynoapps.exchange_rates.model.rates.IRate
 import dynoapps.exchange_rates.ui.compose.PickerDialog
 import dynoapps.exchange_rates.ui.compose.PickerDialogs
@@ -18,25 +17,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** Live line chart of one rate type across all sources. */
+@AndroidEntryPoint
 class ChartActivity : BaseActivity() {
 
     private val rateType: Int by lazy { intent.getIntExtra(EXTRA_RATE_TYPE, IRate.USD) }
 
-    private val viewModel: ChartViewModel by viewModels {
-        viewModelFactory {
-            initializer {
-                val container = appContainer
-                ChartViewModel(
-                    container.ratesRepository,
-                    container.sourcesRepository,
-                    container.pollingIntervals,
-                    rateType,
-                    getString(R.string.sell),
-                    getString(R.string.buy),
-                )
-            }
-        }
-    }
+    private val viewModel: ChartViewModel by viewModels()
 
     private var isRefreshing by mutableStateOf(false)
 

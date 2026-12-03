@@ -4,22 +4,17 @@ import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import dynoapps.exchange_rates.appContainer
+import dagger.hilt.android.AndroidEntryPoint
 import dynoapps.exchange_rates.BaseActivity
 import dynoapps.exchange_rates.ui.compose.setRatesContent
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class AlarmsActivity : BaseActivity() {
 
-    private val viewModel: AlarmsViewModel by viewModels {
-        viewModelFactory {
-            initializer {
-                val container = appContainer
-                AlarmsViewModel(container.alarmsRepository, container.sourcesRepository, container.applicationScope)
-            }
-        }
-    }
+    private val viewModel: AlarmsViewModel by viewModels()
+
+    @Inject lateinit var addAlarm: AddAlarmLauncher
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,7 +27,7 @@ class AlarmsActivity : BaseActivity() {
                 onAlarmEnabledChange = viewModel::setAlarmEnabled,
                 onDelete = viewModel::deleteAlarm,
                 // A saved alarm arrives through the repository, so nothing to do on save.
-                onAdd = { AlarmManager.addAlarmDialog(this) },
+                onAdd = { addAlarm.show(this) },
                 onBack = ::finish,
             )
         }

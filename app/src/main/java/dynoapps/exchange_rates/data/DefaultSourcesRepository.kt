@@ -3,16 +3,22 @@ package dynoapps.exchange_rates.data
 import android.content.Context
 import androidx.annotation.ColorRes
 import androidx.core.content.ContextCompat
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dynoapps.exchange_rates.Prefs
 import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.model.rates.IRate
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 /** [SourcesRepository] with the app's built-in sources; the selection is saved in [Prefs]. */
-class DefaultSourcesRepository(context: Context) : SourcesRepository {
+@Singleton
+class DefaultSourcesRepository @Inject constructor(
+    @ApplicationContext context: Context,
+) : SourcesRepository {
 
     private val _sources = MutableStateFlow(applySavedSelection(createSources(context)))
     override val sources: StateFlow<List<CurrencySource>> = _sources.asStateFlow()

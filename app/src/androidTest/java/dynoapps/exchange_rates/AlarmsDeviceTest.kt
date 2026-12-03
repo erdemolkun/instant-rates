@@ -6,6 +6,7 @@ import android.content.Intent
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
+import dynoapps.exchange_rates.di.AppEntryPoint
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dynoapps.exchange_rates.alarm.Alarm
@@ -49,7 +50,7 @@ class AlarmsDeviceTest {
     /** The repository's alarms follow the database without being told to reload. */
     @Test
     fun repositoryAlarms_followTheDatabase() = runBlocking {
-        val repository = ApplicationProvider.getApplicationContext<App>().container.alarmsRepository
+        val repository = AppEntryPoint.from(ApplicationProvider.getApplicationContext()).alarmsRepository()
         val alarm = repository.add(testAlarm())
         try {
             withTimeout(5_000) { repository.alarms.first { alarms -> alarms.any { it.id == alarm.id } } }
@@ -71,7 +72,7 @@ class AlarmsDeviceTest {
      */
     @Test
     fun leavingApp_withActiveAlarm_startsPollingService() {
-        val repository = ApplicationProvider.getApplicationContext<App>().container.alarmsRepository
+        val repository = AppEntryPoint.from(ApplicationProvider.getApplicationContext()).alarmsRepository()
         val alarm = runBlocking {
             repository.add(testAlarm()).also { added ->
                 // Leaving the app reads the repository's current list, so wait until it has the alarm.

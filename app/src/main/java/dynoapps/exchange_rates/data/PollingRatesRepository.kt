@@ -2,6 +2,7 @@ package dynoapps.exchange_rates.data
 
 import dynoapps.exchange_rates.alarm.Alarm
 import dynoapps.exchange_rates.alarm.AlarmsRepository
+import dynoapps.exchange_rates.di.ApplicationScope
 import dynoapps.exchange_rates.event.RatesEvent
 import dynoapps.exchange_rates.model.rates.BaseRate
 import dynoapps.exchange_rates.provider.BasePoolingProvider
@@ -12,6 +13,9 @@ import dynoapps.exchange_rates.provider.TruncgilRateProvider
 import dynoapps.exchange_rates.provider.YapıKrediRateProvider
 import dynoapps.exchange_rates.provider.YorumlarRateProvider
 import dynoapps.exchange_rates.time.PollingIntervals
+import timber.log.Timber
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,18 +27,18 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import timber.log.Timber
 
 /**
  * [RatesRepository] that owns the rate providers. It starts and stops them whenever the polling
  * mode, the enabled sources or the alarms change, and re-applies the polling interval when it
  * changes. Everything runs in [scope], on the main thread, as the providers expect.
  */
-class PollingRatesRepository(
+@Singleton
+class PollingRatesRepository @Inject constructor(
     sourcesRepository: SourcesRepository,
     alarmsRepository: AlarmsRepository,
     private val intervals: PollingIntervals,
-    scope: CoroutineScope,
+    @ApplicationScope scope: CoroutineScope,
 ) : RatesRepository {
 
     private val _latestRates = MutableStateFlow<Map<Int, RatesEvent<*>>>(emptyMap())
