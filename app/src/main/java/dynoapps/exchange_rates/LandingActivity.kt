@@ -25,7 +25,7 @@ class LandingActivity : BaseServiceActivity() {
     private val viewModel: LandingViewModel by viewModels {
         viewModelFactory {
             initializer {
-                val container = App.getInstance().container
+                val container = appContainer
                 LandingViewModel(
                     container.ratesRepository,
                     container.sourcesRepository,

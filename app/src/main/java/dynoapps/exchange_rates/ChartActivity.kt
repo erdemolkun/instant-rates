@@ -25,7 +25,7 @@ class ChartActivity : BaseActivity() {
     private val viewModel: ChartViewModel by viewModels {
         viewModelFactory {
             initializer {
-                val container = App.getInstance().container
+                val container = appContainer
                 ChartViewModel(
                     container.ratesRepository,
                     container.sourcesRepository,

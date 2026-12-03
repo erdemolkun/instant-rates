@@ -9,7 +9,7 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import dynoapps.exchange_rates.LandingActivity
-import dynoapps.exchange_rates.App
+import dynoapps.exchange_rates.appContainer
 import dynoapps.exchange_rates.data.PollingMode
 import dynoapps.exchange_rates.time.TimeIntervalManager
 import dynoapps.exchange_rates.R
@@ -41,7 +41,7 @@ class RatePollingService : Service() {
         // Normally already set by AppVisibilityTracker; also covers a restart of the sticky service
         // after the process was killed, when no activity is around.
         TimeIntervalManager.setAlarmMode(true)
-        App.getInstance().container.ratesRepository.setPollingMode(PollingMode.AlarmsOnly)
+        appContainer.ratesRepository.setPollingMode(PollingMode.AlarmsOnly)
         return START_STICKY
     }
 
@@ -59,7 +59,7 @@ class RatePollingService : Service() {
     }
 
     private fun stopPolling() {
-        App.getInstance().container.ratesRepository.setPollingMode(PollingMode.Stopped)
+        appContainer.ratesRepository.setPollingMode(PollingMode.Stopped)
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
     }

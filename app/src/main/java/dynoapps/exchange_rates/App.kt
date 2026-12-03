@@ -2,7 +2,6 @@ package dynoapps.exchange_rates
 
 import android.app.Application
 import android.content.Context
-import dynoapps.exchange_rates.alarm.AlarmsRepository
 import timber.log.Timber
 
 class App : Application() {
@@ -10,10 +9,6 @@ class App : Application() {
     /** The app's long-lived objects. Set first thing in [onCreate]. */
     lateinit var container: AppContainer
         private set
-
-    // TODO(part 4 of docs/plans/repositories-and-stateflow.md): remove once every caller gets the
-    //  repository through its constructor.
-    fun provideAlarmsRepository(): AlarmsRepository = container.alarmsRepository
 
     override fun onCreate() {
         super.onCreate()
@@ -32,8 +27,13 @@ class App : Application() {
     companion object {
         private lateinit var instance: App
 
-        fun getInstance(): App = instance
-
         fun context(): Context = instance.applicationContext
     }
 }
+
+/**
+ * The app's [AppContainer], for entry points the system creates (activities, services), which hand
+ * its objects to everything else through constructors.
+ */
+val Context.appContainer: AppContainer
+    get() = (applicationContext as App).container

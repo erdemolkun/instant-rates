@@ -1,10 +1,10 @@
 package dynoapps.exchange_rates.alarm
 
 import androidx.activity.ComponentActivity
-import dynoapps.exchange_rates.App
-import dynoapps.exchange_rates.AppScope
+import dynoapps.exchange_rates.appContainer
 import dynoapps.exchange_rates.interfaces.ValueType
 import dynoapps.exchange_rates.ui.compose.showComposeDialog
+import dynoapps.exchange_rates.util.launchLogging
 
 /** The "add alarm" dialog. */
 object AlarmManager {
@@ -22,7 +22,8 @@ object AlarmManager {
         defaultValue: Float? = null,
     ) {
         // The sources can't change while the dialog is open, so read them once.
-        val sources = App.getInstance().container.sourcesRepository.sources.value.filter { it.isEnabled }
+        val container = activity.appContainer
+        val sources = container.sourcesRepository.sources.value.filter { it.isEnabled }
         activity.showComposeDialog { dismiss ->
             AddAlarmDialog(
                 sources = sources,
@@ -38,8 +39,8 @@ object AlarmManager {
                         value_type = valueType
                     }
                     // In the app scope, so the write finishes even if the screen is closed.
-                    AppScope.launch(TAG, "Saving alarm failed") {
-                        App.getInstance().provideAlarmsRepository().add(alarm)
+                    container.applicationScope.launchLogging(TAG, "Saving alarm failed") {
+                        container.alarmsRepository.add(alarm)
                     }
                     dismiss()
                 },

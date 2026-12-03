@@ -49,7 +49,7 @@ class AlarmsDeviceTest {
     /** The repository's alarms follow the database without being told to reload. */
     @Test
     fun repositoryAlarms_followTheDatabase() = runBlocking {
-        val repository = App.getInstance().provideAlarmsRepository()
+        val repository = ApplicationProvider.getApplicationContext<App>().container.alarmsRepository
         val alarm = repository.add(testAlarm())
         try {
             withTimeout(5_000) { repository.alarms.first { alarms -> alarms.any { it.id == alarm.id } } }
@@ -71,7 +71,7 @@ class AlarmsDeviceTest {
      */
     @Test
     fun leavingApp_withActiveAlarm_startsPollingService() {
-        val repository = App.getInstance().provideAlarmsRepository()
+        val repository = ApplicationProvider.getApplicationContext<App>().container.alarmsRepository
         val alarm = runBlocking {
             repository.add(testAlarm()).also { added ->
                 // Leaving the app reads the repository's current list, so wait until it has the alarm.

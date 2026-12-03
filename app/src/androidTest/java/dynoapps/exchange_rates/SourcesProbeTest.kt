@@ -40,7 +40,7 @@ class SourcesProbeTest {
 
         val report = buildString {
             for (provider in providers) {
-                val name = App.getInstance().container.sourcesRepository.source(provider.sourceType)?.name.orEmpty()
+                val name = ApplicationProvider.getApplicationContext<App>().container.sourcesRepository.source(provider.sourceType)?.name.orEmpty()
                 val line = try {
                     val rates = provider.fetchBlocking().filter { it.rateType != IRate.UNKNOWN }
                     if (rates.isEmpty()) {

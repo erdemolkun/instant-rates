@@ -6,7 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import dynoapps.exchange_rates.App
+import dynoapps.exchange_rates.appContainer
 import dynoapps.exchange_rates.BaseActivity
 import dynoapps.exchange_rates.ui.compose.setRatesContent
 
@@ -15,7 +15,7 @@ class AlarmsActivity : BaseActivity() {
     private val viewModel: AlarmsViewModel by viewModels {
         viewModelFactory {
             initializer {
-                val container = App.getInstance().container
+                val container = appContainer
                 AlarmsViewModel(container.alarmsRepository, container.sourcesRepository, container.applicationScope)
             }
         }

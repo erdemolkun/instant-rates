@@ -1,6 +1,6 @@
 # Plan: repositories as the source of truth, StateFlow in the ViewModels
 
-Status: in progress · Written 2026-11-13 · Parts 1–3 (alarms, sources, rates) done 2026-12-03
+Status: done · Written 2026-11-13 · Carried out 2026-12-03
 
 The screens are Compose with a ViewModel each, but the data they show still comes from global
 singletons that the ViewModels poke directly. This plan moves rates, sources and alarms behind
@@ -175,6 +175,16 @@ starts. The app keeps working after every step.
    - Delete `AppScope` and what's left of `SourcesManager`.
    - Remove the remaining `App.getInstance()` uses outside `AppContainer`.
    - Update the device tests that reached into singletons (`AlarmsDeviceTest`, `SourcesProbeTest`).
+   - **Done.** `AppScope`, `App.getInstance()` and `App.provideAlarmsRepository()` are gone.
+     Entry points the system creates (the three activities, `RatePollingService` and the add-alarm
+     dialog helper) reach the container through `Context.appContainer`, and hand its objects to
+     everything else through constructors. The device tests use
+     `ApplicationProvider.getApplicationContext<App>().container`.
+     **Left for later steps:** `App.context()` is still used by the formatting and settings helpers
+     (`RateUtils`, `Prefs`, `TimeIntervalManager`, `TimeInterval`, `AppUtils`).
+     `DefaultSourcesRepository` and `RoomAlarmsRepository` save through `Prefs`, so they still
+     depend on it indirectly. Moving settings to DataStore (step 4 of the architecture follow-ups)
+     removes that.
 
 ### Test setup
 
