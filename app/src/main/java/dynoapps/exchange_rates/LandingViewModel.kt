@@ -51,10 +51,6 @@ class LandingViewModel : ViewModel() {
         private set
 
     init {
-        // Load saved alarms now: going to the background only starts the polling service if the
-        // repository already knows there is an active alarm.
-        viewModelScope.launch { App.getInstance().provideAlarmsRepository().getAlarms() }
-
         ProvidersManager.startSources()
 
         // Show the cached rates until the next fetch arrives.

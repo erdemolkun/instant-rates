@@ -96,12 +96,10 @@ object ProvidersManager {
 
     private fun updateAlarmsAndCheck(rates: List<BaseRate>, previousEvent: RatesEvent<*>?, sourceType: Int) {
         if (rates.isEmpty() || previousEvent == null) return
-        // Runs synchronously up to the first suspension: when the alarms are cached, they are
-        // checked before the new rates are stored.
-        AppScope.launch(TAG, "Checking alarms failed") {
-            val alarms = App.getInstance().provideAlarmsRepository().getAlarms()
-            checkAlarms(rates, previousEvent, sourceType, alarms)
-        }
+        // The repository keeps the alarms current, so they're checked right away, before the new
+        // rates are stored.
+        val alarms = App.getInstance().provideAlarmsRepository().alarms.value
+        checkAlarms(rates, previousEvent, sourceType, alarms)
     }
 
     private fun checkAlarms(
@@ -124,7 +122,7 @@ object ProvidersManager {
             val crossedBelow = !alarm.isAbove && valueCurrent < alarmValue && valueOld >= alarmValue
             if (!crossedAbove && !crossedBelow) continue
 
-            AppScope.launch(TAG, "Deleting alarm failed") { repository.deleteAlarm(alarm) }
+            AppScope.launch(TAG, "Deleting alarm failed") { repository.delete(alarm.id) }
 
             val formattedValue = if (alarm.rateType == IRate.ONS) {
                 formatter2.format(alarmValue)

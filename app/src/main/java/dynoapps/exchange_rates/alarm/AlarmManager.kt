@@ -13,7 +13,7 @@ object AlarmManager {
 
     /**
      * Shows the dialog, preselecting [sourceType], [rateType] and [defaultValue] when given.
-     * [onSaved] is called with the alarm once it is stored.
+     * The saved alarm reaches screens through [AlarmsRepository.alarms].
      */
     fun addAlarmDialog(
         activity: ComponentActivity,
@@ -21,7 +21,6 @@ object AlarmManager {
         rateType: Int = -1,
         valueType: Int = ValueType.NONE,
         defaultValue: Float? = null,
-        onSaved: ((Alarm) -> Unit)? = null,
     ) {
         activity.showComposeDialog { dismiss ->
             AddAlarmDialog(
@@ -39,8 +38,7 @@ object AlarmManager {
                     }
                     // In the app scope, so the write finishes even if the screen is closed.
                     AppScope.launch(TAG, "Saving alarm failed") {
-                        val saved = App.getInstance().provideAlarmsRepository().saveAlarm(alarm)
-                        onSaved?.invoke(saved)
+                        App.getInstance().provideAlarmsRepository().add(alarm)
                     }
                     dismiss()
                 },

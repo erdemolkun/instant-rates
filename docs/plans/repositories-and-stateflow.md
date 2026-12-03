@@ -1,6 +1,6 @@
 # Plan: repositories as the source of truth, StateFlow in the ViewModels
 
-Status: proposed · Written 2026-11-13
+Status: in progress · Written 2026-11-13 · Part 1 (alarms) done 2026-12-03
 
 The screens are Compose with a ViewModel each, but the data they show still comes from global
 singletons that the ViewModels poke directly. This plan moves rates, sources and alarms behind
@@ -137,6 +137,11 @@ starts. The app keeps working after every step.
    - Move `AlarmsViewModel` and `AlarmsScreen` to `StateFlow`.
    - Remove the alarm preloading from `LandingViewModel`.
    - Tests: `AlarmsViewModel` unit test with a fake repository; DAO `Flow` test on the device.
+   - **Done.** `AlarmsViewModel` takes `findSource` and `formatValue` functions (defaulting to
+     `SourcesManager` and `RateUtils`) so its unit test runs without Android; part 2 replaces
+     `findSource` with `SourcesRepository`. `AppScope` stays as a thin wrapper over
+     `AppContainer.applicationScope` until part 4. The add-alarm dialog no longer reports the
+     saved alarm back: screens see it through `AlarmsRepository.alarms`.
 2. **Sources**
    - Add `SourcesRepository` with an immutable `CurrencySource`.
    - Move the source picker dialog into the screens.

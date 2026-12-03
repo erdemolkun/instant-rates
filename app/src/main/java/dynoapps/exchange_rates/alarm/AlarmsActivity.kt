@@ -2,6 +2,8 @@ package dynoapps.exchange_rates.alarm
 
 import android.os.Bundle
 import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import dynoapps.exchange_rates.App
@@ -11,19 +13,26 @@ import dynoapps.exchange_rates.ui.compose.setRatesContent
 class AlarmsActivity : BaseActivity() {
 
     private val viewModel: AlarmsViewModel by viewModels {
-        viewModelFactory { initializer { AlarmsViewModel(App.getInstance().provideAlarmsRepository()) } }
+        viewModelFactory {
+            initializer {
+                val container = App.getInstance().container
+                AlarmsViewModel(container.alarmsRepository, container.applicationScope)
+            }
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setRatesContent {
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
             AlarmsScreen(
-                items = viewModel.items,
-                alarmsEnabled = viewModel.alarmsEnabled,
-                onAlarmsEnabledChange = viewModel::updateAlarmsEnabled,
+                items = state.items,
+                alarmsEnabled = state.alarmsEnabled,
+                onAlarmsEnabledChange = viewModel::setAlarmsEnabled,
                 onAlarmEnabledChange = viewModel::setAlarmEnabled,
                 onDelete = viewModel::deleteAlarm,
-                onAdd = { AlarmManager.addAlarmDialog(this) { alarm -> viewModel.onAlarmAdded(alarm) } },
+                // A saved alarm arrives through the repository, so nothing to do on save.
+                onAdd = { AlarmManager.addAlarmDialog(this) },
                 onBack = ::finish,
             )
         }

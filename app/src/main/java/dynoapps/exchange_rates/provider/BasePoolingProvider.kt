@@ -7,7 +7,6 @@ import dynoapps.exchange_rates.App
 import dynoapps.exchange_rates.SourcesManager
 import dynoapps.exchange_rates.model.rates.BaseRate
 import dynoapps.exchange_rates.time.TimeIntervalManager
-import dynoapps.exchange_rates.AppScope
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.ln
@@ -112,11 +111,9 @@ abstract class BasePoolingProvider<T : BaseRate>(
     }
 
     override fun stopNonAlarmSources() {
-        AppScope.launch(tag, "Loading alarms failed") {
-            val alarms = App.getInstance().provideAlarmsRepository().getAlarms()
-            if (alarms.none { it.sourceType == sourceType && it.isEnabled }) {
-                stop()
-            }
+        val alarms = App.getInstance().provideAlarmsRepository().alarms.value
+        if (alarms.none { it.sourceType == sourceType && it.isEnabled }) {
+            stop()
         }
     }
 
