@@ -4,7 +4,6 @@ import android.app.NotificationManager
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.filters.SdkSuppress
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Test
@@ -12,7 +11,6 @@ import org.junit.runner.RunWith
 
 /** The app creates its channels at start; a mistake there would crash every launch. */
 @RunWith(AndroidJUnit4::class)
-@SdkSuppress(minSdkVersion = 28)
 class NotificationChannelsTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()

@@ -7,8 +7,6 @@ import android.app.NotificationManager
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.RingtoneManager
-import android.os.Build
-import androidx.annotation.RequiresApi
 import dynoapps.exchange_rates.R
 
 /** The app's notification channels. [create] makes sure they exist; the app calls it at start. */
@@ -23,14 +21,12 @@ object NotificationChannels {
     private const val ALARM_GROUP = "alarms"
 
     fun create(context: Context) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         // Creating an existing group or channel only updates its name and description.
         manager.createNotificationChannelGroup(NotificationChannelGroup(ALARM_GROUP, context.getString(R.string.alarms)))
         manager.createNotificationChannels(listOf(connectionChannel(context), alarmChannel(context)))
     }
 
-    @RequiresApi(Build.VERSION_CODES.O)
     private fun connectionChannel(context: Context) = NotificationChannel(
         CONNECTION,
         context.getString(R.string.connection),
@@ -41,7 +37,6 @@ object NotificationChannels {
         enableVibration(false)
     }
 
-    @RequiresApi(Build.VERSION_CODES.O)
     private fun alarmChannel(context: Context) = NotificationChannel(
         ALARM,
         context.getString(R.string.alarms),

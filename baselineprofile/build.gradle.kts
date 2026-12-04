@@ -3,7 +3,7 @@ plugins {
     alias(libs.plugins.baselineprofile)
 }
 
-// Generates the app's baseline profile on a device or emulator (Android 13+ or rooted 9+):
+// Generates the app's baseline profile on a device or emulator (Android 13+, or rooted 10+):
 //   ./gradlew :app:generateReleaseBaselineProfile
 // The result lands in app/src/main/generated/baselineProfiles.
 android {
@@ -16,7 +16,7 @@ android {
     }
 
     defaultConfig {
-        minSdk = 28
+        minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
