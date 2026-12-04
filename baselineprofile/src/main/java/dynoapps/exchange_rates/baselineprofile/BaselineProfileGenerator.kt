@@ -27,8 +27,12 @@ class BaselineProfileGenerator {
         // down, no connection) still leaves a usable startup profile.
         val rate = By.textEndsWith(" TL")
         if (device.wait(Until.hasObject(rate), RATES_TIMEOUT_MILLIS)) {
+            // Tapping a rate opens its chart, titled "Graph" (the emulator runs in English).
             device.findObject(rate)?.click()
-            device.waitForIdle()
+            if (device.wait(Until.hasObject(By.text("Graph")), SCREEN_TIMEOUT_MILLIS)) {
+                // Let the chart draw the rates it already has before leaving.
+                Thread.sleep(CHART_DRAW_MILLIS)
+            }
             device.pressBack()
             device.waitForIdle()
         }
@@ -38,5 +42,7 @@ class BaselineProfileGenerator {
         // The release build type has no application ID suffix.
         const val PACKAGE_NAME = "dynoapps.exchange_rates"
         const val RATES_TIMEOUT_MILLIS = 20_000L
+        const val SCREEN_TIMEOUT_MILLIS = 10_000L
+        const val CHART_DRAW_MILLIS = 3_000L
     }
 }
