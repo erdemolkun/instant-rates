@@ -2,6 +2,7 @@ package dynoapps.exchange_rates.notification
 
 import android.app.Notification
 import android.app.NotificationChannel
+import android.app.NotificationChannelGroup
 import android.app.NotificationManager
 import android.content.Context
 import android.media.AudioAttributes
@@ -18,10 +19,14 @@ object NotificationChannels {
     /** Alarms that fired. */
     const val ALARM = "alarm"
 
+    /** The group of [ALARM]; it must exist before the channel is created. */
+    private const val ALARM_GROUP = "alarms"
+
     fun create(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
-        // Creating an existing channel only updates its name and description.
+        // Creating an existing group or channel only updates its name and description.
+        manager.createNotificationChannelGroup(NotificationChannelGroup(ALARM_GROUP, context.getString(R.string.alarms)))
         manager.createNotificationChannels(listOf(connectionChannel(context), alarmChannel(context)))
     }
 
@@ -54,6 +59,6 @@ object NotificationChannels {
                 .build(),
         )
         lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-        group = "alarms"
+        group = ALARM_GROUP
     }
 }
