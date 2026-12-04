@@ -52,6 +52,17 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: ./gradlew :app:generateBaselineProfile -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.enabledRules=BaselineProfile
 
+      # Also in the log, so the profile can be reviewed (or copied) without downloading the artifact.
+      - name: Print the profile
+        run: |
+          for f in app/src/main/generated/baselineProfiles/*.txt; do
+            echo "::group::$f ($(wc -l < "$f") lines)"
+            echo "=== BEGIN $(basename "$f")"
+            cat "$f"
+            echo "=== END $(basename "$f")"
+            echo "::endgroup::"
+          done
+
       - name: Upload the profile
         uses: actions/upload-artifact@v4
         with:
