@@ -55,8 +55,8 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
-            ./gradlew :app:generateBaselineProfile -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.enabledRules=BaselineProfile
-            ./gradlew :baselineprofile:connectedBenchmarkReleaseAndroidTest -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.enabledRules=Macrobenchmark -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR
+            ./gradlew :app:generateBaselineProfile -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.enabledRules=BaselineProfile -Pandroid.testInstrumentationRunnerArguments.class=dynoapps.exchange_rates.baselineprofile.BaselineProfileGenerator
+            ./gradlew :baselineprofile:connectedBenchmarkReleaseAndroidTest -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.enabledRules=Macrobenchmark -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR -Pandroid.testInstrumentationRunnerArguments.class=dynoapps.exchange_rates.baselineprofile.StartupBenchmark
 
       - name: Print the startup times
         run: |
@@ -81,6 +81,12 @@ jobs:
           name: baseline-profile
           path: app/src/main/generated/baselineProfiles/
           if-no-files-found: error
+
+      - name: Print failed tests
+        if: failure()
+        run: |
+          find baselineprofile/build/outputs/androidTest-results -name '*.xml' \
+            -exec grep -h -B1 -A30 '<failure' {} + || echo "No failed test results found"
 
       - name: Upload the generator output
         if: failure()
