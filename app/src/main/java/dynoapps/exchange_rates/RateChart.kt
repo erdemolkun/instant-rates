@@ -22,7 +22,7 @@ import com.patrykandpatrick.vico.compose.cartesian.axis.VerticalAxis
 import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartModelProducer
 import com.patrykandpatrick.vico.compose.cartesian.data.CartesianLayerRangeProvider
 import com.patrykandpatrick.vico.compose.cartesian.data.CartesianValueFormatter
-import com.patrykandpatrick.vico.compose.cartesian.data.lineSeries
+import com.patrykandpatrick.vico.compose.cartesian.data.lineModel
 import com.patrykandpatrick.vico.compose.cartesian.layer.LineCartesianLayer
 import com.patrykandpatrick.vico.compose.cartesian.layer.rememberLineCartesianLayer
 import com.patrykandpatrick.vico.compose.cartesian.marker.DefaultCartesianMarker
@@ -59,7 +59,7 @@ fun RateChart(state: ChartUiState, rateType: Int, contentDescription: String, mo
         val shown = state.series.filter { it.points.isNotEmpty() }
         if (shown.isEmpty()) return@LaunchedEffect
         modelProducer.runTransaction {
-            lineSeries { shown.forEach { line -> series(x = line.points.map { it.seconds }, y = line.points.map { it.value }) } }
+            lineModel { shown.forEach { line -> series(x = line.points.map { it.seconds }, y = line.points.map { it.value }) } }
             extras {
                 it[LinesKey] = shown.map { line -> ChartData.Line(line.name, line.color) }
                 it[WindowKey] = (state.endSeconds - state.windowSeconds)..state.endSeconds

@@ -9,11 +9,13 @@ import dynoapps.exchange_rates.data.CurrencyType
 import dynoapps.exchange_rates.interfaces.ValueType
 import dynoapps.exchange_rates.model.rates.IRate
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class AlarmCheckerTest {
 
     private val triggered = mutableListOf<TriggeredAlarm>()

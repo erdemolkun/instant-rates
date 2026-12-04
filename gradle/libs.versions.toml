@@ -1,5 +1,5 @@
 [versions]
-agp = "9.5.1"
+agp = "9.5.3"
 kotlin = "2.4.21"
 ksp = "2.3.13"
 hilt = "2.61"
@@ -15,8 +15,8 @@ composeBom = "2026.09.00"
 annotation = "1.11.0"
 core = "1.19.1"
 datastore = "1.2.1"
-coroutines = "1.10.2"
-lifecycle = "2.10.0"
+coroutines = "1.11.0"
+lifecycle = "2.11.1"
 profileinstaller = "1.4.1"
 room = "2.8.5"
 
@@ -77,4 +77,4 @@ baselineprofile = { id = "androidx.baselineprofile", version.ref = "benchmark" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
-versions = { id = "com.github.ben-manes.versions", version.ref = "versionsPlugin" }
+versions = { id = "io.github.ben-manes.versions", version.ref = "versionsPlugin" }

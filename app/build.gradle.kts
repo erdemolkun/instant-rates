@@ -166,11 +166,13 @@ baselineProfile {
     // committed to src/main/generated/baselineProfiles, where every variant picks it up.
     automaticGenerationDuringBuild = false
     mergeIntoMain = true
-    // Generated from the release build type only (the generator module has no production build
-    // type); production ships the same merged profile.
-    variants {
-        create("release") { from(project(":baselineprofile")) }
-    }
+}
+
+// The profile is generated from the release build type only (the generator module has no
+// production build type); production ships the same merged profile. The plugin creates this
+// configuration while configuring variants.
+configurations.matching { it.name == "releaseBaselineProfile" }.configureEach {
+    dependencies.add(project.dependencyFactory.createProjectDependency(":baselineprofile"))
 }
 
 base {

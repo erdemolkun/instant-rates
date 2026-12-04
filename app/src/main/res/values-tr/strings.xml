@@ -1,7 +1,5 @@
 <resources>
     <string name="app_name">Anlık Kurlar</string>
-    <string name="open">Aç</string>
-    <string name="close">Kapat</string>
     <string name="dismiss">Kapat</string>
     <string name="apply">Uygula</string>
     <string name="select_sources">Kaynakları Seç</string>
@@ -24,7 +22,6 @@
     <string name="theme_dark">Koyu</string>
     <string name="theme_system">Sistem varsayılanı</string>
     <string name="menu">Menü</string>
-    <string name="remove_source_approve">Seçili kaynağı kaldır?</string>
     <string name="interval_hint"> • Veri yenileme sıklığı <b>%s</b></string>
     <string name="add_alarm">Alarm Ekle</string>
     <string name="add">Ekle</string>
@@ -38,10 +35,8 @@
     <string name="graphic">Grafik</string>
     <string name="graph_types">Grafik Tipleri</string>
     <string name="others">Diğerleri</string>
-    <string name="ons">Ons</string>
     <string name="have_no_alarms">Kayıtlı Alarmınız bulunmamaktadır</string>
     <string name="ons_dollar_grapsh">Ons / Dolar Grafiği</string>
-    <string name="max_alarm_message">En fazla %d alarm ekleyebilirsiniz.</string>
     <string name="rate_types">Tipler</string>
     <string name="connection">Bağlantı</string>
     <string name="background_working">Kurlar Güncelleniyor</string>

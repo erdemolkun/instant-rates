@@ -33,7 +33,6 @@
             android:configChanges="orientation|screenSize|locale"
             android:label="@string/graphic"
             android:exported="false"
-            android:screenOrientation="fullUser"
             android:theme="@style/AppTheme">
 
         </activity>
@@ -43,7 +42,6 @@
             android:configChanges="orientation|screenSize|locale"
             android:label="@string/alarms"
             android:exported="false"
-            android:screenOrientation="fullUser"
             android:theme="@style/AppTheme">
 
         </activity>
@@ -53,7 +51,6 @@
             android:name=".LandingActivity"
             android:configChanges="orientation|screenSize|locale"
             android:launchMode="singleTask"
-            android:screenOrientation="fullUser"
             android:theme="@style/AppTheme">
 
             <intent-filter>

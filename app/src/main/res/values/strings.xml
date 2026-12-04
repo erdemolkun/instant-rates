@@ -1,7 +1,5 @@
 <resources>
     <string name="app_name">Instant Currencies</string>
-    <string name="open">Open</string>
-    <string name="close">Close</string>
     <string name="dismiss">Dismiss</string>
     <string name="apply">Apply</string>
     <string name="select_sources">Select Sources</string>
@@ -26,7 +24,6 @@
     <string name="theme_dark">Dark</string>
     <string name="theme_system">System default</string>
     <string name="menu">Menu</string>
-    <string name="remove_source_approve">Remove selected source?</string>
     <string name="interval_hint"> • Data update interval <b>%s</b></string>
     <string name="add_alarm">Add Alarm</string>
     <string name="add">Add</string>
@@ -40,11 +37,8 @@
     <string name="graphic">Graph</string>
     <string name="graph_types">Graph Types</string>
     <string name="others">Others</string>
-    <string name="ons_try" translatable="false">ONS/TRY</string>
-    <string name="ons">Ons</string>
     <string name="have_no_alarms">You have no alarms set.</string>
     <string name="ons_dollar_grapsh">Ons / Dollar Graph</string>
-    <string name="max_alarm_message">You can add max %d alarms</string>
     <string name="rate_types">Types</string>
     <string name="connection">Connection</string>
     <string name="background_working">Updating Rates</string>

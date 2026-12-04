@@ -1,13 +1,13 @@
 package dynoapps.exchange_rates.ui.compose
 
 import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.core.graphics.drawable.toDrawable
 import dynoapps.exchange_rates.settings.ThemeMode
 import kotlinx.coroutines.flow.StateFlow
 
@@ -36,5 +36,5 @@ fun ComponentActivity.applyRatesWindowTheme(dark: Boolean) {
         statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark },
         navigationBarStyle = SystemBarStyle.auto(LIGHT_SCRIM, DARK_SCRIM) { dark },
     )
-    window.setBackgroundDrawable(ColorDrawable(if (dark) Color.rgb(0x12, 0x12, 0x12) else Color.WHITE))
+    window.setBackgroundDrawable((if (dark) Color.rgb(0x12, 0x12, 0x12) else Color.WHITE).toDrawable())
 }
