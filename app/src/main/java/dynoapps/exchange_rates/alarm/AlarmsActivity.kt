@@ -18,7 +18,7 @@ class AlarmsActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setRatesContent {
+        setRatesContent(themeMode) {
             val state by viewModel.uiState.collectAsStateWithLifecycle()
             AlarmsScreen(
                 items = state.items,

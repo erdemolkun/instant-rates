@@ -1,6 +1,11 @@
 package dynoapps.exchange_rates.di
 
 import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.SharedPreferencesMigration
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.preferencesDataStoreFile
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -19,8 +24,10 @@ import dynoapps.exchange_rates.data.DefaultSourcesRepository
 import dynoapps.exchange_rates.data.PollingRatesRepository
 import dynoapps.exchange_rates.data.RatesRepository
 import dynoapps.exchange_rates.data.SourcesRepository
+import dynoapps.exchange_rates.settings.DataStoreSettingsRepository
+import dynoapps.exchange_rates.settings.SettingsRepository
 import dynoapps.exchange_rates.time.PollingIntervals
-import dynoapps.exchange_rates.time.TimeIntervalManager
+import dynoapps.exchange_rates.time.PollingIntervalManager
 import dynoapps.exchange_rates.util.DefaultRateFormatter
 import dynoapps.exchange_rates.util.RateFormatter
 import javax.inject.Singleton
@@ -46,6 +53,12 @@ abstract class AppModule {
     abstract fun alarmNotifier(impl: NotificationAlarmNotifier): AlarmNotifier
 
     @Binds
+    abstract fun settingsRepository(impl: DataStoreSettingsRepository): SettingsRepository
+
+    @Binds
+    abstract fun pollingIntervals(impl: PollingIntervalManager): PollingIntervals
+
+    @Binds
     abstract fun rateFormatter(impl: DefaultRateFormatter): RateFormatter
 
     companion object {
@@ -63,9 +76,17 @@ abstract class AppModule {
         @Provides
         fun alarmDao(database: AppDatabase): AlarmDao = database.alarm()
 
-        // TimeIntervalManager is still a global object; it moves to DataStore in a later step.
+        /**
+         * The settings DataStore. On first use it takes over the values from the default
+         * SharedPreferences file that older versions saved them in, and deletes that file.
+         */
         @Provides
-        fun pollingIntervals(): PollingIntervals = TimeIntervalManager
+        @Singleton
+        fun settingsDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
+            PreferenceDataStoreFactory.create(
+                migrations = listOf(SharedPreferencesMigration(context, "${context.packageName}_preferences")),
+                produceFile = { context.preferencesDataStoreFile("settings") },
+            )
 
         @Provides
         fun valueLabels(@ApplicationContext context: Context): ValueLabels =

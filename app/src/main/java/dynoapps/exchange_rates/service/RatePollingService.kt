@@ -13,7 +13,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import dynoapps.exchange_rates.data.RatesRepository
 import javax.inject.Inject
 import dynoapps.exchange_rates.data.PollingMode
-import dynoapps.exchange_rates.time.TimeIntervalManager
+import dynoapps.exchange_rates.time.PollingIntervalManager
 import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.notification.NotificationHelper
 import kotlinx.coroutines.MainScope
@@ -29,6 +29,8 @@ import timber.log.Timber
 class RatePollingService : Service() {
 
     @Inject lateinit var ratesRepository: RatesRepository
+
+    @Inject lateinit var intervals: PollingIntervalManager
 
 
     private val scope = MainScope()
@@ -46,7 +48,7 @@ class RatePollingService : Service() {
         showForegroundNotification()
         // Normally already set by AppVisibilityTracker; also covers a restart of the sticky service
         // after the process was killed, when no activity is around.
-        TimeIntervalManager.setAlarmMode(true)
+        intervals.setAlarmMode(true)
         ratesRepository.setPollingMode(PollingMode.AlarmsOnly)
         return START_STICKY
     }

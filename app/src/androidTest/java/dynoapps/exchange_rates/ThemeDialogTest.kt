@@ -9,8 +9,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import dynoapps.exchange_rates.settings.ThemeMode
 import dynoapps.exchange_rates.ui.compose.RatesTheme
-import dynoapps.exchange_rates.ui.compose.ThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -26,7 +26,7 @@ class ThemeDialogTest {
     private val chosen = mutableListOf<ThemeMode>()
     private var dismissed = false
 
-    /** Shows the dialog with the selection handled like ThemeSettings does. */
+    /** Shows the dialog with the selection handled like the theme setting does. */
     private fun showDialog() {
         var selected by mutableStateOf(ThemeMode.SYSTEM)
         composeRule.setContent {

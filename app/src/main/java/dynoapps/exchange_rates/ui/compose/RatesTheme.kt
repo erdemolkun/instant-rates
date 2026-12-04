@@ -1,6 +1,7 @@
 package dynoapps.exchange_rates.ui.compose
 
 import android.content.res.Configuration
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -32,12 +33,12 @@ private val LocalRatesColors = staticCompositionLocalOf {
 }
 
 /**
- * Material 3 theme for the Compose UI, dark or light as the user chose in [ThemeSettings]. Uses the
+ * Material 3 theme for the Compose UI, dark or light as [darkTheme] says (the device setting by default, as in previews). Uses the
  * accent colour for actions and selection controls, the primary colour (white at night) for icons
  * and secondary text, and neutral surfaces instead of Material 3's purple-tinted defaults.
  */
 @Composable
-fun RatesTheme(darkTheme: Boolean = isAppInDarkTheme(), content: @Composable () -> Unit) {
+fun RatesTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     val colors = themedColors(darkTheme)
     val accent = colors(R.color.colorAccent)
     // colorPrimary has a night variant (#222222), so it also serves as the dark bar colour.

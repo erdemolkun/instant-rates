@@ -21,7 +21,7 @@ import dynoapps.exchange_rates.ui.compose.setRatesContent
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class LandingActivity : BaseServiceActivity() {
+class LandingActivity : BaseActivity() {
 
     private val viewModel: LandingViewModel by viewModels()
 
@@ -33,7 +33,7 @@ class LandingActivity : BaseServiceActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setRatesContent {
+        setRatesContent(themeMode) {
             var openDialog by rememberSaveable { mutableStateOf<PickerDialog?>(null) }
             val state by viewModel.uiState.collectAsStateWithLifecycle()
             LandingScreen(

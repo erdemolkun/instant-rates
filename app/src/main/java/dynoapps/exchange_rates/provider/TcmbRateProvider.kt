@@ -8,8 +8,10 @@ import dynoapps.exchange_rates.network.Api
  * The Central Bank publishes its rates once per business day, so a downloaded bulletin is reused
  * for [MAX_AGE_MILLIS] instead of fetching the same file at the polling interval.
  */
-class TcmbRateProvider(onResult: (List<TcmbRate>, Int) -> Unit) :
-    BasePoolingProvider<TcmbRate>(onResult) {
+class TcmbRateProvider(
+    pollingInterval: () -> Long,
+    onResult: (List<TcmbRate>, Int) -> Unit,
+) : BasePoolingProvider<TcmbRate>(pollingInterval, onResult) {
 
     override val sourceType: Int = CurrencyType.TCMB
 

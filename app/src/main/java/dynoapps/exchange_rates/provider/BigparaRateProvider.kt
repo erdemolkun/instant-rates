@@ -4,8 +4,10 @@ import dynoapps.exchange_rates.data.CurrencyType
 import dynoapps.exchange_rates.model.rates.BigparaRate
 import dynoapps.exchange_rates.network.Api
 
-class BigparaRateProvider(onResult: (List<BigparaRate>, Int) -> Unit) :
-    BasePoolingProvider<BigparaRate>(onResult) {
+class BigparaRateProvider(
+    pollingInterval: () -> Long,
+    onResult: (List<BigparaRate>, Int) -> Unit,
+) : BasePoolingProvider<BigparaRate>(pollingInterval, onResult) {
 
     override val sourceType: Int = CurrencyType.BIGPARA
 

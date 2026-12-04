@@ -10,7 +10,7 @@ import dynoapps.exchange_rates.alarm.AlarmsRepository
 import dynoapps.exchange_rates.data.PollingMode
 import dynoapps.exchange_rates.data.RatesRepository
 import dynoapps.exchange_rates.service.RatePollingService
-import dynoapps.exchange_rates.time.TimeIntervalManager
+import dynoapps.exchange_rates.time.PollingIntervalManager
 import javax.inject.Inject
 import timber.log.Timber
 
@@ -26,6 +26,7 @@ import timber.log.Timber
 class AppVisibilityTracker @Inject constructor(
     private val ratesRepository: RatesRepository,
     private val alarmsRepository: AlarmsRepository,
+    private val intervals: PollingIntervalManager,
 ) : Application.ActivityLifecycleCallbacks {
 
     private var startedActivities = 0
@@ -42,7 +43,7 @@ class AppVisibilityTracker @Inject constructor(
 
     private fun onAppForeground(context: Context) {
         context.stopService(Intent(context, RatePollingService::class.java))
-        TimeIntervalManager.setAlarmMode(false)
+        intervals.setAlarmMode(false)
         ratesRepository.setPollingMode(PollingMode.Foreground)
     }
 
@@ -52,7 +53,7 @@ class AppVisibilityTracker @Inject constructor(
             return
         }
 
-        TimeIntervalManager.setAlarmMode(true)
+        intervals.setAlarmMode(true)
         ratesRepository.setPollingMode(PollingMode.AlarmsOnly)
         try {
             ContextCompat.startForegroundService(context, Intent(context, RatePollingService::class.java))

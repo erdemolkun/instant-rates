@@ -4,7 +4,6 @@ import android.os.Handler
 import android.os.Looper
 import androidx.annotation.VisibleForTesting
 import dynoapps.exchange_rates.model.rates.BaseRate
-import dynoapps.exchange_rates.time.TimeIntervalManager
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.ln
@@ -17,10 +16,11 @@ import kotlinx.coroutines.runBlocking
 import timber.log.Timber
 
 /**
- * Polls one rate source on the main looper at the interval chosen in [TimeIntervalManager] and
+ * Polls one rate source on the main looper every [pollingInterval] milliseconds and
  * reports each successful fetch to [onResult].
  */
 abstract class BasePoolingProvider<T : BaseRate>(
+    private val pollingInterval: () -> Long,
     private val onResult: (rates: List<T>, sourceType: Int) -> Unit,
 ) : IPollingSource {
 
@@ -74,7 +74,7 @@ abstract class BasePoolingProvider<T : BaseRate>(
         val delay = if (wasError) {
             errorRetryDelay(errorCount, successCount)
         } else {
-            TimeIntervalManager.getPollingInterval()
+            pollingInterval()
         }
         postWork(delay)
     }
@@ -83,7 +83,7 @@ abstract class BasePoolingProvider<T : BaseRate>(
         // Stopped providers (e.g. non-alarm sources in the background) must stay stopped.
         if (!isStarted.get()) return
         cancelWorks()
-        postWork(if (immediateShort) 0 else TimeIntervalManager.getPollingInterval())
+        postWork(if (immediateShort) 0 else pollingInterval())
     }
 
     private fun cancelWorks() {

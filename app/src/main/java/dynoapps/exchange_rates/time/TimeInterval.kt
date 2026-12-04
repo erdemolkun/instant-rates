@@ -1,6 +1,6 @@
 package dynoapps.exchange_rates.time
 
-import dynoapps.exchange_rates.App
+import android.content.res.Resources
 import dynoapps.exchange_rates.R
 import java.util.concurrent.TimeUnit
 
@@ -8,12 +8,12 @@ class TimeInterval internal constructor(private val value: Int, private val time
 
     fun to(unit: TimeUnit): Long = unit.convert(value.toLong(), timeUnit)
 
-    override fun toString(): String {
-        val resources = App.context().resources
-        return when (timeUnit) {
-            TimeUnit.SECONDS -> resources.getQuantityString(R.plurals.sec_short, value, value)
-            TimeUnit.MINUTES -> resources.getQuantityString(R.plurals.min_short, value, value)
-            else -> value.toString()
-        }
+    /** A short label such as "10 secs". */
+    fun label(resources: Resources): String = when (timeUnit) {
+        TimeUnit.SECONDS -> resources.getQuantityString(R.plurals.sec_short, value, value)
+        TimeUnit.MINUTES -> resources.getQuantityString(R.plurals.min_short, value, value)
+        else -> value.toString()
     }
+
+    override fun toString(): String = "$value $timeUnit"
 }

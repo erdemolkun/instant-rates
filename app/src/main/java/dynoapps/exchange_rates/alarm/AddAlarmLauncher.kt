@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import dynoapps.exchange_rates.data.SourcesRepository
 import dynoapps.exchange_rates.di.ApplicationScope
 import dynoapps.exchange_rates.interfaces.ValueType
+import dynoapps.exchange_rates.settings.SettingsRepository
 import dynoapps.exchange_rates.ui.compose.showComposeDialog
 import dynoapps.exchange_rates.util.launchLogging
 import javax.inject.Inject
@@ -13,6 +14,7 @@ import kotlinx.coroutines.CoroutineScope
 class AddAlarmLauncher @Inject constructor(
     private val sourcesRepository: SourcesRepository,
     private val alarmsRepository: AlarmsRepository,
+    private val settings: SettingsRepository,
     @ApplicationScope private val applicationScope: CoroutineScope,
 ) {
 
@@ -29,7 +31,7 @@ class AddAlarmLauncher @Inject constructor(
     ) {
         // The sources can't change while the dialog is open, so read them once.
         val sources = sourcesRepository.sources.value.filter { it.isEnabled }
-        activity.showComposeDialog { dismiss ->
+        activity.showComposeDialog(settings.themeMode) { dismiss ->
             AddAlarmDialog(
                 sources = sources,
                 initialSourceType = sourceType,

@@ -1,16 +1,14 @@
 package dynoapps.exchange_rates.alarm
 
-import dynoapps.exchange_rates.Prefs
 import dynoapps.exchange_rates.data.SourcesRepository
 import dynoapps.exchange_rates.di.ApplicationScope
+import dynoapps.exchange_rates.settings.SettingsRepository
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.stateIn
 
@@ -23,6 +21,7 @@ import kotlinx.coroutines.flow.stateIn
 class RoomAlarmsRepository @Inject constructor(
     private val dao: AlarmDao,
     private val sourcesRepository: SourcesRepository,
+    private val settings: SettingsRepository,
     @ApplicationScope scope: CoroutineScope,
 ) : AlarmsRepository {
 
@@ -33,8 +32,7 @@ class RoomAlarmsRepository @Inject constructor(
         }
         .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
-    private val _alarmsEnabled = MutableStateFlow(Prefs.isAlarmEnabled())
-    override val alarmsEnabled: StateFlow<Boolean> = _alarmsEnabled.asStateFlow()
+    override val alarmsEnabled: StateFlow<Boolean> = settings.alarmsEnabled
 
     override suspend fun add(alarm: Alarm): Alarm {
         alarm.id = dao.insert(alarm)
@@ -50,8 +48,7 @@ class RoomAlarmsRepository @Inject constructor(
     }
 
     override fun setAlarmsEnabled(enabled: Boolean) {
-        Prefs.saveAlarmEnabled(enabled)
-        _alarmsEnabled.value = enabled
+        settings.setAlarmsEnabled(enabled)
     }
 
     override fun hasAnyActive(): Boolean {

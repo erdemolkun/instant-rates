@@ -53,12 +53,12 @@ class PollingRatesRepository @Inject constructor(
     private val providers: List<BasePoolingProvider<out BaseRate>> = run {
         val onResult: (List<BaseRate>, Int) -> Unit = ::onResult
         listOf(
-            YorumlarRateProvider(onResult),
-            BigparaRateProvider(onResult),
-            YapıKrediRateProvider(onResult),
-            BloombergRateProvider(onResult),
-            TruncgilRateProvider(onResult),
-            TcmbRateProvider(onResult),
+            YorumlarRateProvider(intervals::getPollingInterval, onResult),
+            BigparaRateProvider(intervals::getPollingInterval, onResult),
+            YapıKrediRateProvider(intervals::getPollingInterval, onResult),
+            BloombergRateProvider(intervals::getPollingInterval, onResult),
+            TruncgilRateProvider(intervals::getPollingInterval, onResult),
+            TcmbRateProvider(intervals::getPollingInterval, onResult),
         )
     }
 

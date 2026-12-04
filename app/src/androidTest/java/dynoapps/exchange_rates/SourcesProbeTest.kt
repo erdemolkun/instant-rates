@@ -31,12 +31,12 @@ class SourcesProbeTest {
     fun probeAllSources() {
         val ignore: (List<BaseRate>, Int) -> Unit = { _, _ -> }
         val providers: List<BasePoolingProvider<out BaseRate>> = listOf(
-            YorumlarRateProvider(ignore),
-            BigparaRateProvider(ignore),
-            TruncgilRateProvider(ignore),
-            TcmbRateProvider(ignore),
-            YapıKrediRateProvider(ignore),
-            BloombergRateProvider(ignore),
+            YorumlarRateProvider({ 0L }, ignore),
+            BigparaRateProvider({ 0L }, ignore),
+            TruncgilRateProvider({ 0L }, ignore),
+            TcmbRateProvider({ 0L }, ignore),
+            YapıKrediRateProvider({ 0L }, ignore),
+            BloombergRateProvider({ 0L }, ignore),
         )
 
         val report = buildString {

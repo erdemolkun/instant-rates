@@ -1,14 +1,14 @@
 package dynoapps.exchange_rates
 
-import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import dynoapps.exchange_rates.settings.ThemeMode
 import dynoapps.exchange_rates.ui.compose.InstantChoiceDialog
 import dynoapps.exchange_rates.ui.compose.RatesTheme
-import dynoapps.exchange_rates.ui.compose.ThemeMode
-import dynoapps.exchange_rates.ui.compose.ThemeSettings
 import dynoapps.exchange_rates.ui.compose.showComposeDialog
 
 @get:StringRes
@@ -20,9 +20,10 @@ private val ThemeMode.label: Int
     }
 
 /** Shows [ThemeDialog]. Each choice is saved and restyles the whole app right away. */
-fun ComponentActivity.selectTheme() {
-    showComposeDialog { dismiss ->
-        ThemeDialog(selected = ThemeSettings.mode, onSelect = ThemeSettings::update, onDismiss = dismiss)
+fun BaseActivity.selectTheme() {
+    showComposeDialog(themeMode) { dismiss ->
+        val selected by themeMode.collectAsState()
+        ThemeDialog(selected = selected, onSelect = settings::setThemeMode, onDismiss = dismiss)
     }
 }
 

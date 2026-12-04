@@ -13,6 +13,7 @@ activity = "1.13.0"
 composeBom = "2026.09.00"
 annotation = "1.11.0"
 core = "1.19.1"
+datastore = "1.2.1"
 coroutines = "1.10.2"
 lifecycle = "2.10.0"
 room = "2.8.5"
@@ -41,6 +42,7 @@ androidx-compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4
 androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 androidx-annotation = { module = "androidx.annotation:annotation", version.ref = "annotation" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "core" }
+androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore" }
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 

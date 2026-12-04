@@ -9,6 +9,8 @@ import dynoapps.exchange_rates.event.RatesEvent
 import dynoapps.exchange_rates.model.rates.IRate
 import dynoapps.exchange_rates.model.rates.TruncgilRate
 import dynoapps.exchange_rates.model.rates.YorumlarRate
+import dynoapps.exchange_rates.settings.SettingsRepository
+import dynoapps.exchange_rates.settings.ThemeMode
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /** Test doubles and data shared by the JVM unit tests. */
@@ -97,6 +99,35 @@ object TestData {
             rateType = alarm.rateType
             sourceType = alarm.sourceType
             value_type = alarm.value_type
+        }
+    }
+
+    /** Settings kept in memory. */
+    class FakeSettingsRepository(
+        sources: String? = null,
+        pollingIntervalMillis: Long? = null,
+        alarmsEnabled: Boolean = true,
+        themeMode: ThemeMode = ThemeMode.SYSTEM,
+    ) : SettingsRepository {
+        override val sources = MutableStateFlow(sources)
+        override val pollingIntervalMillis = MutableStateFlow(pollingIntervalMillis)
+        override val alarmsEnabled = MutableStateFlow(alarmsEnabled)
+        override val themeMode = MutableStateFlow(themeMode)
+
+        override fun setSources(sources: String) {
+            this.sources.value = sources
+        }
+
+        override fun setPollingIntervalMillis(millis: Long) {
+            pollingIntervalMillis.value = millis
+        }
+
+        override fun setAlarmsEnabled(enabled: Boolean) {
+            alarmsEnabled.value = enabled
+        }
+
+        override fun setThemeMode(mode: ThemeMode) {
+            themeMode.value = mode
         }
     }
 }

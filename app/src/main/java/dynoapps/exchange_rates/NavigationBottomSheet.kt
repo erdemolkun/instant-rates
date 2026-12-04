@@ -1,7 +1,6 @@
 package dynoapps.exchange_rates
 
 import android.content.Intent
-import androidx.activity.ComponentActivity
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -35,15 +34,15 @@ import dynoapps.exchange_rates.alarm.AlarmsActivity
 import dynoapps.exchange_rates.model.rates.IRate
 import dynoapps.exchange_rates.ui.compose.RatesTheme
 import dynoapps.exchange_rates.ui.compose.showComposeDialog
-import dynoapps.exchange_rates.util.AppUtils
 import kotlinx.coroutines.launch
 
 private const val TAG_NAVIGATION_SHEET = "navigation_sheet"
 
 /** Shows the navigation bottom sheet, unless it is already showing. */
-fun ComponentActivity.showNavigationSheet() {
-    val version = AppUtils.getPlainVersion()
-    showComposeDialog(tag = TAG_NAVIGATION_SHEET) { dismiss ->
+fun BaseActivity.showNavigationSheet() {
+    // Without the build type suffix, e.g. "0.4.10" for "0.4.10 Debug".
+    val version = BuildConfig.VERSION_NAME.substringBefore(' ')
+    showComposeDialog(themeMode, tag = TAG_NAVIGATION_SHEET) { dismiss ->
         NavigationBottomSheet(
             version = version,
             onChartSelected = { rateType ->

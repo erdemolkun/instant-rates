@@ -182,6 +182,8 @@ dependencies {
     implementation(libs.mpandroidchart)
     implementation(libs.mpandroidchart.compose)
 
+    implementation(libs.androidx.datastore.preferences)
+
     implementation(libs.androidx.room.runtime)
     ksp(libs.androidx.room.compiler)
 

@@ -36,7 +36,7 @@ class ChartActivity : BaseActivity() {
                 else -> R.string.dollar_tl_graph
             }
         )
-        setRatesContent {
+        setRatesContent(themeMode) {
             var openDialog by rememberSaveable { mutableStateOf<PickerDialog?>(null) }
             val sources by viewModel.sources.collectAsStateWithLifecycle()
             val selectedInterval by viewModel.selectedIntervalIndex.collectAsStateWithLifecycle()

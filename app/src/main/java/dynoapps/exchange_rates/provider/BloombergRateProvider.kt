@@ -4,8 +4,10 @@ import dynoapps.exchange_rates.data.CurrencyType
 import dynoapps.exchange_rates.model.rates.BloombergRate
 import dynoapps.exchange_rates.network.Api
 
-class BloombergRateProvider(onResult: (List<BloombergRate>, Int) -> Unit) :
-    BasePoolingProvider<BloombergRate>(onResult) {
+class BloombergRateProvider(
+    pollingInterval: () -> Long,
+    onResult: (List<BloombergRate>, Int) -> Unit,
+) : BasePoolingProvider<BloombergRate>(pollingInterval, onResult) {
 
     override val sourceType: Int = CurrencyType.BLOOMBERGHT
 

@@ -1,7 +1,6 @@
 package dynoapps.exchange_rates.util
 
 import androidx.annotation.DrawableRes
-import dynoapps.exchange_rates.App
 import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.model.rates.BaseRate
 import dynoapps.exchange_rates.model.rates.IRate
@@ -20,8 +19,8 @@ object RateUtils {
         val formatted = formatValue(value, rateType)
         return when (rateType) {
             IRate.EUR_USD -> formatted
-            IRate.ONS -> App.context().getString(R.string.placeholder_dollar, formatted)
-            else -> App.context().getString(R.string.placeholder_tl, formatted)
+            IRate.ONS -> "$formatted $"
+            else -> "$formatted TL"
         }
     }
 

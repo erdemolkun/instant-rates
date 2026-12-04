@@ -4,9 +4,9 @@ import android.content.Context
 import androidx.annotation.ColorRes
 import androidx.core.content.ContextCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
-import dynoapps.exchange_rates.Prefs
 import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.model.rates.IRate
+import dynoapps.exchange_rates.settings.SettingsRepository
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,20 +14,21 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-/** [SourcesRepository] with the app's built-in sources; the selection is saved in [Prefs]. */
+/** [SourcesRepository] with the app's built-in sources; the selection is saved in [SettingsRepository]. */
 @Singleton
 class DefaultSourcesRepository @Inject constructor(
     @ApplicationContext context: Context,
+    private val settings: SettingsRepository,
 ) : SourcesRepository {
 
-    private val _sources = MutableStateFlow(applySavedSelection(createSources(context)))
+    private val _sources = MutableStateFlow(applySavedSelection(createSources(context), settings.sources.value))
     override val sources: StateFlow<List<CurrencySource>> = _sources.asStateFlow()
 
     override fun setEnabled(types: Set<Int>) {
         // Every screen needs at least one source.
         if (_sources.value.none { it.type in types }) return
         _sources.update { sources -> sources.map { it.copy(isEnabled = it.type in types) } }
-        Prefs.saveSources(_sources.value.filter { it.isEnabled }.joinToString(separator = "") { "${it.type};" })
+        settings.setSources(_sources.value.filter { it.isEnabled }.joinToString(separator = "") { "${it.type};" })
     }
 
     private companion object {
@@ -69,8 +70,7 @@ class DefaultSourcesRepository @Inject constructor(
             }
         }
 
-        fun applySavedSelection(sources: List<CurrencySource>): List<CurrencySource> {
-            val saved = Prefs.getSources()
+        fun applySavedSelection(sources: List<CurrencySource>, saved: String?): List<CurrencySource> {
             if (saved.isNullOrEmpty()) return sources
             val enabledTypes = saved.split(";").mapNotNull { it.toIntOrNull() }.toSet()
             // A saved selection made only of removed sources would leave nothing enabled: keep the
