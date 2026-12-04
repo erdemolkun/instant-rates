@@ -1,6 +1,5 @@
 package dynoapps.exchange_rates.provider
 
-import androidx.annotation.VisibleForTesting
 import dynoapps.exchange_rates.model.rates.BaseRate
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.ln
@@ -10,21 +9,24 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import timber.log.Timber
 
 /**
- * Polls one rate source every [pollingInterval] milliseconds while started and reports each
+ * Polls [source] every [pollingInterval] milliseconds while started and reports each
  * successful fetch to [onResult]. After a failed fetch it retries after [errorRetryDelay].
  *
  * The polling runs in [scope]; the methods are meant to be called on that scope's thread (the main
  * thread in the app).
  */
-abstract class BasePoolingProvider<T : BaseRate>(
+class PollingProvider(
+    private val source: RateSource<*>,
     scope: CoroutineScope,
     private val pollingInterval: () -> Long,
-    private val onResult: (rates: List<T>, sourceType: Int) -> Unit,
+    private val onResult: (rates: List<BaseRate>, sourceType: Int) -> Unit,
 ) : IPollingSource {
+
+    override val sourceType: Int
+        get() = source.sourceType
 
     /** This provider's work, cancelled by [stop] without affecting [scope]. */
     private val providerScope = CoroutineScope(scope.coroutineContext + SupervisorJob(scope.coroutineContext[Job]))
@@ -38,15 +40,8 @@ abstract class BasePoolingProvider<T : BaseRate>(
     private var errorCount = 0
     private var successCount = 0
 
-    /** Log tag: the concrete provider's class name. */
-    private val tag: String = javaClass.simpleName
-
-    /** Fetches the rates once. Main-safe. */
-    protected abstract suspend fun fetch(): List<T>
-
-    /** Fetches once, blocking the calling thread. Used by device tests to check each source. */
-    @VisibleForTesting
-    fun fetchBlocking(): List<T> = runBlocking { fetch() }
+    /** Log tag: the source's class name. */
+    private val tag: String = source.javaClass.simpleName
 
     override fun start() {
         if (isStarted) return
@@ -87,7 +82,7 @@ abstract class BasePoolingProvider<T : BaseRate>(
     /** Fetches once and reports the rates. Returns whether the fetch succeeded. */
     private suspend fun fetchAndReport(): Boolean {
         val rates = try {
-            fetch()
+            source.fetch()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

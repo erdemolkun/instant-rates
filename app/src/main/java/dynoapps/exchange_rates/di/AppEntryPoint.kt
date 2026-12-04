@@ -7,6 +7,7 @@ import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import dynoapps.exchange_rates.alarm.AlarmsRepository
 import dynoapps.exchange_rates.data.SourcesRepository
+import dynoapps.exchange_rates.provider.RateSource
 
 /**
  * Singletons for code Hilt doesn't inject, such as the device tests. App code gets its
@@ -18,6 +19,8 @@ interface AppEntryPoint {
     fun alarmsRepository(): AlarmsRepository
 
     fun sourcesRepository(): SourcesRepository
+
+    fun rateSources(): Set<@JvmSuppressWildcards RateSource<*>>
 
     companion object {
         fun from(context: Context): AppEntryPoint =

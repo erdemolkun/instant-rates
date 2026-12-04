@@ -10,16 +10,15 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** The polling loop of [BasePoolingProvider], run in virtual time. */
+/** The polling loop of [PollingProvider], run in virtual time. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class PollingLoopTest {
 
     private var interval = 10_000L
     private val reported = mutableListOf<Long>()
 
-    /** A provider whose fetches fail while [failing] and that counts each fetch. */
-    private inner class FakeProvider(private val scope: TestScope) :
-        BasePoolingProvider<YorumlarRate>(scope.backgroundScope, { interval }, { _, _ -> reported += scope.testScheduler.currentTime }) {
+    /** A source whose fetches fail while [failing] and that counts each fetch. */
+    private class FakeSource : RateSource<YorumlarRate> {
         var fetches = 0
         var failing = false
         override val sourceType: Int = 1
@@ -31,9 +30,14 @@ class PollingLoopTest {
         }
     }
 
+    private val source = FakeSource()
+
+    private fun TestScope.provider() =
+        PollingProvider(source, backgroundScope, { interval }) { _, _ -> reported += testScheduler.currentTime }
+
     @Test
     fun start_fetchesAtOnce_thenEveryInterval() = runTest {
-        val provider = FakeProvider(this)
+        val provider = provider()
         provider.start()
         runCurrent()
         advanceTimeBy(25_000)
@@ -43,39 +47,40 @@ class PollingLoopTest {
 
     @Test
     fun start_twice_runsOneLoop() = runTest {
-        val provider = FakeProvider(this)
+        val provider = provider()
         provider.start()
         provider.start()
         runCurrent()
 
-        assertEquals(1, provider.fetches)
+        assertEquals(1, source.fetches)
     }
 
     @Test
     fun stop_endsPolling() = runTest {
-        val provider = FakeProvider(this)
+        val provider = provider()
         provider.start()
         runCurrent()
         provider.stop()
         advanceTimeBy(60_000)
 
-        assertEquals(1, provider.fetches)
+        assertEquals(1, source.fetches)
     }
 
     @Test
     fun failedFetch_retriesAfterTheErrorDelay_andReportsNothing() = runTest {
-        val provider = FakeProvider(this).apply { failing = true }
+        source.failing = true
+        val provider = provider()
         provider.start()
         runCurrent()
-        advanceTimeBy(BasePoolingProvider.errorRetryDelay(1, 0) + 1)
+        advanceTimeBy(PollingProvider.errorRetryDelay(1, 0) + 1)
 
-        assertEquals(2, provider.fetches)
+        assertEquals(2, source.fetches)
         assertEquals(emptyList<Long>(), reported)
     }
 
     @Test
     fun refreshIntervals_immediate_fetchesNow_andUsesTheNewInterval() = runTest {
-        val provider = FakeProvider(this)
+        val provider = provider()
         provider.start()
         runCurrent()
         advanceTimeBy(3_000)
@@ -90,7 +95,7 @@ class PollingLoopTest {
 
     @Test
     fun refreshIntervals_notImmediate_waitsAFullInterval() = runTest {
-        val provider = FakeProvider(this)
+        val provider = provider()
         provider.start()
         runCurrent()
         advanceTimeBy(3_000)
@@ -103,17 +108,17 @@ class PollingLoopTest {
 
     @Test
     fun stoppedProvider_staysStopped_onRefreshAndOneShot() = runTest {
-        val provider = FakeProvider(this)
+        val provider = provider()
         provider.refreshIntervals(immediateShort = true)
         provider.oneShot()
         advanceTimeBy(60_000)
 
-        assertEquals(0, provider.fetches)
+        assertEquals(0, source.fetches)
     }
 
     @Test
     fun oneShot_fetchesOnce_withoutChangingTheSchedule() = runTest {
-        val provider = FakeProvider(this)
+        val provider = provider()
         provider.start()
         runCurrent()
         advanceTimeBy(4_000)

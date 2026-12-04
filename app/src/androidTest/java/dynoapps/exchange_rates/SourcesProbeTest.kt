@@ -7,16 +7,8 @@ import dynoapps.exchange_rates.model.rates.AvgRate
 import dynoapps.exchange_rates.model.rates.BaseRate
 import dynoapps.exchange_rates.model.rates.BuySellRate
 import dynoapps.exchange_rates.model.rates.IRate
-import dynoapps.exchange_rates.provider.BasePoolingProvider
-import dynoapps.exchange_rates.provider.BigparaRateProvider
-import dynoapps.exchange_rates.provider.TcmbRateProvider
-import dynoapps.exchange_rates.provider.TruncgilRateProvider
-import dynoapps.exchange_rates.provider.BloombergRateProvider
-import dynoapps.exchange_rates.provider.YapıKrediRateProvider
-import dynoapps.exchange_rates.provider.YorumlarRateProvider
 import dynoapps.exchange_rates.util.RateUtils
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
@@ -31,23 +23,14 @@ class SourcesProbeTest {
 
     @Test
     fun probeAllSources() {
-        val ignore: (List<BaseRate>, Int) -> Unit = { _, _ -> }
-        // Only fetchBlocking is used, so nothing ever runs in this scope.
-        val probeScope = CoroutineScope(Dispatchers.Unconfined)
-        val providers: List<BasePoolingProvider<out BaseRate>> = listOf(
-            YorumlarRateProvider(probeScope, { 0L }, ignore),
-            BigparaRateProvider(probeScope, { 0L }, ignore),
-            TruncgilRateProvider(probeScope, { 0L }, ignore),
-            TcmbRateProvider(probeScope, { 0L }, ignore),
-            YapıKrediRateProvider(probeScope, { 0L }, ignore),
-            BloombergRateProvider(probeScope, { 0L }, ignore),
-        )
+        val app = AppEntryPoint.from(ApplicationProvider.getApplicationContext())
+        val sources = app.rateSources().sortedBy { it.sourceType }
 
         val report = buildString {
-            for (provider in providers) {
-                val name = AppEntryPoint.from(ApplicationProvider.getApplicationContext()).sourcesRepository().source(provider.sourceType)?.name.orEmpty()
+            for (source in sources) {
+                val name = app.sourcesRepository().source(source.sourceType)?.name.orEmpty()
                 val line = try {
-                    val rates = provider.fetchBlocking().filter { it.rateType != IRate.UNKNOWN }
+                    val rates = runBlocking { source.fetch() }.filter { it.rateType != IRate.UNKNOWN }
                     if (rates.isEmpty()) {
                         "EMPTY  no recognised rates"
                     } else {

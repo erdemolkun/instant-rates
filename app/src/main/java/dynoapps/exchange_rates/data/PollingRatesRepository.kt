@@ -5,13 +5,8 @@ import dynoapps.exchange_rates.alarm.AlarmsRepository
 import dynoapps.exchange_rates.di.ApplicationScope
 import dynoapps.exchange_rates.event.RatesEvent
 import dynoapps.exchange_rates.model.rates.BaseRate
-import dynoapps.exchange_rates.provider.BasePoolingProvider
-import dynoapps.exchange_rates.provider.BigparaRateProvider
-import dynoapps.exchange_rates.provider.BloombergRateProvider
-import dynoapps.exchange_rates.provider.TcmbRateProvider
-import dynoapps.exchange_rates.provider.TruncgilRateProvider
-import dynoapps.exchange_rates.provider.YapıKrediRateProvider
-import dynoapps.exchange_rates.provider.YorumlarRateProvider
+import dynoapps.exchange_rates.provider.PollingProvider
+import dynoapps.exchange_rates.provider.RateSource
 import dynoapps.exchange_rates.time.PollingIntervals
 import timber.log.Timber
 import javax.inject.Inject
@@ -38,6 +33,7 @@ class PollingRatesRepository @Inject constructor(
     sourcesRepository: SourcesRepository,
     alarmsRepository: AlarmsRepository,
     private val intervals: PollingIntervals,
+    rateSources: Set<@JvmSuppressWildcards RateSource<*>>,
     @ApplicationScope scope: CoroutineScope,
 ) : RatesRepository {
 
@@ -50,16 +46,8 @@ class PollingRatesRepository @Inject constructor(
     private val _pollingMode = MutableStateFlow(PollingMode.Stopped)
     override val pollingMode: StateFlow<PollingMode> = _pollingMode.asStateFlow()
 
-    private val providers: List<BasePoolingProvider<out BaseRate>> = run {
-        val onResult: (List<BaseRate>, Int) -> Unit = ::onResult
-        listOf(
-            YorumlarRateProvider(scope, intervals::getPollingInterval, onResult),
-            BigparaRateProvider(scope, intervals::getPollingInterval, onResult),
-            YapıKrediRateProvider(scope, intervals::getPollingInterval, onResult),
-            BloombergRateProvider(scope, intervals::getPollingInterval, onResult),
-            TruncgilRateProvider(scope, intervals::getPollingInterval, onResult),
-            TcmbRateProvider(scope, intervals::getPollingInterval, onResult),
-        )
+    private val providers: List<PollingProvider> = rateSources.sortedBy { it.sourceType }.map { source ->
+        PollingProvider(source, scope, intervals::getPollingInterval, ::onResult)
     }
 
     /** The source types whose providers are running. */
