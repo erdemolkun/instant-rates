@@ -1,42 +1,42 @@
 package dynoapps.exchange_rates.provider
 
-import android.os.Handler
-import android.os.Looper
 import androidx.annotation.VisibleForTesting
 import dynoapps.exchange_rates.model.rates.BaseRate
-import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.ln
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import timber.log.Timber
 
 /**
- * Polls one rate source on the main looper every [pollingInterval] milliseconds and
- * reports each successful fetch to [onResult].
+ * Polls one rate source every [pollingInterval] milliseconds while started and reports each
+ * successful fetch to [onResult]. After a failed fetch it retries after [errorRetryDelay].
+ *
+ * The polling runs in [scope]; the methods are meant to be called on that scope's thread (the main
+ * thread in the app).
  */
 abstract class BasePoolingProvider<T : BaseRate>(
+    scope: CoroutineScope,
     private val pollingInterval: () -> Long,
     private val onResult: (rates: List<T>, sourceType: Int) -> Unit,
 ) : IPollingSource {
 
-    /** Runs the fetches on the main thread; [cancel] cancels the running ones. */
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val handler = Handler(Looper.getMainLooper())
-    private val fetchRunnable = Runnable { job(singleRun = false) }
+    /** This provider's work, cancelled by [stop] without affecting [scope]. */
+    private val providerScope = CoroutineScope(scope.coroutineContext + SupervisorJob(scope.coroutineContext[Job]))
+
+    /** The polling loop, while started. */
+    private var pollJob: Job? = null
+
+    private val isStarted: Boolean
+        get() = pollJob?.isActive == true
 
     private var errorCount = 0
     private var successCount = 0
-
-    /** True while a fetch is scheduled or running. */
-    private val isWorking = AtomicBoolean(false)
-
-    /** True between [start] and [stop]. */
-    private val isStarted = AtomicBoolean(false)
 
     /** Log tag: the concrete provider's class name. */
     private val tag: String = javaClass.simpleName
@@ -48,77 +48,56 @@ abstract class BasePoolingProvider<T : BaseRate>(
     @VisibleForTesting
     fun fetchBlocking(): List<T> = runBlocking { fetch() }
 
-    override fun oneShot() {
-        job(singleRun = true)
-    }
-
-    private fun cancel() {
-        scope.coroutineContext.cancelChildren()
-    }
-
     override fun start() {
-        if (isWorking.get() || isStarted.get()) return
+        if (isStarted) return
         Timber.tag(tag).i("Started")
-        postWork(0)
-        isStarted.set(true)
+        startPolling(firstDelayMillis = 0)
     }
 
     override fun stop() {
+        if (pollJob == null) return
         Timber.tag(tag).i("Stopped")
-        cancelWorks()
-        isStarted.set(false)
-    }
-
-    private fun fetchAgain(wasError: Boolean) {
-        if (!isStarted.get()) return
-        val delay = if (wasError) {
-            errorRetryDelay(errorCount, successCount)
-        } else {
-            pollingInterval()
-        }
-        postWork(delay)
+        pollJob = null
+        providerScope.coroutineContext.cancelChildren()
     }
 
     override fun refreshIntervals(immediateShort: Boolean) {
         // Stopped providers (e.g. non-alarm sources in the background) must stay stopped.
-        if (!isStarted.get()) return
-        cancelWorks()
-        postWork(if (immediateShort) 0 else pollingInterval())
+        if (!isStarted) return
+        pollJob?.cancel()
+        startPolling(firstDelayMillis = if (immediateShort) 0 else pollingInterval())
     }
 
-    private fun cancelWorks() {
-        handler.removeCallbacks(fetchRunnable)
-        cancel()
-        isWorking.set(false)
+    override fun oneShot() {
+        // Results only count while started, so a stopped provider has nothing to fetch for.
+        if (!isStarted) return
+        providerScope.launch { fetchAndReport() }
     }
 
-    private fun postWork(delayMillis: Long) {
-        isWorking.set(true)
-        handler.postDelayed(fetchRunnable, delayMillis)
-        Timber.tag(tag).i("postWork: $delayMillis ms")
-    }
-
-    private fun notifyValue(rates: List<T>) {
-        successCount++
-        if (!isWorking.get()) return
-        onResult(rates, sourceType)
-    }
-
-    private fun job(singleRun: Boolean) {
-        scope.launch {
-            val rates = try {
-                fetch()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                errorCount++
-                Timber.tag(tag).e("Fetch failed: $e")
-                if (!singleRun) fetchAgain(wasError = true)
-                return@launch
+    private fun startPolling(firstDelayMillis: Long) {
+        pollJob = providerScope.launch {
+            delay(firstDelayMillis)
+            while (true) {
+                val succeeded = fetchAndReport()
+                delay(if (succeeded) pollingInterval() else errorRetryDelay(errorCount, successCount))
             }
-            notifyValue(rates)
-            if (!singleRun) fetchAgain(wasError = false)
         }
+    }
+
+    /** Fetches once and reports the rates. Returns whether the fetch succeeded. */
+    private suspend fun fetchAndReport(): Boolean {
+        val rates = try {
+            fetch()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            errorCount++
+            Timber.tag(tag).e("Fetch failed: $e")
+            return false
+        }
+        successCount++
+        onResult(rates, sourceType)
+        return true
     }
 
     companion object {

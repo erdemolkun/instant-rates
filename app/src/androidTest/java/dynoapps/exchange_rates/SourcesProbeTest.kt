@@ -15,6 +15,8 @@ import dynoapps.exchange_rates.provider.BloombergRateProvider
 import dynoapps.exchange_rates.provider.YapıKrediRateProvider
 import dynoapps.exchange_rates.provider.YorumlarRateProvider
 import dynoapps.exchange_rates.util.RateUtils
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
@@ -30,13 +32,15 @@ class SourcesProbeTest {
     @Test
     fun probeAllSources() {
         val ignore: (List<BaseRate>, Int) -> Unit = { _, _ -> }
+        // Only fetchBlocking is used, so nothing ever runs in this scope.
+        val probeScope = CoroutineScope(Dispatchers.Unconfined)
         val providers: List<BasePoolingProvider<out BaseRate>> = listOf(
-            YorumlarRateProvider({ 0L }, ignore),
-            BigparaRateProvider({ 0L }, ignore),
-            TruncgilRateProvider({ 0L }, ignore),
-            TcmbRateProvider({ 0L }, ignore),
-            YapıKrediRateProvider({ 0L }, ignore),
-            BloombergRateProvider({ 0L }, ignore),
+            YorumlarRateProvider(probeScope, { 0L }, ignore),
+            BigparaRateProvider(probeScope, { 0L }, ignore),
+            TruncgilRateProvider(probeScope, { 0L }, ignore),
+            TcmbRateProvider(probeScope, { 0L }, ignore),
+            YapıKrediRateProvider(probeScope, { 0L }, ignore),
+            BloombergRateProvider(probeScope, { 0L }, ignore),
         )
 
         val report = buildString {
