@@ -4,13 +4,15 @@ name: Baseline profile
 # artifact; commit its files to app/src/main/generated/baselineProfiles to ship them. Then
 # benchmarks cold startup with and without the profile. Emulator timings are noisy: compare the
 # two modes of one run, not runs with each other.
-# Runs on demand, and on pull requests that change the generator or the benchmark.
+# Runs on demand, and on pull requests that change the generator, the benchmark or the
+# dependencies (the profile also covers library code).
 on:
   workflow_dispatch:
   pull_request:
     branches: [ develop ]
     paths:
       - 'baselineprofile/**'
+      - 'gradle/libs.versions.toml'
       - '.github/workflows/baseline-profile.yml'
 
 concurrency:

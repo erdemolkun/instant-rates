@@ -1,128 +1,191 @@
 package dynoapps.exchange_rates
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.github.mikephil.charting.components.Legend
-import com.github.mikephil.charting.components.XAxis
-import com.github.mikephil.charting.compose.LineChart
-import com.github.mikephil.charting.compose.rememberChartState
-import com.github.mikephil.charting.formatter.IAxisValueFormatter
-import dynoapps.exchange_rates.ui.compose.RatesTheme
+import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
+import com.patrykandpatrick.vico.compose.cartesian.CartesianMeasuringContext
+import com.patrykandpatrick.vico.compose.cartesian.Zoom
+import com.patrykandpatrick.vico.compose.cartesian.axis.Axis
+import com.patrykandpatrick.vico.compose.cartesian.axis.HorizontalAxis
+import com.patrykandpatrick.vico.compose.cartesian.axis.VerticalAxis
+import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartModelProducer
+import com.patrykandpatrick.vico.compose.cartesian.data.CartesianLayerRangeProvider
+import com.patrykandpatrick.vico.compose.cartesian.data.CartesianValueFormatter
+import com.patrykandpatrick.vico.compose.cartesian.data.lineSeries
+import com.patrykandpatrick.vico.compose.cartesian.layer.LineCartesianLayer
+import com.patrykandpatrick.vico.compose.cartesian.layer.rememberLineCartesianLayer
+import com.patrykandpatrick.vico.compose.cartesian.marker.DefaultCartesianMarker
+import com.patrykandpatrick.vico.compose.cartesian.marker.LineCartesianLayerMarkerTarget
+import com.patrykandpatrick.vico.compose.cartesian.marker.rememberDefaultCartesianMarker
+import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
+import com.patrykandpatrick.vico.compose.cartesian.rememberVicoScrollState
+import com.patrykandpatrick.vico.compose.cartesian.rememberVicoZoomState
+import com.patrykandpatrick.vico.compose.common.Fill
+import com.patrykandpatrick.vico.compose.common.Insets
+import com.patrykandpatrick.vico.compose.common.LegendItem
+import com.patrykandpatrick.vico.compose.common.ProvideVicoTheme
+import com.patrykandpatrick.vico.compose.common.component.ShapeComponent
+import com.patrykandpatrick.vico.compose.common.component.rememberShapeComponent
+import com.patrykandpatrick.vico.compose.common.component.rememberTextComponent
+import com.patrykandpatrick.vico.compose.common.data.ExtraStore
+import com.patrykandpatrick.vico.compose.common.rememberHorizontalLegend
+import com.patrykandpatrick.vico.compose.m3.common.rememberM3VicoTheme
 import dynoapps.exchange_rates.util.RateValueFormat
 import java.text.SimpleDateFormat
-import java.util.Calendar
+import java.util.Date
 import java.util.Locale
 
 /**
- * The live line chart of [ChartViewModel]'s rate type. When an entry is added, the chart refreshes
- * and scrolls to keep the newest values in view; tapping a point shows its value.
+ * The live line chart of [state], with values formatted for [rateType]. It always fits the current
+ * time window, so new rates appear on the right; pressing the chart shows the values at that time.
  */
 @Composable
-fun RateChart(viewModel: ChartViewModel, contentDescription: String, modifier: Modifier = Modifier) {
-    val rateType = viewModel.rateType
-    val background = RatesTheme.colors.card.toArgb()
-    val textColor = Color.Black.toArgb()
-    val handled = remember { HandledVersion() }
-    val rateFormat = remember { RateValueFormat() }
-    val chartState by viewModel.chartState.collectAsStateWithLifecycle()
-    LineChart(
-        data = viewModel.lineData,
-        modifier = modifier,
-        state = rememberChartState(),
-        contentDescription = contentDescription,
-        marker = { entry, _ -> ValueMarker(rateFormat.format(entry.y, rateType)) },
-        setup = {
-            val hourFormatter = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
-            description.isEnabled = false
-            xAxis.isDrawGridLinesEnabled = false
-            axisRight.isDrawGridLinesEnabled = true
-            xAxis.labelCount = 4
-            axisLeft.isEnabled = false
-            xAxis.valueFormatter = IAxisValueFormatter { value, _ ->
-                val offset = value.toInt()
-                if (offset <= 0) {
-                    ""
-                } else {
-                    val calendar = Calendar.getInstance()
-                    calendar.add(Calendar.MILLISECOND, offset)
-                    hourFormatter.format(calendar.time)
-                }
+fun RateChart(state: ChartUiState, rateType: Int, contentDescription: String, modifier: Modifier = Modifier) {
+    val modelProducer = remember { CartesianChartModelProducer() }
+    LaunchedEffect(state) {
+        // Vico can't draw an empty line, so lines without points are left out; the extras keep
+        // the colours, names and window that go with this exact set of lines.
+        val shown = state.series.filter { it.points.isNotEmpty() }
+        if (shown.isEmpty()) return@LaunchedEffect
+        modelProducer.runTransaction {
+            lineSeries { shown.forEach { line -> series(x = line.points.map { it.seconds }, y = line.points.map { it.value }) } }
+            extras {
+                it[LinesKey] = shown.map { line -> ChartData.Line(line.name, line.color) }
+                it[WindowKey] = (state.endSeconds - state.windowSeconds)..state.endSeconds
             }
-            axisRight.valueFormatter = IAxisValueFormatter { value, _ -> rateFormat.format(value, rateType) }
-            isScaleEnabled = false
-            isPinchZoomEnabled = false
-            extraBottomOffset = 12f
-            extraTopOffset = 12f
-            isHighlightPerTapEnabled = true
-            xAxis.position = XAxis.XAxisPosition.BOTTOM
-            legend.apply {
-                textSize = 13f
-                yOffset = 6f
-                form = Legend.LegendForm.CIRCLE
-                isWordWrapEnabled = true
-                xEntrySpace = 10f
-            }
-        },
-        update = {
-            setBackgroundColor(background)
-            legend.textColor = textColor
-            xAxis.textColor = textColor
-            axisRight.textColor = textColor
+        }
+    }
 
-            // Reading the version reruns this block for every new entry. Other reruns, such as a
-            // theme change, leave the viewport where the user put it.
-            val version = chartState.version
-            val newX = chartState.latestX
-            if (version != handled.version && newX != null) {
-                handled.version = version
-                notifyDataSetChanged()
-                setVisibleXRangeMaximum(viewModel.visibleTimeMillis.toFloat())
-                when {
-                    xAxis.axisMaximum <= newX -> moveViewToX(newX)
-                    visibleXRange < newX -> moveViewToX(newX + visibleXRange)
-                }
-            }
-        },
-    )
-}
-
-/** The newest chart version [RateChart] has scrolled for. */
-private class HandledVersion {
-    var version = -1
-}
-
-/** The tapped value, in a rounded box above the point that grows with the text. */
-@Composable
-private fun ValueMarker(text: String) {
-    Box(
-        modifier = Modifier
-            .defaultMinSize(minWidth = 64.dp, minHeight = 36.dp)
-            .background(RatesTheme.colors.bar, RoundedCornerShape(4.dp))
-            .padding(horizontal = 6.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(text, color = Color.White, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    ProvideVicoTheme(rememberM3VicoTheme(textColor = MaterialTheme.colorScheme.onSurface)) {
+        val rateFormat = remember { RateValueFormat() }
+        val legendLabel = rememberTextComponent(
+            style = TextStyle(color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp),
+            padding = Insets(end = 8.dp),
+        )
+        val markerLabel = rememberTextComponent(
+            style = TextStyle(color = Color.White, fontSize = 12.sp),
+            padding = Insets(horizontal = 6.dp, vertical = 4.dp),
+            background = rememberShapeComponent(Fill(MaterialTheme.colorScheme.inverseSurface), RoundedCornerShape(4.dp)),
+        )
+        val lines = remember { LineCache() }
+        val timeFormat = remember(state.startMillis) { TimeLabels(state.startMillis) }
+        CartesianChartHost(
+            chart = rememberCartesianChart(
+                rememberLineCartesianLayer(
+                    lineProvider = lines,
+                    pointSpacing = 1.dp,
+                    rangeProvider = WindowRange,
+                ),
+                endAxis = VerticalAxis.rememberEnd(
+                    valueFormatter = remember(rateType) {
+                        CartesianValueFormatter { _, value, _ -> rateFormat.format(value.toFloat(), rateType) }
+                    },
+                    itemPlacer = remember { VerticalAxis.ItemPlacer.count(count = { 5 }) },
+                ),
+                bottomAxis = HorizontalAxis.rememberBottom(
+                    valueFormatter = timeFormat,
+                    itemPlacer = remember {
+                        HorizontalAxis.ItemPlacer.aligned(
+                            spacing = { extras -> extras.window().let { ((it.last - it.first) / TIME_LABELS).toInt().coerceAtLeast(1) } },
+                        )
+                    },
+                    guideline = null,
+                ),
+                marker = rememberDefaultCartesianMarker(
+                    label = markerLabel,
+                    valueFormatter = remember(rateType) {
+                        DefaultCartesianMarker.ValueFormatter { _, targets ->
+                            targets.flatMap { (it as? LineCartesianLayerMarkerTarget)?.points.orEmpty() }
+                                .map { rateFormat.format(it.entry.y.toFloat(), rateType) }
+                                .distinct()
+                                .joinToString(", ")
+                        }
+                    },
+                ),
+                legend = rememberHorizontalLegend(
+                    items = { extras ->
+                        extras.getOrNull(LinesKey).orEmpty().forEach { line ->
+                            add(LegendItem(ShapeComponent(Fill(Color(line.color)), CircleShape), legendLabel, line.name))
+                        }
+                    },
+                    padding = Insets(top = 12.dp),
+                ),
+                // Chart x values are whole seconds.
+                getXStep = { _, _, _ -> 1.0 },
+            ),
+            modelProducer = modelProducer,
+            modifier = modifier.semantics { this.contentDescription = contentDescription },
+            scrollState = rememberVicoScrollState(scrollEnabled = false),
+            zoomState = rememberVicoZoomState(
+                zoomEnabled = false,
+                initialZoom = Zoom.Content,
+                minZoom = Zoom.Content,
+                maxZoom = Zoom.Content,
+            ),
+            animationSpec = null,
+        )
     }
 }
 
-@Preview
-@Composable
-private fun ValueMarkerPreview() = RatesTheme {
-    ValueMarker("50.2581 TL")
+/** The lines and time window of the chart's current model, set with it in the same transaction. */
+private val LinesKey = ExtraStore.Key<List<ChartData.Line>>()
+private val WindowKey = ExtraStore.Key<LongRange>()
+
+private fun ExtraStore.window(): LongRange = getOrNull(WindowKey) ?: 0L..1L
+
+private const val TIME_LABELS = 4
+
+/** One line style per colour, matched to the model's lines through [LinesKey]. */
+private class LineCache : LineCartesianLayer.LineProvider {
+    private val byColor = HashMap<Int, LineCartesianLayer.Line>()
+
+    override fun getLine(seriesKey: Any, seriesIndex: Int, extraStore: ExtraStore): LineCartesianLayer.Line {
+        val color = extraStore.getOrNull(LinesKey)?.getOrNull(seriesIndex)?.color ?: android.graphics.Color.GRAY
+        return byColor.getOrPut(color) {
+            LineCartesianLayer.Line(
+                fill = LineCartesianLayer.LineFill.single(Fill(Color(color))),
+                pointProvider = LineCartesianLayer.PointProvider.single(
+                    LineCartesianLayer.Point(ShapeComponent(Fill(Color(color)), CircleShape), size = 5.dp),
+                ),
+            )
+        }
+    }
+}
+
+/**
+ * The x range is the current time window, so the chart always spans it, even with a single point.
+ * The y range is the values' range with some room around it, instead of starting at zero.
+ */
+private object WindowRange : CartesianLayerRangeProvider {
+    override fun getMinX(minX: Double, maxX: Double, extraStore: ExtraStore) = extraStore.window().first.toDouble()
+
+    override fun getMaxX(minX: Double, maxX: Double, extraStore: ExtraStore) = extraStore.window().last.toDouble()
+
+    override fun getMinY(minY: Double, maxY: Double, extraStore: ExtraStore) = minY - padding(minY, maxY)
+
+    override fun getMaxY(minY: Double, maxY: Double, extraStore: ExtraStore) = maxY + padding(minY, maxY)
+
+    private fun padding(minY: Double, maxY: Double) = maxOf((maxY - minY) * 0.1, maxY * 0.0005, 0.0001)
+}
+
+/** Chart times, which are seconds since [startMillis], as clock times such as "14:05:30". */
+private class TimeLabels(private val startMillis: Long) : CartesianValueFormatter {
+    private val format = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
+
+    override fun format(
+        context: CartesianMeasuringContext,
+        value: Double,
+        verticalAxisPosition: Axis.Position.Vertical?,
+    ): CharSequence = format.format(Date(startMillis + value.toLong() * 1000))
 }

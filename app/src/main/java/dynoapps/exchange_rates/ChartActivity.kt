@@ -40,6 +40,7 @@ class ChartActivity : BaseActivity() {
             var openDialog by rememberSaveable { mutableStateOf<PickerDialog?>(null) }
             val sources by viewModel.sources.collectAsStateWithLifecycle()
             val selectedInterval by viewModel.selectedIntervalIndex.collectAsStateWithLifecycle()
+            val chartState by viewModel.chartState.collectAsStateWithLifecycle()
             ChartScreen(
                 title = title,
                 isRefreshing = isRefreshing,
@@ -47,7 +48,7 @@ class ChartActivity : BaseActivity() {
                 onBack = ::finish,
                 onIntervalClick = { openDialog = PickerDialog.Interval },
                 onSourcesClick = { openDialog = PickerDialog.Sources },
-                chart = { modifier -> RateChart(viewModel, contentDescription = title, modifier = modifier) },
+                chart = { modifier -> RateChart(chartState, viewModel.rateType, contentDescription = title, modifier = modifier) },
             )
             PickerDialogs(
                 open = openDialog,

@@ -199,8 +199,7 @@ dependencies {
     implementation(libs.timber)
 
     implementation(libs.jsoup)
-    implementation(libs.mpandroidchart)
-    implementation(libs.mpandroidchart.compose)
+    implementation(libs.vico.compose.m3)
 
     implementation(libs.androidx.datastore.preferences)
 

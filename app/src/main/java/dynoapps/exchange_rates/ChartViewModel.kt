@@ -1,13 +1,8 @@
 package dynoapps.exchange_rates
 
-import androidx.annotation.ColorInt
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.github.mikephil.charting.components.YAxis
-import com.github.mikephil.charting.data.Entry
-import com.github.mikephil.charting.data.LineData
-import com.github.mikephil.charting.data.LineDataSet
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dynoapps.exchange_rates.data.CurrencySource
 import dynoapps.exchange_rates.data.RatesRepository
@@ -19,25 +14,15 @@ import dynoapps.exchange_rates.model.rates.IRate
 import dynoapps.exchange_rates.model.rates.rateOf
 import dynoapps.exchange_rates.time.PollingIntervals
 import javax.inject.Inject
-import kotlin.math.abs
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** Tells the chart to refresh: [version] changes with every added entry. */
-data class ChartUiState(
-    val version: Int,
-    /** The x value of the newest entry, which the chart keeps in view. */
-    val latestX: Float?,
-)
-
 /**
- * The live chart data of one rate type across all sources: one data set per average source, two
- * (sell, buy) per buy/sell source, in the order of `CurrencySource.chartIndex`. The x axis is
- * milliseconds since [startMillis]. Old entries are dropped once a data set spans well beyond the
- * visible time range.
+ * The live chart of one rate type across all sources: one line per average source, two (sell,
+ * buy) per buy/sell source, in the order of `CurrencySource.chartIndex`. The chart shows the last
+ * [DATA_COUNT] polling intervals.
  */
 @HiltViewModel
 class ChartViewModel @Inject constructor(
@@ -52,28 +37,26 @@ class ChartViewModel @Inject constructor(
     @IRate.RateDef
     val rateType: Int = savedStateHandle[ChartActivity.EXTRA_RATE_TYPE] ?: IRate.USD
 
-    /** Changed in place; [chartState] tells the chart when. */
-    val lineData = LineData()
+    private val data: ChartData
 
-    /** Chart x values are milliseconds since this time. */
-    private var startMillis: Long = System.currentTimeMillis()
+    private val _chartState: MutableStateFlow<ChartUiState>
 
-    private val _chartState = MutableStateFlow(ChartUiState(version = 0, latestX = null))
-
-    /** Changes with every entry added to [lineData], so the chart knows to refresh. */
-    val chartState: StateFlow<ChartUiState> = _chartState.asStateFlow()
+    /** The chart's lines and time window; changes with every new rate and interval. */
+    val chartState: StateFlow<ChartUiState>
 
     /** The time range the chart shows: [DATA_COUNT] polling intervals. */
-    val visibleTimeMillis: Long
-        get() = intervals.getPollingInterval() * DATA_COUNT
+    private val windowSeconds: Long
+        get() = intervals.getPollingInterval() * DATA_COUNT / 1000
 
     init {
-        for (source in sourcesRepository.sources.value) {
+        val lines = sourcesRepository.sources.value.flatMap { source ->
             if (source.isAverage) {
-                lineData.addDataSet(createDataSet(source.color, source.name))
+                listOf(ChartData.Line(source.name, source.color))
             } else {
-                lineData.addDataSet(createDataSet(source.color, "${source.name} ${labels.sell}"))
-                lineData.addDataSet(createDataSet(source.color, "${source.name} ${labels.buy}"))
+                listOf(
+                    ChartData.Line("${source.name} ${labels.sell}", source.color),
+                    ChartData.Line("${source.name} ${labels.buy}", source.color),
+                )
             }
         }
 
@@ -82,12 +65,19 @@ class ChartViewModel @Inject constructor(
         val cachedEvents = sourcesRepository.sources.value
             .filter { it.isEnabled }
             .mapNotNull { latestRates[it.type] }
-        cachedEvents.minOfOrNull { it.fetchTime }?.let { startMillis = minOf(startMillis, it) }
+        val now = System.currentTimeMillis()
+        data = ChartData(lines, startMillis = minOf(now, cachedEvents.minOfOrNull { it.fetchTime } ?: now))
         cachedEvents.forEach { add(it.rates, it.sourceType, it.fetchTime) }
+        _chartState = MutableStateFlow(data.state(windowSeconds))
+        chartState = _chartState.asStateFlow()
 
         viewModelScope.launch {
-            ratesRepository.rateEvents.collect { event -> add(event.rates, event.sourceType, event.fetchTime) }
+            ratesRepository.rateEvents.collect { event ->
+                if (add(event.rates, event.sourceType, event.fetchTime)) publish()
+            }
         }
+        // A new interval changes the time window.
+        viewModelScope.launch { intervals.selectedIndex.collect { publish() } }
     }
 
     /** Every source, for the source picker. */
@@ -110,50 +100,26 @@ class ChartViewModel @Inject constructor(
         ratesRepository.refresh()
     }
 
-    private fun add(rates: List<BaseRate>, sourceType: Int, fetchTimeMillis: Long) {
-        val rate = rates.rateOf(rateType) ?: return
-        val chartIndex = sourcesRepository.source(sourceType)?.chartIndex ?: return
-        when (rate) {
-            is AvgRate -> addEntry(rate.val_real_avg, chartIndex, fetchTimeMillis)
+    /** Adds the rate of [rateType] in [rates], if any. Returns whether the chart changed. */
+    private fun add(rates: List<BaseRate>, sourceType: Int, fetchTimeMillis: Long): Boolean {
+        val rate = rates.rateOf(rateType) ?: return false
+        val chartIndex = sourcesRepository.source(sourceType)?.chartIndex ?: return false
+        return when (rate) {
+            is AvgRate -> data.add(chartIndex, rate.val_real_avg, fetchTimeMillis, windowSeconds)
             is BuySellRate -> {
-                rate.valueSellReal?.let { addEntry(it, chartIndex, fetchTimeMillis) }
-                rate.valueBuyReal?.let { addEntry(it, chartIndex + 1, fetchTimeMillis) }
+                val sell = rate.valueSellReal?.let { data.add(chartIndex, it, fetchTimeMillis, windowSeconds) } ?: false
+                val buy = rate.valueBuyReal?.let { data.add(chartIndex + 1, it, fetchTimeMillis, windowSeconds) } ?: false
+                sell || buy
             }
+            else -> false
         }
     }
 
-    private fun addEntry(value: Float, chartIndex: Int, millis: Long) {
-        // Values this small are parse errors, not rates.
-        if (value < THRESHOLD_ERROR_USD_TRY) return
-        val dataSet = lineData.getDataSetByIndex(chartIndex) ?: return
-        val newX = (millis - startMillis).toFloat()
-        lineData.addEntry(Entry(newX, value), chartIndex)
-        if (abs(dataSet.xMin - dataSet.xMax) > visibleTimeMillis * 3 && dataSet.entryCount > DATA_COUNT) {
-            dataSet.removeEntry(0)
-        }
-        _chartState.update { ChartUiState(version = it.version + 1, latestX = newX) }
+    private fun publish() {
+        _chartState.value = data.state(windowSeconds)
     }
-
-    private fun createDataSet(@ColorInt color: Int, name: String): LineDataSet<Nothing?> =
-        LineDataSet(mutableListOf<Entry<Nothing?>>(), name).apply {
-            cubicIntensity = 0.1f
-            isDrawCircleHoleEnabled = false
-            circleColor = color
-            lineWidth = 2f
-            circleRadius = 2.5f
-            isDrawCirclesEnabled = true
-            highlightColor = android.graphics.Color.rgb(155, 155, 155)
-            axisDependency = YAxis.AxisDependency.LEFT
-            this.color = color
-            fillAlpha = (256 * 0.3f).toInt()
-            fillColor = color
-            valueTextColor = color
-            valueTextSize = 16f
-            isDrawValuesEnabled = false
-        }
 
     private companion object {
-        const val THRESHOLD_ERROR_USD_TRY = 0.2f
         const val DATA_COUNT = 20
     }
 }
