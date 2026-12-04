@@ -2,7 +2,7 @@ package dynoapps.exchange_rates.converters
 
 import dynoapps.exchange_rates.model.rates.BaseRate
 import dynoapps.exchange_rates.model.rates.IRate
-import dynoapps.exchange_rates.model.rates.YapıKrediRate
+import dynoapps.exchange_rates.model.rates.YapiKrediRate
 import dynoapps.exchange_rates.util.RateUtils
 import okhttp3.ResponseBody
 import org.jsoup.Jsoup
@@ -28,12 +28,12 @@ object YapiKrediConverter : Converter<ResponseBody, List<BaseRate>> {
         return rates
     }
 
-    private fun parseRow(row: Element): YapıKrediRate? {
+    private fun parseRow(row: Element): YapiKrediRate? {
         val cells = row.select("> td")
         if (cells.size < 4) return null
         val buy = RateUtils.parseTurkish(cells[2].text()) ?: return null
         val sell = RateUtils.parseTurkish(cells[3].text()) ?: return null
-        return YapıKrediRate().apply {
+        return YapiKrediRate().apply {
             type = cells[0].text()
             toRateType()
             valueBuyReal = buy

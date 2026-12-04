@@ -1,7 +1,7 @@
 package dynoapps.exchange_rates.converters
 
 import dynoapps.exchange_rates.model.rates.IRate
-import dynoapps.exchange_rates.model.rates.YapıKrediRate
+import dynoapps.exchange_rates.model.rates.YapiKrediRate
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -13,8 +13,8 @@ class YapiKrediConverterTest {
     private fun fixture(name: String): String =
         checkNotNull(javaClass.getResource("/fixtures/$name")) { "Missing fixture $name" }.readText()
 
-    private fun convert(html: String): List<YapıKrediRate> =
-        YapiKrediConverter.convert(html.toResponseBody()).map { it as YapıKrediRate }
+    private fun convert(html: String): List<YapiKrediRate> =
+        YapiKrediConverter.convert(html.toResponseBody()).map { it as YapiKrediRate }
 
     private fun table(vararg rows: String): String =
         """<table><tbody id="currencyResultContent">${rows.joinToString("")}</tbody></table>"""

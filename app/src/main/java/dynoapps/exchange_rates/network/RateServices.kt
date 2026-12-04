@@ -4,7 +4,7 @@ import dynoapps.exchange_rates.model.rates.BigparaRate
 import dynoapps.exchange_rates.model.rates.BloombergRate
 import dynoapps.exchange_rates.model.rates.TcmbRate
 import dynoapps.exchange_rates.model.rates.TruncgilRate
-import dynoapps.exchange_rates.model.rates.YapıKrediRate
+import dynoapps.exchange_rates.model.rates.YapiKrediRate
 import dynoapps.exchange_rates.model.rates.YorumlarRate
 import retrofit2.http.GET
 import retrofit2.http.Headers
@@ -24,7 +24,7 @@ interface BloombergService {
 
 interface YapiKrediService {
     @GET("yatirimci-kosesi/doviz-kurlari/")
-    suspend fun rates(): List<YapıKrediRate>
+    suspend fun rates(): List<YapiKrediRate>
 }
 
 interface TruncgilService {

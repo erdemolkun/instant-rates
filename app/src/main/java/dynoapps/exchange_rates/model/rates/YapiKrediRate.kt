@@ -1,7 +1,7 @@
 package dynoapps.exchange_rates.model.rates
 
 /** A Yapı Kredi rate. [type] is the currency code from the rates table, such as "USD". */
-class YapıKrediRate : BuySellRate() {
+class YapiKrediRate : BuySellRate() {
 
     override fun toRateType() {
         rateType = when (type?.trim()) {
