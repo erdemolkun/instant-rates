@@ -1,8 +1,10 @@
 name: Baseline profile
 
 # Generates the app's baseline profile on an emulator and uploads it as the "baseline-profile"
-# artifact. Commit its files to app/src/main/generated/baselineProfiles to ship them.
-# Runs on demand, and on pull requests that change the generator.
+# artifact; commit its files to app/src/main/generated/baselineProfiles to ship them. Then
+# benchmarks cold startup with and without the profile. Emulator timings are noisy: compare the
+# two modes of one run, not runs with each other.
+# Runs on demand, and on pull requests that change the generator or the benchmark.
 on:
   workflow_dispatch:
   pull_request:
@@ -39,10 +41,12 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Build the app and the generator
-        run: ./gradlew :app:assembleNonMinifiedRelease :baselineprofile:assembleNonMinifiedRelease
+        run: >
+          ./gradlew :app:assembleNonMinifiedRelease :baselineprofile:assembleNonMinifiedRelease
+          :app:assembleBenchmarkRelease :baselineprofile:assembleBenchmarkRelease
 
       # Android 13+ lets the generator collect profiles without root.
-      - name: Generate the profile on an Android 15 emulator
+      - name: Generate the profile and benchmark startup on an Android 15 emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -50,7 +54,15 @@ jobs:
           arch: x86_64
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: ./gradlew :app:generateBaselineProfile -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.enabledRules=BaselineProfile
+          script: |
+            ./gradlew :app:generateBaselineProfile -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.enabledRules=BaselineProfile
+            ./gradlew :baselineprofile:connectedBenchmarkReleaseAndroidTest -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.enabledRules=Macrobenchmark -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR
+
+      - name: Print the startup times
+        run: |
+          find baselineprofile/build/outputs/connected_android_test_additional_output -name '*benchmarkData.json' \
+            -exec jq -r '.benchmarks[] | "\(.name) \(.params.compilationMode // ""): time to initial display median \(.metrics.timeToInitialDisplayMs.median | floor) ms (min \(.metrics.timeToInitialDisplayMs.minimum | floor), max \(.metrics.timeToInitialDisplayMs.maximum | floor))"' {} \; \
+            | tee -a "$GITHUB_STEP_SUMMARY"
 
       # Also in the log, so the profile can be reviewed (or copied) without downloading the artifact.
       - name: Print the profile
