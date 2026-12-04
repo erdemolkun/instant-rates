@@ -1,8 +1,0 @@
-dynoapps.exchange_rates.baselineprofile-pngs-0 /home/user/instant-rates/baselineprofile/build/generated/res/pngs/benchmarkRelease
-dynoapps.exchange_rates.baselineprofile-updated_navigation_xml-1 /home/user/instant-rates/baselineprofile/build/generated/updated_navigation_xml/benchmarkRelease
-dynoapps.exchange_rates.baselineprofile-packageBenchmarkReleaseResources-2 /home/user/instant-rates/baselineprofile/build/intermediates/incremental/benchmarkRelease/packageBenchmarkReleaseResources/merged.dir
-dynoapps.exchange_rates.baselineprofile-packageBenchmarkReleaseResources-3 /home/user/instant-rates/baselineprofile/build/intermediates/incremental/benchmarkRelease/packageBenchmarkReleaseResources/stripped.dir
-dynoapps.exchange_rates.baselineprofile-benchmarkRelease-4 /home/user/instant-rates/baselineprofile/build/intermediates/merged_res/benchmarkRelease/mergeBenchmarkReleaseResources
-dynoapps.exchange_rates.baselineprofile-benchmarkRelease-5 /home/user/instant-rates/baselineprofile/src/benchmarkRelease/res
-dynoapps.exchange_rates.baselineprofile-main-6 /home/user/instant-rates/baselineprofile/src/main/res
-gradleHome-0 /root/.gradle
