@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
+    alias(libs.plugins.baselineprofile)
 }
 
 // Set when running on a build server.
@@ -122,6 +123,11 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = false
         }
+        getByName("release") {
+            // Not shipped (production is): used to generate the baseline profile, which needs an
+            // installable, non-debuggable build.
+            signingConfig = signingConfigs.getByName("debug")
+        }
         create("production") {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-android-java.pro")
             val release = signingConfigs.getByName("release")
@@ -155,6 +161,18 @@ android {
     }
 }
 
+baselineProfile {
+    // The profile is generated on demand (see .github/workflows/baseline-profile.yml) and
+    // committed to src/main/generated/baselineProfiles, where every variant picks it up.
+    automaticGenerationDuringBuild = false
+    mergeIntoMain = true
+    // Generated from the release build type only (the generator module has no production build
+    // type); production ships the same merged profile.
+    variants {
+        create("release") { from(project(":baselineprofile")) }
+    }
+}
+
 base {
     archivesName.set(android.defaultConfig.versionName)
 }
@@ -170,6 +188,8 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     implementation(libs.androidx.annotation)
     implementation(libs.androidx.core.ktx)
+    // Installs the baseline profile on sideloaded installs too; Play does it on its own.
+    implementation(libs.androidx.profileinstaller)
 
     implementation(libs.okhttp)
     implementation(libs.retrofit)
