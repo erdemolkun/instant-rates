@@ -1,17 +1,17 @@
 package dynoapps.exchange_rates
 
 import androidx.test.core.app.ApplicationProvider
-import dynoapps.exchange_rates.di.AppEntryPoint
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import dynoapps.exchange_rates.di.AppEntryPoint
 import dynoapps.exchange_rates.model.rates.AvgRate
 import dynoapps.exchange_rates.model.rates.BaseRate
 import dynoapps.exchange_rates.model.rates.BuySellRate
 import dynoapps.exchange_rates.model.rates.IRate
-import dynoapps.exchange_rates.util.RateUtils
+import dynoapps.exchange_rates.model.rates.rateName
+import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
 
 /**
  * Fetches every rate source once through its real service and converter and writes a report to
@@ -34,7 +34,7 @@ class SourcesProbeTest {
                     if (rates.isEmpty()) {
                         "EMPTY  no recognised rates"
                     } else {
-                        "OK     " + rates.joinToString { "${RateUtils.rateName(it.rateType).ifEmpty { "ONS_TRY" }}=${value(it)}" }
+                        "OK     " + rates.joinToString { "${rateName(it.rateType).ifEmpty { "ONS_TRY" }}=${value(it)}" }
                     }
                 } catch (e: Throwable) {
                     val cause = generateSequence(e) { it.cause }.last()

@@ -3,11 +3,11 @@ package dynoapps.exchange_rates.converters
 import dynoapps.exchange_rates.model.rates.BaseRate
 import dynoapps.exchange_rates.model.rates.BloombergRate
 import dynoapps.exchange_rates.model.rates.IRate
-import dynoapps.exchange_rates.util.RateUtils
+import dynoapps.exchange_rates.util.parseTurkish
+import java.io.IOException
 import okhttp3.ResponseBody
 import org.json.JSONObject
 import retrofit2.Converter
-import java.io.IOException
 
 /**
  * Parses Bloomberg HT's `finance-slider-data` response:
@@ -26,7 +26,7 @@ object BloombergConverter : Converter<ResponseBody, List<BaseRate>> {
         val rates = (0 until items.length()).mapNotNull { index ->
             val item = items.optJSONObject(index) ?: return@mapNotNull null
             val lastPrice = item.optString("lastPrice")
-            val price = RateUtils.parseTurkish(lastPrice) ?: return@mapNotNull null
+            val price = parseTurkish(lastPrice) ?: return@mapNotNull null
             BloombergRate().apply {
                 type = item.optString("slug")
                 toRateType()

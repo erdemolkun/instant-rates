@@ -3,12 +3,12 @@ package dynoapps.exchange_rates.converters
 import dynoapps.exchange_rates.model.rates.BaseRate
 import dynoapps.exchange_rates.model.rates.IRate
 import dynoapps.exchange_rates.model.rates.YapiKrediRate
-import dynoapps.exchange_rates.util.RateUtils
+import dynoapps.exchange_rates.util.parseTurkish
+import java.io.IOException
 import okhttp3.ResponseBody
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
 import retrofit2.Converter
-import java.io.IOException
 
 /**
  * Parses the rates table on Yapı Kredi's exchange rates page. Each row of
@@ -31,8 +31,8 @@ object YapiKrediConverter : Converter<ResponseBody, List<BaseRate>> {
     private fun parseRow(row: Element): YapiKrediRate? {
         val cells = row.select("> td")
         if (cells.size < 4) return null
-        val buy = RateUtils.parseTurkish(cells[2].text()) ?: return null
-        val sell = RateUtils.parseTurkish(cells[3].text()) ?: return null
+        val buy = parseTurkish(cells[2].text()) ?: return null
+        val sell = parseTurkish(cells[3].text()) ?: return null
         return YapiKrediRate().apply {
             type = cells[0].text()
             toRateType()

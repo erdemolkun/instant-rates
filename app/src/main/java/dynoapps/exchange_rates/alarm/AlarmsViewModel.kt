@@ -7,8 +7,8 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dynoapps.exchange_rates.data.SourcesRepository
 import dynoapps.exchange_rates.di.ApplicationScope
+import dynoapps.exchange_rates.model.rates.rateIcon
 import dynoapps.exchange_rates.util.RateFormatter
-import dynoapps.exchange_rates.util.RateUtils
 import dynoapps.exchange_rates.util.launchLogging
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
@@ -81,7 +81,7 @@ class AlarmsViewModel @Inject constructor(
             id = alarm.id,
             isAbove = alarm.isAbove,
             value = alarm.value?.let { formatter.format(it, alarm.rateType) }.orEmpty(),
-            rateIcon = RateUtils.getRateIcon(alarm.rateType).takeIf { it != -1 },
+            rateIcon = rateIcon(alarm.rateType),
             sourceName = source?.name,
             sourceColor = source?.color,
             isEnabled = alarm.isEnabled,

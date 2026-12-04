@@ -6,7 +6,7 @@ import dynoapps.exchange_rates.interfaces.ValueType
 import dynoapps.exchange_rates.model.rates.AvgRate
 import dynoapps.exchange_rates.model.rates.BaseRate
 import dynoapps.exchange_rates.model.rates.BuySellRate
-import dynoapps.exchange_rates.util.RateUtils
+import dynoapps.exchange_rates.model.rates.rateOf
 import dynoapps.exchange_rates.util.launchLogging
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -44,8 +44,8 @@ class AlarmChecker @Inject constructor(
         for (alarm in alarmsRepository.alarms.value) {
             if (alarm.sourceType != event.sourceType || !alarm.isEnabled) continue
             val alarmValue = alarm.value ?: continue
-            val current = RateUtils.getRate(event.rates, alarm.rateType) ?: continue
-            val before = RateUtils.getRate(old.rates, alarm.rateType) ?: continue
+            val current = event.rates.rateOf(alarm.rateType) ?: continue
+            val before = old.rates.rateOf(alarm.rateType) ?: continue
 
             val valueNow = comparableValue(current, alarm.value_type)
             val valueBefore = comparableValue(before, alarm.value_type)

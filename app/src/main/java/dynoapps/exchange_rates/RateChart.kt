@@ -1,7 +1,5 @@
 package dynoapps.exchange_rates
 
-import androidx.compose.runtime.getValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize
@@ -9,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -18,13 +17,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.mikephil.charting.components.Legend
 import com.github.mikephil.charting.components.XAxis
 import com.github.mikephil.charting.compose.LineChart
 import com.github.mikephil.charting.compose.rememberChartState
 import com.github.mikephil.charting.formatter.IAxisValueFormatter
 import dynoapps.exchange_rates.ui.compose.RatesTheme
-import dynoapps.exchange_rates.util.RateUtils
+import dynoapps.exchange_rates.util.RateValueFormat
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -39,13 +39,14 @@ fun RateChart(viewModel: ChartViewModel, contentDescription: String, modifier: M
     val background = RatesTheme.colors.card.toArgb()
     val textColor = Color.Black.toArgb()
     val handled = remember { HandledVersion() }
+    val rateFormat = remember { RateValueFormat() }
     val chartState by viewModel.chartState.collectAsStateWithLifecycle()
     LineChart(
         data = viewModel.lineData,
         modifier = modifier,
         state = rememberChartState(),
         contentDescription = contentDescription,
-        marker = { entry, _ -> ValueMarker(RateUtils.valueToUI(entry.y, rateType)) },
+        marker = { entry, _ -> ValueMarker(rateFormat.format(entry.y, rateType)) },
         setup = {
             val hourFormatter = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
             description.isEnabled = false
@@ -63,7 +64,7 @@ fun RateChart(viewModel: ChartViewModel, contentDescription: String, modifier: M
                     hourFormatter.format(calendar.time)
                 }
             }
-            axisRight.valueFormatter = IAxisValueFormatter { value, _ -> RateUtils.valueToUI(value, rateType) }
+            axisRight.valueFormatter = IAxisValueFormatter { value, _ -> rateFormat.format(value, rateType) }
             isScaleEnabled = false
             isPinchZoomEnabled = false
             extraBottomOffset = 12f

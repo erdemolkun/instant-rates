@@ -48,8 +48,8 @@ import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.data.CurrencySource
 import dynoapps.exchange_rates.data.CurrencyType
 import dynoapps.exchange_rates.model.rates.IRate
+import dynoapps.exchange_rates.model.rates.rateName
 import dynoapps.exchange_rates.ui.compose.RatesTheme
-import dynoapps.exchange_rates.util.RateUtils
 import java.math.RoundingMode
 
 private const val MAX_DECIMAL_DIGITS = 4
@@ -98,7 +98,7 @@ fun AddAlarmDialog(
         mutableStateOf(sources.firstOrNull { it.type == initialSourceType } ?: sources.firstOrNull())
     }
     val rateTypes = remember(source) {
-        source?.supportedRates.orEmpty().filter { RateUtils.rateName(it).isNotEmpty() }
+        source?.supportedRates.orEmpty().filter { rateName(it).isNotEmpty() }
     }
     // Reset to the requested rate type, or the first one, whenever the source changes.
     var rateType by remember(source) {
@@ -156,7 +156,7 @@ fun AddAlarmDialog(
                         label = stringResource(R.string.rate_types),
                         items = rateTypes,
                         selected = rateType,
-                        itemText = RateUtils::rateName,
+                        itemText = ::rateName,
                         onSelected = { rateType = it },
                     )
                 }

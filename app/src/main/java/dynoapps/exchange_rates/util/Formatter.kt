@@ -1,11 +1,12 @@
 package dynoapps.exchange_rates.util
 
-import java.text.DecimalFormat
 import java.text.NumberFormat
+import java.util.Locale
 
-class Formatter(digits: Int, minDigits: Int = maxOf(digits - 2, 0)) {
+/** Formats numbers with up to [digits] decimals (at least [minDigits]), grouped as in [locale]. */
+class Formatter(digits: Int, minDigits: Int = maxOf(digits - 2, 0), locale: Locale = Locale.getDefault()) {
 
-    private val numberFormat: NumberFormat = DecimalFormat.getInstance().apply {
+    private val numberFormat: NumberFormat = NumberFormat.getInstance(locale).apply {
         maximumFractionDigits = digits
         minimumFractionDigits = minDigits
     }

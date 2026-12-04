@@ -15,7 +15,7 @@ import javax.inject.Inject
 import dynoapps.exchange_rates.data.PollingMode
 import dynoapps.exchange_rates.time.PollingIntervalManager
 import dynoapps.exchange_rates.R
-import dynoapps.exchange_rates.notification.NotificationHelper
+import dynoapps.exchange_rates.notification.NotificationChannels
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -73,8 +73,6 @@ class RatePollingService : Service() {
     }
 
     private fun showForegroundNotification() {
-        NotificationHelper.createConnectionChannelIfNotExists(this)
-
         val pushIntent = Intent(this, LandingActivity::class.java)
             .setFlags(Intent.FLAG_ACTIVITY_BROUGHT_TO_FRONT)
         val pendingIntent = PendingIntent.getActivity(
@@ -95,7 +93,7 @@ class RatePollingService : Service() {
             stopActionPendingIntent,
         ).build()
 
-        val notification = NotificationCompat.Builder(applicationContext, NotificationHelper.CHANNEL_ID_CONNECTION)
+        val notification = NotificationCompat.Builder(applicationContext, NotificationChannels.CONNECTION)
             .setContentIntent(pendingIntent)
             .setContentText(getString(R.string.background_working))
             .setPriority(NotificationCompat.PRIORITY_MIN)

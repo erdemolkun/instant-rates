@@ -13,9 +13,9 @@ import dynoapps.exchange_rates.model.rates.AvgRate
 import dynoapps.exchange_rates.model.rates.BaseRate
 import dynoapps.exchange_rates.model.rates.BuySellRate
 import dynoapps.exchange_rates.model.rates.IRate
+import dynoapps.exchange_rates.model.rates.rateOf
 import dynoapps.exchange_rates.time.PollingIntervals
 import dynoapps.exchange_rates.util.RateFormatter
-import dynoapps.exchange_rates.util.RateUtils
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -96,7 +96,7 @@ class LandingViewModel @Inject constructor(
 
     /** The latest rate of [rateType] from [sourceType], to prefill the add-alarm dialog. */
     fun latestRate(sourceType: Int, rateType: Int): BaseRate? =
-        RateUtils.getRate(ratesRepository.latestRates.value[sourceType]?.rates, rateType)
+        (ratesRepository.latestRates.value[sourceType]?.rates).rateOf(rateType)
 
     private fun toUiState(
         sources: List<CurrencySource>,
@@ -127,7 +127,7 @@ class LandingViewModel @Inject constructor(
         rateType: Int,
         latestRates: Map<Int, RatesEvent<*>>,
     ): RateCardState {
-        val rate = RateUtils.getRate(latestRates[source.type]?.rates, rateType)
+        val rate = (latestRates[source.type]?.rates).rateOf(rateType)
         val value: Float? = when {
             rate is BuySellRate && valueType == ValueType.SELL -> rate.valueSellReal
             rate is BuySellRate && valueType == ValueType.BUY -> rate.valueBuyReal

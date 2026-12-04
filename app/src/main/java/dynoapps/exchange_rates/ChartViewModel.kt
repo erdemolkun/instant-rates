@@ -16,8 +16,8 @@ import dynoapps.exchange_rates.model.rates.AvgRate
 import dynoapps.exchange_rates.model.rates.BaseRate
 import dynoapps.exchange_rates.model.rates.BuySellRate
 import dynoapps.exchange_rates.model.rates.IRate
+import dynoapps.exchange_rates.model.rates.rateOf
 import dynoapps.exchange_rates.time.PollingIntervals
-import dynoapps.exchange_rates.util.RateUtils
 import javax.inject.Inject
 import kotlin.math.abs
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -111,7 +111,7 @@ class ChartViewModel @Inject constructor(
     }
 
     private fun add(rates: List<BaseRate>, sourceType: Int, fetchTimeMillis: Long) {
-        val rate = RateUtils.getRate(rates, rateType) ?: return
+        val rate = rates.rateOf(rateType) ?: return
         val chartIndex = sourcesRepository.source(sourceType)?.chartIndex ?: return
         when (rate) {
             is AvgRate -> addEntry(rate.val_real_avg, chartIndex, fetchTimeMillis)
