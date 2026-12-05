@@ -124,8 +124,13 @@ android {
             isMinifyEnabled = false
         }
         getByName("release") {
-            // Not shipped (production is): used to generate the baseline profile, which needs an
-            // installable, non-debuggable build.
+            // The production build, minified the same way, but signed with the debug key so anyone
+            // can install it: CI uploads it, and the emulator job tests it. The baseline profile is
+            // generated from it too (the plugin derives a non-minified copy). Not for Play.
+            optimization {
+                enable = true
+            }
+            proguardFiles("proguard-android-java.pro")
             signingConfig = signingConfigs.getByName("debug")
         }
         create("production") {

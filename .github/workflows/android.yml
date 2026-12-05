@@ -37,14 +37,15 @@ jobs:
         if: always()
         run: cat app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt || true
 
-      - name: Assemble debug APK
-        run: ./gradlew assembleDebug
+      # The minified release build, signed with the debug key so it installs on any device.
+      - name: Assemble release APK
+        run: ./gradlew assembleRelease
 
-      - name: Upload debug APK
+      - name: Upload release APK
         uses: actions/upload-artifact@v7
         with:
-          name: debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: release-apk
+          path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
       - name: Write release keystore
@@ -105,7 +106,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Build app and test APKs
-        run: ./gradlew assembleDebug assembleDebugAndroidTest assembleProduction
+        run: ./gradlew assembleDebug assembleDebugAndroidTest assembleRelease
 
       - name: Run smoke tests on an Android 15 emulator (debug and minified builds)
         uses: reactivecircus/android-emulator-runner@v2

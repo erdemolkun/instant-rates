@@ -2,14 +2,14 @@
 # Runs on the CI emulator:
 #  1. launches the debug build and counts the rates shown on the landing screen,
 #  2. runs the instrumented tests (including the rate sources report),
-#  3. installs the minified (R8) production build signed with the debug key, launches it and
+#  3. installs the minified (R8) release build, which is signed with the debug key, launches it and
 #     compares the rates it shows with the debug build.
 # Fails if a test fails, the app crashes, or the minified build shows no rates while the debug
 # build does (a sign that shrinking broke networking or parsing).
 set -euo pipefail
 
 DEBUG_PKG=dynoapps.exchange_rates.debug
-PROD_PKG=dynoapps.exchange_rates
+RELEASE_PKG=dynoapps.exchange_rates
 ACTIVITY=dynoapps.exchange_rates.LandingActivity
 OUT=emulator-output
 mkdir -p "$OUT"
@@ -32,7 +32,7 @@ count_rates_on_landing() {
 
 APP_APK=$(ls app/build/outputs/apk/debug/*.apk | head -n 1)
 TEST_APK=$(ls app/build/outputs/apk/androidTest/debug/*.apk | head -n 1)
-PROD_UNSIGNED=$(ls app/build/outputs/apk/production/*.apk | head -n 1)
+RELEASE_APK=$(ls app/build/outputs/apk/release/*.apk | head -n 1)
 
 # -g grants runtime permissions, so the notification permission dialog doesn't cover the screens.
 adb install -r -g "$APP_APK"
@@ -61,19 +61,13 @@ echo "::group::Rate sources report"
 cat "$OUT/sources-report.txt" 2>/dev/null || echo "No sources report"
 echo "::endgroup::"
 
-echo "::group::Minified production build"
-BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
-"$BUILD_TOOLS/zipalign" -f -p 4 "$PROD_UNSIGNED" "$OUT/production-aligned.apk"
-"$BUILD_TOOLS/apksigner" sign --ks signing/debug.keystore --ks-pass pass:android \
-  --ks-key-alias androiddebugkey --key-pass pass:android \
-  --out "$OUT/production-debugsigned.apk" "$OUT/production-aligned.apk"
-adb install -r -g "$OUT/production-debugsigned.apk"
-prod_rates=$(count_rates_on_landing "$PROD_PKG" landing-production)
-echo "Rates shown by the minified build: $prod_rates"
+echo "::group::Minified release build"
+adb install -r -g "$RELEASE_APK"
+release_rates=$(count_rates_on_landing "$RELEASE_PKG" landing-release)
+echo "Rates shown by the minified build: $release_rates"
 echo "::endgroup::"
-rm -f "$OUT/production-aligned.apk" "$OUT/production-debugsigned.apk"
 
-if [ "$debug_rates" -gt 0 ] && [ "$prod_rates" -eq 0 ]; then
+if [ "$debug_rates" -gt 0 ] && [ "$release_rates" -eq 0 ]; then
   echo "::error::The minified build shows no rates while the debug build shows $debug_rates. R8 probably broke networking or parsing; check the logcat."
   status=1
 elif [ "$debug_rates" -eq 0 ]; then
