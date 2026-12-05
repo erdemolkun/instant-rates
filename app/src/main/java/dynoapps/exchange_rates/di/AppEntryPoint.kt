@@ -20,7 +20,7 @@ interface AppEntryPoint {
 
     fun sourcesRepository(): SourcesRepository
 
-    fun rateSources(): Set<@JvmSuppressWildcards RateSource<*>>
+    fun rateSources(): Set<@JvmSuppressWildcards RateSource>
 
     companion object {
         fun from(context: Context): AppEntryPoint =

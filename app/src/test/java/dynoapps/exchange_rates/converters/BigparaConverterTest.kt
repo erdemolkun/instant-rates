@@ -1,21 +1,21 @@
 package dynoapps.exchange_rates.converters
 
-import dynoapps.exchange_rates.model.rates.BigparaRate
-import dynoapps.exchange_rates.model.rates.IRate
+import dynoapps.exchange_rates.model.rates.BuySellRate
+import dynoapps.exchange_rates.model.rates.RateType
+import java.io.IOException
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.IOException
 
 class BigparaConverterTest {
 
     private fun fixture(name: String): String =
         checkNotNull(javaClass.getResource("/fixtures/$name")) { "Missing fixture $name" }.readText()
 
-    private fun convert(json: String): List<BigparaRate> =
-        BigparaConverter.convert(json.toResponseBody()).map { it as BigparaRate }
+    private fun convert(json: String): List<BuySellRate> =
+        BigparaConverter.convert(json.toResponseBody()).map { it as BuySellRate }
 
     @Test
     fun `parses every known symbol from a real response and skips unknown ones`() {
@@ -23,12 +23,12 @@ class BigparaConverterTest {
 
         // The fixture also contains GBPTRY, which the app doesn't use.
         assertEquals(
-            listOf(IRate.USD, IRate.EUR, IRate.EUR_USD, IRate.ONS, IRate.ONS_TRY),
-            rates.map { it.rateType },
+            listOf(RateType.USD, RateType.EUR, RateType.EUR_USD, RateType.ONS, RateType.ONS_TRY),
+            rates.map { it.type },
         )
         rates.forEach {
-            val buy = checkNotNull(it.valueBuyReal)
-            val sell = checkNotNull(it.valueSellReal)
+            val buy = it.buy
+            val sell = it.sell
             assertTrue("${it.type}: buy $buy, sell $sell", buy > 0f && sell >= buy)
         }
     }
@@ -37,9 +37,9 @@ class BigparaConverterTest {
     fun `maps bid to buy and ask to sell`() {
         val rate = convert("""{"data":[{"s":"USDTRY","b":50.2508,"a":50.2654}],"errors":[],"success":true}""").single()
 
-        assertEquals(IRate.USD, rate.rateType)
-        assertEquals(50.2508f, rate.valueBuyReal!!, 0.00001f)
-        assertEquals(50.2654f, rate.valueSellReal!!, 0.00001f)
+        assertEquals(RateType.USD, rate.type)
+        assertEquals(50.2508f, rate.buy, 0.00001f)
+        assertEquals(50.2654f, rate.sell, 0.00001f)
     }
 
     @Test
@@ -48,7 +48,7 @@ class BigparaConverterTest {
             """{"data":[{"s":"USDTRY"},{"s":"EURTRY","b":55.88,"a":55.89}],"errors":[],"success":true}""",
         )
 
-        assertEquals(listOf(IRate.EUR), rates.map { it.rateType })
+        assertEquals(listOf(RateType.EUR), rates.map { it.type })
     }
 
     @Test

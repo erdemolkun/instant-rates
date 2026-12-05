@@ -7,7 +7,6 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dynoapps.exchange_rates.data.SourcesRepository
 import dynoapps.exchange_rates.di.ApplicationScope
-import dynoapps.exchange_rates.model.rates.rateIcon
 import dynoapps.exchange_rates.util.RateFormatter
 import dynoapps.exchange_rates.util.launchLogging
 import javax.inject.Inject
@@ -76,12 +75,12 @@ class AlarmsViewModel @Inject constructor(
     )
 
     private fun toItemState(alarm: Alarm): AlarmItemState {
-        val source = sourcesRepository.source(alarm.sourceType)
+        val source = sourcesRepository.source(alarm.source)
         return AlarmItemState(
             id = alarm.id,
             isAbove = alarm.isAbove,
-            value = alarm.value?.let { formatter.format(it, alarm.rateType) }.orEmpty(),
-            rateIcon = rateIcon(alarm.rateType),
+            value = formatter.format(alarm.value, alarm.rateType),
+            rateIcon = alarm.rateType.icon,
             sourceName = source?.name,
             sourceColor = source?.color,
             isEnabled = alarm.isEnabled,

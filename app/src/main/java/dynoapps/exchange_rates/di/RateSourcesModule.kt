@@ -14,7 +14,7 @@ import dynoapps.exchange_rates.provider.YapiKrediRateSource
 import dynoapps.exchange_rates.provider.YorumlarRateSource
 
 /**
- * Every rate source the app can poll, collected into a `Set<RateSource<*>>`. A new source needs
+ * Every rate source the app can poll, collected into a `Set<RateSource>`. A new source needs
  * its class here and an entry in [dynoapps.exchange_rates.data.DefaultSourcesRepository].
  */
 @Module
@@ -23,25 +23,25 @@ abstract class RateSourcesModule {
 
     @Binds
     @IntoSet
-    abstract fun yorumlar(source: YorumlarRateSource): RateSource<*>
+    abstract fun yorumlar(source: YorumlarRateSource): RateSource
 
     @Binds
     @IntoSet
-    abstract fun bigpara(source: BigparaRateSource): RateSource<*>
+    abstract fun bigpara(source: BigparaRateSource): RateSource
 
     @Binds
     @IntoSet
-    abstract fun yapiKredi(source: YapiKrediRateSource): RateSource<*>
+    abstract fun yapiKredi(source: YapiKrediRateSource): RateSource
 
     @Binds
     @IntoSet
-    abstract fun bloomberg(source: BloombergRateSource): RateSource<*>
+    abstract fun bloomberg(source: BloombergRateSource): RateSource
 
     @Binds
     @IntoSet
-    abstract fun truncgil(source: TruncgilRateSource): RateSource<*>
+    abstract fun truncgil(source: TruncgilRateSource): RateSource
 
     @Binds
     @IntoSet
-    abstract fun tcmb(source: TcmbRateSource): RateSource<*>
+    abstract fun tcmb(source: TcmbRateSource): RateSource
 }

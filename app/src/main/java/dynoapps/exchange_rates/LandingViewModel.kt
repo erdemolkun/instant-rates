@@ -6,13 +6,12 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dynoapps.exchange_rates.data.CurrencySource
 import dynoapps.exchange_rates.data.RatesRepository
+import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.data.SourcesRepository
 import dynoapps.exchange_rates.event.RatesEvent
-import dynoapps.exchange_rates.interfaces.ValueType
-import dynoapps.exchange_rates.model.rates.AvgRate
-import dynoapps.exchange_rates.model.rates.BaseRate
-import dynoapps.exchange_rates.model.rates.BuySellRate
-import dynoapps.exchange_rates.model.rates.IRate
+import dynoapps.exchange_rates.model.rates.Rate
+import dynoapps.exchange_rates.model.rates.RateType
+import dynoapps.exchange_rates.model.rates.ValueType
 import dynoapps.exchange_rates.model.rates.rateOf
 import dynoapps.exchange_rates.time.PollingIntervals
 import dynoapps.exchange_rates.util.RateFormatter
@@ -24,8 +23,8 @@ import kotlinx.coroutines.flow.stateIn
 
 /** One card on the main screen: a source's buy, sell or average value for a rate type. */
 data class RateCardState(
-    val sourceType: Int,
-    val valueType: Int,
+    val source: SourceType,
+    val valueType: ValueType,
     val title: String,
     /** The formatted value, or empty before the source's first result. */
     val value: String,
@@ -33,7 +32,7 @@ data class RateCardState(
 
 /** One row on the main screen. No cards means no enabled source provides [rateType]. */
 data class RateRowState(
-    @IRate.RateDef val rateType: Int,
+    val rateType: RateType,
     @DrawableRes val icon: Int,
     /** Whether the icon is drawn smaller, as the dollar and euro icons are. */
     val insetIcon: Boolean,
@@ -86,7 +85,7 @@ class LandingViewModel @Inject constructor(
     /** The intervals the user can pick from. */
     val intervalOptions: List<String> get() = intervals.options
 
-    fun setEnabledSources(types: Set<Int>) {
+    fun setEnabledSources(types: Set<SourceType>) {
         sourcesRepository.setEnabled(types)
     }
 
@@ -94,13 +93,13 @@ class LandingViewModel @Inject constructor(
         intervals.select(index)
     }
 
-    /** The latest rate of [rateType] from [sourceType], to prefill the add-alarm dialog. */
-    fun latestRate(sourceType: Int, rateType: Int): BaseRate? =
-        (ratesRepository.latestRates.value[sourceType]?.rates).rateOf(rateType)
+    /** The latest rate of [rateType] from [source], to prefill the add-alarm dialog. */
+    fun latestRate(source: SourceType, rateType: RateType): Rate? =
+        ratesRepository.latestRates.value[source]?.rates.rateOf(rateType)
 
     private fun toUiState(
         sources: List<CurrencySource>,
-        latestRates: Map<Int, RatesEvent<*>>,
+        latestRates: Map<SourceType, RatesEvent>,
         intervalSelection: String,
         selectedIntervalIndex: Int,
     ) = LandingUiState(
@@ -110,7 +109,7 @@ class LandingViewModel @Inject constructor(
         selectedIntervalIndex = selectedIntervalIndex,
     )
 
-    private fun buildRows(sources: List<CurrencySource>, latestRates: Map<Int, RatesEvent<*>>): List<RateRowState> =
+    private fun buildRows(sources: List<CurrencySource>, latestRates: Map<SourceType, RatesEvent>): List<RateRowState> =
         ROWS.map { (rateType, icon, insetIcon) ->
             val cards = sources
                 .filter { it.isEnabled && it.isRateSupported(rateType) }
@@ -123,26 +122,20 @@ class LandingViewModel @Inject constructor(
 
     private fun card(
         source: CurrencySource,
-        valueType: Int,
-        rateType: Int,
-        latestRates: Map<Int, RatesEvent<*>>,
+        valueType: ValueType,
+        rateType: RateType,
+        latestRates: Map<SourceType, RatesEvent>,
     ): RateCardState {
-        val rate = (latestRates[source.type]?.rates).rateOf(rateType)
-        val value: Float? = when {
-            rate is BuySellRate && valueType == ValueType.SELL -> rate.valueSellReal
-            rate is BuySellRate && valueType == ValueType.BUY -> rate.valueBuyReal
-            rate is AvgRate -> rate.val_real_avg
-            else -> null
-        }
+        val rate = latestRates[source.type]?.rates.rateOf(rateType)
         return RateCardState(
-            sourceType = source.type,
+            source = source.type,
             valueType = valueType,
             title = when (valueType) {
                 ValueType.SELL -> "${source.name} ${labels.sell}"
                 ValueType.BUY -> "${source.name} ${labels.buy}"
-                else -> source.name
+                ValueType.AVG -> source.name
             },
-            value = if (rate != null && value != null) formatter.format(value, rate.rateType) else "",
+            value = rate?.let { formatter.format(it.value(valueType), it.type) }.orEmpty(),
         )
     }
 
@@ -152,11 +145,11 @@ class LandingViewModel @Inject constructor(
 
         /** The rows in screen order: rate type, icon, and whether the icon is inset. */
         val ROWS = listOf(
-            Triple(IRate.USD, R.drawable.ic_dollar, true),
-            Triple(IRate.EUR, R.drawable.ic_euro, true),
-            Triple(IRate.ONS_TRY, R.drawable.ic_gold, false),
-            Triple(IRate.EUR_USD, R.drawable.ic_exchange_eur_usd, false),
-            Triple(IRate.ONS, R.drawable.ic_gold, false),
+            Triple(RateType.USD, R.drawable.ic_dollar, true),
+            Triple(RateType.EUR, R.drawable.ic_euro, true),
+            Triple(RateType.ONS_TRY, R.drawable.ic_gold, false),
+            Triple(RateType.EUR_USD, R.drawable.ic_exchange_eur_usd, false),
+            Triple(RateType.ONS, R.drawable.ic_gold, false),
         )
     }
 }

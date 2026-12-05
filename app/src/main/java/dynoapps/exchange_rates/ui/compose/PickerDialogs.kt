@@ -6,6 +6,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.data.CurrencySource
+import dynoapps.exchange_rates.data.SourceType
 
 /** The dialogs a screen's toolbar can open. */
 enum class PickerDialog { Sources, Interval }
@@ -17,7 +18,7 @@ enum class PickerDialog { Sources, Interval }
 @Composable
 fun SourcesDialog(
     sources: List<CurrencySource>,
-    onApply: (enabledTypes: Set<Int>) -> Unit,
+    onApply: (enabledTypes: Set<SourceType>) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -64,7 +65,7 @@ fun PickerDialogs(
     sources: List<CurrencySource>,
     intervalOptions: List<String>,
     selectedInterval: Int,
-    onSourcesApply: (enabledTypes: Set<Int>) -> Unit,
+    onSourcesApply: (enabledTypes: Set<SourceType>) -> Unit,
     onIntervalApply: (index: Int) -> Unit,
     onClose: () -> Unit,
 ) {

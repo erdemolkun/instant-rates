@@ -1,13 +1,13 @@
 package dynoapps.exchange_rates.provider
 
-import dynoapps.exchange_rates.model.rates.BaseRate
+import dynoapps.exchange_rates.data.SourceType
+import dynoapps.exchange_rates.model.rates.Rate
 
 /** Fetches the rates of one source. [PollingProvider] decides when. */
-interface RateSource<T : BaseRate> {
+interface RateSource {
 
-    /** One of [dynoapps.exchange_rates.data.CurrencyType]'s constants. */
-    val sourceType: Int
+    val source: SourceType
 
     /** Fetches the rates once. Main-safe. */
-    suspend fun fetch(): List<T>
+    suspend fun fetch(): List<Rate>
 }

@@ -46,9 +46,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.data.CurrencySource
-import dynoapps.exchange_rates.data.CurrencyType
-import dynoapps.exchange_rates.model.rates.IRate
-import dynoapps.exchange_rates.model.rates.rateName
+import dynoapps.exchange_rates.data.SourceType
+import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.ui.compose.RatesTheme
 import java.math.RoundingMode
 
@@ -84,10 +83,10 @@ internal fun alarmInputText(value: Float): String =
 @Composable
 fun AddAlarmDialog(
     sources: List<CurrencySource>,
-    initialSourceType: Int,
-    initialRateType: Int,
+    initialSource: SourceType?,
+    initialRateType: RateType?,
     initialValue: String,
-    onAdd: (value: Float, isAbove: Boolean, sourceType: Int, rateType: Int) -> Unit,
+    onAdd: (value: Float, isAbove: Boolean, source: SourceType, rateType: RateType) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -95,10 +94,10 @@ fun AddAlarmDialog(
     var showError by remember { mutableStateOf(false) }
     var isAbove by remember { mutableStateOf(true) }
     var source by remember {
-        mutableStateOf(sources.firstOrNull { it.type == initialSourceType } ?: sources.firstOrNull())
+        mutableStateOf(sources.firstOrNull { it.type == initialSource } ?: sources.firstOrNull())
     }
     val rateTypes = remember(source) {
-        source?.supportedRates.orEmpty().filter { rateName(it).isNotEmpty() }
+        source?.supportedRates.orEmpty().filter { it.code != null }
     }
     // Reset to the requested rate type, or the first one, whenever the source changes.
     var rateType by remember(source) {
@@ -156,7 +155,7 @@ fun AddAlarmDialog(
                         label = stringResource(R.string.rate_types),
                         items = rateTypes,
                         selected = rateType,
-                        itemText = ::rateName,
+                        itemText = { it.code.orEmpty() },
                         onSelected = { rateType = it },
                     )
                 }
@@ -242,11 +241,11 @@ private fun <T> DropdownField(
 private fun AddAlarmDialogPreview() = RatesTheme {
     AddAlarmDialog(
         sources = listOf(
-            CurrencySource("Altın.in", CurrencyType.ALTININ, 0, true, listOf(IRate.USD, IRate.EUR), isAverage = true),
-            CurrencySource("Bloomberg HT", CurrencyType.BLOOMBERGHT, 0, true, listOf(IRate.USD), isAverage = true),
+            CurrencySource("Altın.in", SourceType.ALTININ, 0, true, listOf(RateType.USD, RateType.EUR), isAverage = true),
+            CurrencySource("Bloomberg HT", SourceType.BLOOMBERGHT, 0, true, listOf(RateType.USD), isAverage = true),
         ),
-        initialSourceType = CurrencyType.ALTININ,
-        initialRateType = IRate.EUR,
+        initialSource = SourceType.ALTININ,
+        initialRateType = RateType.EUR,
         initialValue = "38.1234",
         onAdd = { _, _, _, _ -> },
         onDismiss = {},

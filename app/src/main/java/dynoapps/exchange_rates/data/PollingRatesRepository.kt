@@ -4,12 +4,11 @@ import dynoapps.exchange_rates.alarm.Alarm
 import dynoapps.exchange_rates.alarm.AlarmsRepository
 import dynoapps.exchange_rates.di.ApplicationScope
 import dynoapps.exchange_rates.event.RatesEvent
-import dynoapps.exchange_rates.model.rates.BaseRate
+import dynoapps.exchange_rates.model.rates.Rate
 import dynoapps.exchange_rates.provider.PollingProvider
 import dynoapps.exchange_rates.provider.RateSource
 import dynoapps.exchange_rates.settings.SettingsRepository
 import dynoapps.exchange_rates.time.PollingIntervals
-import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -23,6 +22,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import timber.log.Timber
 
 /**
  * [RatesRepository] that owns the rate providers. It starts and stops them whenever the polling
@@ -34,26 +34,26 @@ class PollingRatesRepository @Inject constructor(
     sourcesRepository: SourcesRepository,
     alarmsRepository: AlarmsRepository,
     private val intervals: PollingIntervals,
-    rateSources: Set<@JvmSuppressWildcards RateSource<*>>,
+    rateSources: Set<@JvmSuppressWildcards RateSource>,
     settings: SettingsRepository,
     @ApplicationScope scope: CoroutineScope,
 ) : RatesRepository {
 
-    private val _latestRates = MutableStateFlow<Map<Int, RatesEvent<*>>>(emptyMap())
-    override val latestRates: StateFlow<Map<Int, RatesEvent<*>>> = _latestRates.asStateFlow()
+    private val _latestRates = MutableStateFlow<Map<SourceType, RatesEvent>>(emptyMap())
+    override val latestRates: StateFlow<Map<SourceType, RatesEvent>> = _latestRates.asStateFlow()
 
-    private val _rateEvents = MutableSharedFlow<RatesEvent<*>>(extraBufferCapacity = 16)
-    override val rateEvents: SharedFlow<RatesEvent<*>> = _rateEvents.asSharedFlow()
+    private val _rateEvents = MutableSharedFlow<RatesEvent>(extraBufferCapacity = 16)
+    override val rateEvents: SharedFlow<RatesEvent> = _rateEvents.asSharedFlow()
 
     private val _pollingMode = MutableStateFlow(PollingMode.Stopped)
     override val pollingMode: StateFlow<PollingMode> = _pollingMode.asStateFlow()
 
-    private val providers: List<PollingProvider> = rateSources.sortedBy { it.sourceType }.map { source ->
+    private val providers: List<PollingProvider> = rateSources.sortedBy { it.source.id }.map { source ->
         PollingProvider(source, scope, intervals::getPollingInterval, ::onResult)
     }
 
     /** The source types whose providers are running. */
-    private var polling: Set<Int> = emptySet()
+    private var polling: Set<SourceType> = emptySet()
 
     init {
         scope.launch {
@@ -70,7 +70,7 @@ class PollingRatesRepository @Inject constructor(
         }
         scope.launch {
             intervals.intervalUpdates.collect { immediate ->
-                providers.filter { it.sourceType in polling }.forEach { it.refreshIntervals(immediate) }
+                providers.filter { it.source in polling }.forEach { it.refreshIntervals(immediate) }
             }
         }
     }
@@ -80,18 +80,18 @@ class PollingRatesRepository @Inject constructor(
     }
 
     override fun refresh() {
-        providers.filter { it.sourceType in polling }.forEach { it.oneShot() }
+        providers.filter { it.source in polling }.forEach { it.oneShot() }
     }
 
-    private fun pollOnly(types: Set<Int>) {
-        Timber.tag(TAG).i("Polling ${types.sorted()} in ${_pollingMode.value}")
+    private fun pollOnly(types: Set<SourceType>) {
+        Timber.tag(TAG).i("Polling $types in ${_pollingMode.value}")
         polling = types
-        providers.forEach { if (it.sourceType in types) it.start() else it.stop() }
+        providers.forEach { if (it.source in types) it.start() else it.stop() }
     }
 
-    private fun onResult(rates: List<BaseRate>, sourceType: Int) {
-        val event = RatesEvent(rates, sourceType, System.currentTimeMillis())
-        _latestRates.update { it + (sourceType to event) }
+    private fun onResult(rates: List<Rate>, source: SourceType) {
+        val event = RatesEvent(rates, source, System.currentTimeMillis())
+        _latestRates.update { it + (source to event) }
         _rateEvents.tryEmit(event)
     }
 
@@ -104,7 +104,7 @@ class PollingRatesRepository @Inject constructor(
             sources: List<CurrencySource>,
             alarms: List<Alarm>,
             alarmsEnabled: Boolean,
-        ): Set<Int> {
+        ): Set<SourceType> {
             val enabled = sources.filter { it.isEnabled }.map { it.type }.toSet()
             return when (mode) {
                 PollingMode.Stopped -> emptySet()
@@ -113,7 +113,7 @@ class PollingRatesRepository @Inject constructor(
                     if (!alarmsEnabled) {
                         emptySet()
                     } else {
-                        alarms.filter { it.isEnabled && it.sourceType in enabled }.map { it.sourceType }.toSet()
+                        alarms.filter { it.isEnabled && it.source in enabled }.map { it.source }.toSet()
                     }
             }
         }

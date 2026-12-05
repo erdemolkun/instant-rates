@@ -1,6 +1,7 @@
 package dynoapps.exchange_rates.provider
 
-import dynoapps.exchange_rates.model.rates.YorumlarRate
+import dynoapps.exchange_rates.data.SourceType
+import dynoapps.exchange_rates.model.rates.Rate
 import java.io.IOException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -18,12 +19,12 @@ class PollingLoopTest {
     private val reported = mutableListOf<Long>()
 
     /** A source whose fetches fail while [failing] and that counts each fetch. */
-    private class FakeSource : RateSource<YorumlarRate> {
+    private class FakeSource : RateSource {
         var fetches = 0
         var failing = false
-        override val sourceType: Int = 1
+        override val source: SourceType = SourceType.ALTININ
 
-        override suspend fun fetch(): List<YorumlarRate> {
+        override suspend fun fetch(): List<Rate> {
             fetches++
             if (failing) throw IOException("offline")
             return emptyList()

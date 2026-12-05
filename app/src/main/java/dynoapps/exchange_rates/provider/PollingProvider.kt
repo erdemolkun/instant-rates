@@ -1,6 +1,7 @@
 package dynoapps.exchange_rates.provider
 
-import dynoapps.exchange_rates.model.rates.BaseRate
+import dynoapps.exchange_rates.data.SourceType
+import dynoapps.exchange_rates.model.rates.Rate
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.ln
 import kotlinx.coroutines.CoroutineScope
@@ -12,21 +13,21 @@ import kotlinx.coroutines.launch
 import timber.log.Timber
 
 /**
- * Polls [source] every [pollingInterval] milliseconds while started and reports each
+ * Polls [rateSource] every [pollingInterval] milliseconds while started and reports each
  * successful fetch to [onResult]. After a failed fetch it retries after [errorRetryDelay].
  *
  * The polling runs in [scope]; the methods are meant to be called on that scope's thread (the main
  * thread in the app).
  */
 class PollingProvider(
-    private val source: RateSource<*>,
+    private val rateSource: RateSource,
     scope: CoroutineScope,
     private val pollingInterval: () -> Long,
-    private val onResult: (rates: List<BaseRate>, sourceType: Int) -> Unit,
+    private val onResult: (rates: List<Rate>, source: SourceType) -> Unit,
 ) : IPollingSource {
 
-    override val sourceType: Int
-        get() = source.sourceType
+    override val source: SourceType
+        get() = rateSource.source
 
     /** This provider's work, cancelled by [stop] without affecting [scope]. */
     private val providerScope = CoroutineScope(scope.coroutineContext + SupervisorJob(scope.coroutineContext[Job]))
@@ -41,7 +42,7 @@ class PollingProvider(
     private var successCount = 0
 
     /** Log tag: the source's class name. */
-    private val tag: String = source.javaClass.simpleName
+    private val tag: String = rateSource.javaClass.simpleName
 
     override fun start() {
         if (isStarted) return
@@ -82,7 +83,7 @@ class PollingProvider(
     /** Fetches once and reports the rates. Returns whether the fetch succeeded. */
     private suspend fun fetchAndReport(): Boolean {
         val rates = try {
-            source.fetch()
+            rateSource.fetch()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -91,7 +92,7 @@ class PollingProvider(
             return false
         }
         successCount++
-        onResult(rates, sourceType)
+        onResult(rates, source)
         return true
     }
 

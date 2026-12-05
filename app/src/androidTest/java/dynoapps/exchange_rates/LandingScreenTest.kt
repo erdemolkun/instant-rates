@@ -2,14 +2,15 @@ package dynoapps.exchange_rates
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.longClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import dynoapps.exchange_rates.interfaces.ValueType
-import dynoapps.exchange_rates.model.rates.IRate
+import dynoapps.exchange_rates.data.SourceType
+import dynoapps.exchange_rates.model.rates.RateType
+import dynoapps.exchange_rates.model.rates.ValueType
 import dynoapps.exchange_rates.ui.compose.RatesTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -22,15 +23,15 @@ class LandingScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private val altinUsd = RateCardState(sourceType = 1, valueType = ValueType.AVG, title = "Altın.in", value = "50.2553 TL")
+    private val altinUsd = RateCardState(source = SourceType.ALTININ, valueType = ValueType.AVG, title = "Altın.in", value = "50.2553 TL")
 
     private val rows = listOf(
-        RateRowState(IRate.USD, R.drawable.ic_dollar, insetIcon = true, cards = listOf(altinUsd)),
-        RateRowState(IRate.ONS_TRY, R.drawable.ic_gold, insetIcon = false, cards = emptyList()),
+        RateRowState(RateType.USD, R.drawable.ic_dollar, insetIcon = true, cards = listOf(altinUsd)),
+        RateRowState(RateType.ONS_TRY, R.drawable.ic_gold, insetIcon = false, cards = emptyList()),
     )
 
-    private var clickedRate: Int? = null
-    private var longClicked: Pair<Int, RateCardState>? = null
+    private var clickedRate: RateType? = null
+    private var longClicked: Pair<RateType, RateCardState>? = null
     private var sourcesClicks = 0
 
     private fun showScreen() {
@@ -55,20 +56,20 @@ class LandingScreenTest {
         showScreen()
 
         composeRule.onNodeWithText("50.2553 TL").assertIsDisplayed()
-        composeRule.onNodeWithTag(LandingScreenTags.noProvider(IRate.ONS_TRY)).assertIsDisplayed()
-        composeRule.onNodeWithTag(LandingScreenTags.noProvider(IRate.USD)).assertDoesNotExist()
+        composeRule.onNodeWithTag(LandingScreenTags.noProvider(RateType.ONS_TRY)).assertIsDisplayed()
+        composeRule.onNodeWithTag(LandingScreenTags.noProvider(RateType.USD)).assertDoesNotExist()
     }
 
     @Test
     fun tappingACardOpensItsRateAndLongPressOffersAnAlarm() {
         showScreen()
-        val card = composeRule.onNodeWithTag(LandingScreenTags.card(IRate.USD, altinUsd.sourceType, altinUsd.valueType))
+        val card = composeRule.onNodeWithTag(LandingScreenTags.card(RateType.USD, altinUsd.source, altinUsd.valueType))
 
         card.performClick()
         card.performTouchInput { longClick() }
 
-        assertEquals(IRate.USD, clickedRate)
-        assertEquals(IRate.USD to altinUsd, longClicked)
+        assertEquals(RateType.USD, clickedRate)
+        assertEquals(RateType.USD to altinUsd, longClicked)
     }
 
     @Test

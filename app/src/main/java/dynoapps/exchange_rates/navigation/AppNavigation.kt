@@ -8,9 +8,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
@@ -29,7 +29,7 @@ import dynoapps.exchange_rates.alarm.AddAlarmHost
 import dynoapps.exchange_rates.alarm.AddAlarmRequest
 import dynoapps.exchange_rates.alarm.AlarmsScreen
 import dynoapps.exchange_rates.alarm.AlarmsViewModel
-import dynoapps.exchange_rates.model.rates.IRate
+import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.settings.ThemeMode
 import dynoapps.exchange_rates.ui.compose.PickerDialog
 import dynoapps.exchange_rates.ui.compose.PickerDialogs
@@ -86,7 +86,7 @@ private fun LandingRoute(
     var addAlarm by rememberSaveable(stateSaver = AddAlarmRequest.Saver) { mutableStateOf<AddAlarmRequest?>(null) }
     // Only while resumed: a second tap during the transition doesn't open the screen twice.
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val openChart: (Int) -> Unit = { rateType ->
+    val openChart: (RateType) -> Unit = { rateType ->
         if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) navigate(Chart(rateType))
     }
 
@@ -96,12 +96,12 @@ private fun LandingRoute(
         onCardClick = openChart,
         onCardLongClick = { rateType, card ->
             // Prefilled with the card's source, rate and current value.
-            val rate = viewModel.latestRate(card.sourceType, rateType)
+            val rate = viewModel.latestRate(card.source, rateType)
             addAlarm = AddAlarmRequest(
-                sourceType = card.sourceType,
-                rateType = rate?.rateType ?: rateType,
+                source = card.source,
+                rateType = rateType,
                 valueType = card.valueType,
-                defaultValue = rate?.getValue(card.valueType),
+                defaultValue = rate?.value(card.valueType),
             )
         },
         onMenuClick = { showMenu = true },
@@ -145,10 +145,10 @@ private fun ChartRoute(route: Chart, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val title = stringResource(
         when (viewModel.rateType) {
-            IRate.EUR -> R.string.euro_tl_graph
-            IRate.EUR_USD -> R.string.euro_usd_graph
-            IRate.ONS -> R.string.ons_dollar_grapsh
-            else -> R.string.dollar_tl_graph
+            RateType.EUR -> R.string.euro_tl_graph
+            RateType.EUR_USD -> R.string.euro_usd_graph
+            RateType.ONS -> R.string.ons_dollar_grapsh
+            RateType.USD, RateType.ONS_TRY -> R.string.dollar_tl_graph
         },
     )
     ChartScreen(

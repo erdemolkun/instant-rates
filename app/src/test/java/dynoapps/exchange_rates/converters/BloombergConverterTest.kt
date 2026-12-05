@@ -1,20 +1,20 @@
 package dynoapps.exchange_rates.converters
 
-import dynoapps.exchange_rates.model.rates.BloombergRate
-import dynoapps.exchange_rates.model.rates.IRate
+import dynoapps.exchange_rates.model.rates.AvgRate
+import dynoapps.exchange_rates.model.rates.RateType
+import java.io.IOException
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
-import java.io.IOException
 
 class BloombergConverterTest {
 
     private fun fixture(name: String): String =
         checkNotNull(javaClass.getResource("/fixtures/$name")) { "Missing fixture $name" }.readText()
 
-    private fun convert(json: String): List<BloombergRate> =
-        BloombergConverter.convert(json.toResponseBody()).map { it as BloombergRate }
+    private fun convert(json: String): List<AvgRate> =
+        BloombergConverter.convert(json.toResponseBody()).map { it as AvgRate }
 
     private fun slider(vararg items: String): String =
         """{"body":{"financeSlider":{"items":[${items.joinToString()}]}}}"""
@@ -24,21 +24,21 @@ class BloombergConverterTest {
     @Test
     fun `parses the four rates from a real response and skips the other slider items`() {
         // The fixture also has BIST 100, interest rate, Brent and the Baltic Dry index.
-        val rates = convert(fixture("bloomberg-finance-slider.json")).associateBy { it.rateType }
+        val rates = convert(fixture("bloomberg-finance-slider.json")).associateBy { it.type }
 
-        assertEquals(setOf(IRate.USD, IRate.EUR, IRate.EUR_USD, IRate.ONS), rates.keys)
-        assertEquals(50.2579f, rates.getValue(IRate.USD).val_real_avg, 0.0001f)
-        assertEquals(55.8984f, rates.getValue(IRate.EUR).val_real_avg, 0.0001f)
-        assertEquals(1.1097f, rates.getValue(IRate.EUR_USD).val_real_avg, 0.0001f)
+        assertEquals(setOf(RateType.USD, RateType.EUR, RateType.EUR_USD, RateType.ONS), rates.keys)
+        assertEquals(50.2579f, rates.getValue(RateType.USD).value, 0.0001f)
+        assertEquals(55.8984f, rates.getValue(RateType.EUR).value, 0.0001f)
+        assertEquals(1.1097f, rates.getValue(RateType.EUR_USD).value, 0.0001f)
         // "3.946,41"-style prices: "." groups thousands.
-        assertEquals(3947.76f, rates.getValue(IRate.ONS).val_real_avg, 0.01f)
+        assertEquals(3947.76f, rates.getValue(RateType.ONS).value, 0.01f)
     }
 
     @Test
     fun `skips items whose price is missing or malformed`() {
         val rates = convert(slider(item("dolar", ""), item("euro", "n/a"), item("eur-usd", "1,1093")))
 
-        assertEquals(listOf(IRate.EUR_USD), rates.map { it.rateType })
+        assertEquals(listOf(RateType.EUR_USD), rates.map { it.type })
     }
 
     @Test

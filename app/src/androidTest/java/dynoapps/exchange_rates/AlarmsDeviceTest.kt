@@ -6,21 +6,23 @@ import android.content.Intent
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
-import dynoapps.exchange_rates.di.AppEntryPoint
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dynoapps.exchange_rates.alarm.Alarm
-import dynoapps.exchange_rates.data.CurrencyType
-import dynoapps.exchange_rates.model.rates.IRate
+import dynoapps.exchange_rates.alarm.toAlarm
+import dynoapps.exchange_rates.alarm.toEntity
+import dynoapps.exchange_rates.data.SourceType
+import dynoapps.exchange_rates.di.AppEntryPoint
+import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.service.RatePollingService
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
 
 @RunWith(AndroidJUnit4::class)
 class AlarmsDeviceTest {
@@ -32,14 +34,11 @@ class AlarmsDeviceTest {
     @Test
     fun alarmDatabase_roundTrip() = runBlocking {
         val dao = AppDatabase.getInstance(context).alarm()
-        val alarm = testAlarm()
-        alarm.id = dao.insert(alarm)
+        val alarm = testAlarm().let { it.copy(id = dao.insert(it.toEntity())) }
 
+        // The typed alarm survives the round trip through the unchanged columns.
         val stored = dao.observeAll().first().single { it.id == alarm.id }
-        assertEquals(alarm.value, stored.value)
-        assertEquals(alarm.isAbove, stored.isAbove)
-        assertEquals(alarm.sourceType, stored.sourceType)
-        assertEquals(alarm.rateType, stored.rateType)
+        assertEquals(alarm, stored.toAlarm())
 
         assertEquals(1, dao.setEnabled(alarm.id, false))
         assertFalse(dao.observeAll().first().single { it.id == alarm.id }.isEnabled)
@@ -95,12 +94,7 @@ class AlarmsDeviceTest {
     }
 
     /** An alarm that never fires: USD/TRY below 1 on Altın.in, a source enabled by default. */
-    private fun testAlarm() = Alarm().apply {
-        value = 1f
-        isAbove = false
-        sourceType = CurrencyType.ALTININ
-        rateType = IRate.USD
-    }
+    private fun testAlarm() = Alarm(value = 1f, isAbove = false, source = SourceType.ALTININ, rateType = RateType.USD)
 
     @Suppress("DEPRECATION") // Still returns the caller's own services.
     private fun isPollingServiceRunning(): Boolean {

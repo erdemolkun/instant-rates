@@ -4,12 +4,12 @@ import dynoapps.exchange_rates.TestData.FakeSourcesRepository
 import dynoapps.exchange_rates.TestData.avgUsd
 import dynoapps.exchange_rates.TestData.buySellUsd
 import dynoapps.exchange_rates.TestData.event
-import dynoapps.exchange_rates.data.CurrencyType
 import dynoapps.exchange_rates.data.PollingMode
 import dynoapps.exchange_rates.data.RatesRepository
+import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.event.RatesEvent
-import dynoapps.exchange_rates.interfaces.ValueType
-import dynoapps.exchange_rates.model.rates.IRate
+import dynoapps.exchange_rates.model.rates.RateType
+import dynoapps.exchange_rates.model.rates.ValueType
 import dynoapps.exchange_rates.time.PollingIntervals
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -43,8 +43,8 @@ class LandingViewModelTest {
     }
 
     private class FakeRatesRepository : RatesRepository {
-        override val latestRates = MutableStateFlow<Map<Int, RatesEvent<*>>>(emptyMap())
-        override val rateEvents = MutableSharedFlow<RatesEvent<*>>()
+        override val latestRates = MutableStateFlow<Map<SourceType, RatesEvent>>(emptyMap())
+        override val rateEvents = MutableSharedFlow<RatesEvent>()
         override val pollingMode = MutableStateFlow(PollingMode.Foreground)
         override fun setPollingMode(mode: PollingMode) {
             pollingMode.value = mode
@@ -75,7 +75,7 @@ class LandingViewModelTest {
         return viewModel
     }
 
-    private fun LandingViewModel.usdCards() = uiState.value.rows.single { it.rateType == IRate.USD }.cards
+    private fun LandingViewModel.usdCards() = uiState.value.rows.single { it.rateType == RateType.USD }.cards
 
     @Test
     fun `shows a card per enabled source and value type, empty until rates arrive`() = runTest(dispatcher) {
@@ -91,8 +91,8 @@ class LandingViewModelTest {
         val viewModel = viewModel()
 
         rates.latestRates.value = mapOf(
-            CurrencyType.ALTININ to event(CurrencyType.ALTININ, avgUsd(41.5f)),
-            CurrencyType.TRUNCGIL to event(CurrencyType.TRUNCGIL, buySellUsd(buy = 41.2f, sell = 41.3f)),
+            SourceType.ALTININ to event(SourceType.ALTININ, avgUsd(41.5f)),
+            SourceType.TRUNCGIL to event(SourceType.TRUNCGIL, buySellUsd(buy = 41.2f, sell = 41.3f)),
         )
         advanceUntilIdle()
 
@@ -103,12 +103,12 @@ class LandingViewModelTest {
     fun `disabling a source removes its cards, and rate rows without a source are empty`() = runTest(dispatcher) {
         val viewModel = viewModel()
 
-        viewModel.setEnabledSources(setOf(CurrencyType.ALTININ))
+        viewModel.setEnabledSources(setOf(SourceType.ALTININ))
         advanceUntilIdle()
 
         assertEquals(listOf("Altın.in"), viewModel.usdCards().map { it.title })
         // Only Truncgil provides gram gold.
-        assertEquals(emptyList<Any>(), viewModel.uiState.value.rows.single { it.rateType == IRate.ONS_TRY }.cards)
+        assertEquals(emptyList<Any>(), viewModel.uiState.value.rows.single { it.rateType == RateType.ONS_TRY }.cards)
     }
 
     @Test

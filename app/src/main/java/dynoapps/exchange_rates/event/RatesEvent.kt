@@ -1,9 +1,11 @@
 package dynoapps.exchange_rates.event
 
-import dynoapps.exchange_rates.model.rates.BaseRate
+import dynoapps.exchange_rates.data.SourceType
+import dynoapps.exchange_rates.model.rates.Rate
 
-class RatesEvent<T : BaseRate>(
-    val rates: List<T>,
-    val sourceType: Int,
+/** The [rates] one fetch from [source] returned, at [fetchTime] (epoch milliseconds). */
+data class RatesEvent(
+    val rates: List<Rate>,
+    val source: SourceType,
     val fetchTime: Long,
 )

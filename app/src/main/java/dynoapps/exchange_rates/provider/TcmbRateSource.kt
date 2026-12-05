@@ -1,7 +1,7 @@
 package dynoapps.exchange_rates.provider
 
-import dynoapps.exchange_rates.data.CurrencyType
-import dynoapps.exchange_rates.model.rates.TcmbRate
+import dynoapps.exchange_rates.data.SourceType
+import dynoapps.exchange_rates.model.rates.Rate
 import dynoapps.exchange_rates.network.TcmbService
 import javax.inject.Inject
 
@@ -11,14 +11,14 @@ import javax.inject.Inject
  */
 class TcmbRateSource @Inject constructor(
     private val service: TcmbService,
-) : RateSource<TcmbRate> {
+) : RateSource {
 
-    override val sourceType: Int = CurrencyType.TCMB
+    override val source: SourceType = SourceType.TCMB
 
-    private var cached: List<TcmbRate>? = null
+    private var cached: List<Rate>? = null
     private var cachedAtMillis = 0L
 
-    override suspend fun fetch(): List<TcmbRate> {
+    override suspend fun fetch(): List<Rate> {
         val now = System.currentTimeMillis()
         cached?.takeIf { now - cachedAtMillis < MAX_AGE_MILLIS }?.let { return it }
         return service.rates().also {

@@ -8,18 +8,20 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dynoapps.exchange_rates.data.CurrencySource
+import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.data.SourcesRepository
 import dynoapps.exchange_rates.di.ApplicationScope
-import dynoapps.exchange_rates.interfaces.ValueType
+import dynoapps.exchange_rates.model.rates.RateType
+import dynoapps.exchange_rates.model.rates.ValueType
 import dynoapps.exchange_rates.util.launchLogging
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 
-/** What the add-alarm dialog preselects; -1 or null leaves a field to the dialog's default. */
+/** What the add-alarm dialog preselects; null leaves a field to the dialog's default. */
 data class AddAlarmRequest(
-    val sourceType: Int = -1,
-    val rateType: Int = -1,
-    val valueType: Int = ValueType.NONE,
+    val source: SourceType? = null,
+    val rateType: RateType? = null,
+    val valueType: ValueType? = null,
     val defaultValue: Float? = null,
 ) {
     companion object {
@@ -27,16 +29,16 @@ data class AddAlarmRequest(
         val Saver: Saver<AddAlarmRequest?, Any> = listSaver(
             save = { request ->
                 if (request == null) emptyList()
-                else listOf(request.sourceType, request.rateType, request.valueType, request.defaultValue ?: Float.NaN)
+                else listOf(request.source?.id ?: -1, request.rateType?.id ?: -1, request.valueType?.id ?: -1, request.defaultValue ?: Float.NaN)
             },
             restore = { saved ->
                 if (saved.isEmpty()) {
                     null
                 } else {
                     AddAlarmRequest(
-                        sourceType = saved[0] as Int,
-                        rateType = saved[1] as Int,
-                        valueType = saved[2] as Int,
+                        source = SourceType.fromId(saved[0] as Int),
+                        rateType = RateType.fromId(saved[1] as Int),
+                        valueType = ValueType.fromId(saved[2] as Int),
                         defaultValue = (saved[3] as Float).takeUnless { it.isNaN() },
                     )
                 }
@@ -56,14 +58,8 @@ class AddAlarmViewModel @Inject constructor(
     fun enabledSources(): List<CurrencySource> = sourcesRepository.sources.value.filter { it.isEnabled }
 
     /** Saves the alarm. The saved alarm reaches screens through [AlarmsRepository.alarms]. */
-    fun add(value: Float, isAbove: Boolean, sourceType: Int, rateType: Int, valueType: Int) {
-        val alarm = Alarm().apply {
-            this.value = value
-            this.isAbove = isAbove
-            this.sourceType = sourceType
-            this.rateType = rateType
-            value_type = valueType
-        }
+    fun add(value: Float, isAbove: Boolean, source: SourceType, rateType: RateType, valueType: ValueType?) {
+        val alarm = Alarm(value = value, isAbove = isAbove, source = source, rateType = rateType, valueType = valueType)
         // In the app scope, so the write finishes even if the screen closes.
         applicationScope.launchLogging(TAG, "Saving alarm failed") { alarmsRepository.add(alarm) }
     }
@@ -88,11 +84,11 @@ fun AddAlarmHost(
     val sources = remember(viewModel) { viewModel.enabledSources() }
     AddAlarmDialog(
         sources = sources,
-        initialSourceType = request.sourceType,
+        initialSource = request.source,
         initialRateType = request.rateType,
         initialValue = request.defaultValue?.let(::alarmInputText).orEmpty(),
-        onAdd = { value, isAbove, sourceType, rateType ->
-            viewModel.add(value, isAbove, sourceType, rateType, request.valueType)
+        onAdd = { value, isAbove, source, rateType ->
+            viewModel.add(value, isAbove, source, rateType, request.valueType)
             onClose()
             onAdded()
         },

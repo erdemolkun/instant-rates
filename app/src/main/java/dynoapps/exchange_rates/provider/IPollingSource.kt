@@ -1,10 +1,11 @@
 package dynoapps.exchange_rates.provider
 
+import dynoapps.exchange_rates.data.SourceType
+
 /** A rate source that polls on its own once started. [RatesRepository] decides which ones run. */
 interface IPollingSource {
 
-    /** One of [dynoapps.exchange_rates.data.CurrencyType]'s constants. */
-    val sourceType: Int
+    val source: SourceType
 
     /** Fetches once now, without changing whether the source polls. */
     fun oneShot()

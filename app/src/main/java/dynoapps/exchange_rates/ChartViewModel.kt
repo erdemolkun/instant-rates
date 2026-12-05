@@ -9,11 +9,12 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dynoapps.exchange_rates.data.CurrencySource
 import dynoapps.exchange_rates.data.RatesRepository
+import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.data.SourcesRepository
 import dynoapps.exchange_rates.model.rates.AvgRate
-import dynoapps.exchange_rates.model.rates.BaseRate
 import dynoapps.exchange_rates.model.rates.BuySellRate
-import dynoapps.exchange_rates.model.rates.IRate
+import dynoapps.exchange_rates.model.rates.Rate
+import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.model.rates.rateOf
 import dynoapps.exchange_rates.navigation.Chart
 import dynoapps.exchange_rates.time.PollingIntervals
@@ -42,8 +43,7 @@ class ChartViewModel @AssistedInject constructor(
     }
 
     /** The rate type to chart, from the route. */
-    @IRate.RateDef
-    val rateType: Int = route.rateType.takeIf { it in CHARTED_RATE_TYPES } ?: IRate.USD
+    val rateType: RateType = route.rateType
 
     private val data: ChartData
 
@@ -81,7 +81,7 @@ class ChartViewModel @AssistedInject constructor(
             .mapNotNull { latestRates[it.type] }
         val now = System.currentTimeMillis()
         data = ChartData(lines, startMillis = minOf(now, cachedEvents.minOfOrNull { it.fetchTime } ?: now))
-        cachedEvents.forEach { add(it.rates, it.sourceType, it.fetchTime) }
+        cachedEvents.forEach { add(it.rates, it.source, it.fetchTime) }
         startMillis = data.startMillis
         _chartState = MutableStateFlow(data.state(windowSeconds))
         chartState = _chartState.asStateFlow()
@@ -90,7 +90,7 @@ class ChartViewModel @AssistedInject constructor(
 
         viewModelScope.launch {
             ratesRepository.rateEvents.collect { event ->
-                if (add(event.rates, event.sourceType, event.fetchTime)) publish()
+                if (add(event.rates, event.source, event.fetchTime)) publish()
             }
         }
         // A new interval changes the time window.
@@ -104,7 +104,7 @@ class ChartViewModel @AssistedInject constructor(
     val intervalOptions: List<String> get() = intervals.options
     val selectedIntervalIndex: StateFlow<Int> = intervals.selectedIndex
 
-    fun setEnabledSources(types: Set<Int>) {
+    fun setEnabledSources(types: Set<SourceType>) {
         sourcesRepository.setEnabled(types)
     }
 
@@ -118,17 +118,16 @@ class ChartViewModel @AssistedInject constructor(
     }
 
     /** Adds the rate of [rateType] in [rates], if any. Returns whether the chart changed. */
-    private fun add(rates: List<BaseRate>, sourceType: Int, fetchTimeMillis: Long): Boolean {
+    private fun add(rates: List<Rate>, source: SourceType, fetchTimeMillis: Long): Boolean {
         val rate = rates.rateOf(rateType) ?: return false
-        val chartIndex = sourcesRepository.source(sourceType)?.chartIndex ?: return false
+        val chartIndex = sourcesRepository.source(source)?.chartIndex ?: return false
         return when (rate) {
-            is AvgRate -> data.add(chartIndex, rate.val_real_avg, fetchTimeMillis, windowSeconds)
+            is AvgRate -> data.add(chartIndex, rate.value, fetchTimeMillis, windowSeconds)
             is BuySellRate -> {
-                val sell = rate.valueSellReal?.let { data.add(chartIndex, it, fetchTimeMillis, windowSeconds) } ?: false
-                val buy = rate.valueBuyReal?.let { data.add(chartIndex + 1, it, fetchTimeMillis, windowSeconds) } ?: false
+                val sell = data.add(chartIndex, rate.sell, fetchTimeMillis, windowSeconds)
+                val buy = data.add(chartIndex + 1, rate.buy, fetchTimeMillis, windowSeconds)
                 sell || buy
             }
-            else -> false
         }
     }
 
@@ -138,8 +137,5 @@ class ChartViewModel @AssistedInject constructor(
 
     private companion object {
         const val DATA_COUNT = 20
-
-        /** The rate types a chart can show; anything else in the extra falls back to USD. */
-        val CHARTED_RATE_TYPES = setOf(IRate.USD, IRate.EUR, IRate.EUR_USD, IRate.ONS, IRate.ONS_TRY)
     }
 }

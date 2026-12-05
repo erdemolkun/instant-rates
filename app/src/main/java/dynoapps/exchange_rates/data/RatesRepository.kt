@@ -20,10 +20,10 @@ enum class PollingMode {
 interface RatesRepository {
 
     /** The latest successful fetch per source type. */
-    val latestRates: StateFlow<Map<Int, RatesEvent<*>>>
+    val latestRates: StateFlow<Map<SourceType, RatesEvent>>
 
     /** Every successful fetch, as it arrives. No replay. */
-    val rateEvents: SharedFlow<RatesEvent<*>>
+    val rateEvents: SharedFlow<RatesEvent>
 
     val pollingMode: StateFlow<PollingMode>
 

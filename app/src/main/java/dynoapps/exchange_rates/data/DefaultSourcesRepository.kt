@@ -6,7 +6,7 @@ import androidx.core.content.ContextCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.di.ApplicationScope
-import dynoapps.exchange_rates.model.rates.IRate
+import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.settings.SettingsRepository
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -38,11 +38,11 @@ class DefaultSourcesRepository @Inject constructor(
         }
     }
 
-    override fun setEnabled(types: Set<Int>) {
+    override fun setEnabled(types: Set<SourceType>) {
         // Every screen needs at least one source.
         if (_sources.value.none { it.type in types }) return
         _sources.update { sources -> sources.map { it.copy(isEnabled = it.type in types) } }
-        settings.setSources(_sources.value.filter { it.isEnabled }.joinToString(separator = "") { "${it.type};" })
+        settings.setSources(_sources.value.filter { it.isEnabled }.joinToString(separator = "") { "${it.type.id};" })
     }
 
     private companion object {
@@ -52,28 +52,28 @@ class DefaultSourcesRepository @Inject constructor(
 
             val sources = listOf(
                 CurrencySource(
-                    "Altın.in", CurrencyType.ALTININ, color(R.color.colorYorumlar), true,
-                    listOf(IRate.USD, IRate.EUR, IRate.EUR_USD, IRate.ONS), isAverage = true,
+                    "Altın.in", SourceType.ALTININ, color(R.color.colorYorumlar), true,
+                    listOf(RateType.USD, RateType.EUR, RateType.EUR_USD, RateType.ONS), isAverage = true,
                 ),
                 CurrencySource(
-                    "Bigpara", CurrencyType.BIGPARA, color(R.color.colorBigPara), false,
-                    listOf(IRate.USD),
+                    "Bigpara", SourceType.BIGPARA, color(R.color.colorBigPara), false,
+                    listOf(RateType.USD),
                 ),
                 CurrencySource(
-                    "Yapı Kredi", CurrencyType.YAPIKREDI, color(R.color.colorYapiKredi), false,
-                    listOf(IRate.USD, IRate.EUR, IRate.ONS_TRY),
+                    "Yapı Kredi", SourceType.YAPIKREDI, color(R.color.colorYapiKredi), false,
+                    listOf(RateType.USD, RateType.EUR, RateType.ONS_TRY),
                 ),
                 CurrencySource(
-                    "Bloomberg HT", CurrencyType.BLOOMBERGHT, color(R.color.colorBloomberg), true,
-                    listOf(IRate.USD, IRate.EUR, IRate.EUR_USD, IRate.ONS), isAverage = true,
+                    "Bloomberg HT", SourceType.BLOOMBERGHT, color(R.color.colorBloomberg), true,
+                    listOf(RateType.USD, RateType.EUR, RateType.EUR_USD, RateType.ONS), isAverage = true,
                 ),
                 CurrencySource(
-                    "Truncgil", CurrencyType.TRUNCGIL, color(R.color.colorTruncgil), false,
-                    listOf(IRate.USD, IRate.EUR, IRate.ONS_TRY),
+                    "Truncgil", SourceType.TRUNCGIL, color(R.color.colorTruncgil), false,
+                    listOf(RateType.USD, RateType.EUR, RateType.ONS_TRY),
                 ),
                 CurrencySource(
-                    "TCMB", CurrencyType.TCMB, color(R.color.colorTcmb), false,
-                    listOf(IRate.USD, IRate.EUR, IRate.EUR_USD),
+                    "TCMB", SourceType.TCMB, color(R.color.colorTcmb), false,
+                    listOf(RateType.USD, RateType.EUR, RateType.EUR_USD),
                 ),
             )
 
@@ -86,7 +86,8 @@ class DefaultSourcesRepository @Inject constructor(
 
         fun applySavedSelection(sources: List<CurrencySource>, saved: String?): List<CurrencySource> {
             if (saved.isNullOrEmpty()) return sources
-            val enabledTypes = saved.split(";").mapNotNull { it.toIntOrNull() }.toSet()
+            // Ids of removed sources map to nothing.
+            val enabledTypes = saved.split(";").mapNotNull { it.toIntOrNull()?.let(SourceType::fromId) }.toSet()
             // A saved selection made only of removed sources would leave nothing enabled: keep the
             // defaults instead.
             if (sources.none { it.type in enabledTypes }) return sources

@@ -29,7 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dynoapps.exchange_rates.model.rates.IRate
+import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.ui.compose.RatesTheme
 import kotlinx.coroutines.launch
 
@@ -39,7 +39,7 @@ import kotlinx.coroutines.launch
 fun NavigationBottomSheet(
     // Without the build type suffix, e.g. "0.4.10" for "0.4.10 Debug".
     version: String = BuildConfig.VERSION_NAME.substringBefore(' '),
-    onChartSelected: (rateType: Int) -> Unit,
+    onChartSelected: (rateType: RateType) -> Unit,
     onAlarmsSelected: () -> Unit,
     onThemeSelected: () -> Unit,
     onDismiss: () -> Unit,
@@ -64,7 +64,7 @@ fun NavigationBottomSheet(
 @Composable
 private fun NavigationSheetContent(
     version: String,
-    onChartSelected: (rateType: Int) -> Unit,
+    onChartSelected: (rateType: RateType) -> Unit,
     onAlarmsSelected: () -> Unit,
     onThemeSelected: () -> Unit,
 ) {
@@ -97,10 +97,10 @@ private fun NavigationSheetContent(
         HorizontalDivider()
 
         SectionTitle(stringResource(R.string.graph_types))
-        NavigationItem(R.drawable.ic_dollar, "USD") { onChartSelected(IRate.USD) }
-        NavigationItem(R.drawable.ic_euro, "EURO") { onChartSelected(IRate.EUR) }
-        NavigationItem(R.drawable.ic_exchange_eur_usd, "EURO / USD") { onChartSelected(IRate.EUR_USD) }
-        NavigationItem(R.drawable.ic_gold, "ONS") { onChartSelected(IRate.ONS) }
+        NavigationItem(R.drawable.ic_dollar, "USD") { onChartSelected(RateType.USD) }
+        NavigationItem(R.drawable.ic_euro, "EURO") { onChartSelected(RateType.EUR) }
+        NavigationItem(R.drawable.ic_exchange_eur_usd, "EURO / USD") { onChartSelected(RateType.EUR_USD) }
+        NavigationItem(R.drawable.ic_gold, "ONS") { onChartSelected(RateType.ONS) }
         HorizontalDivider()
 
         SectionTitle(stringResource(R.string.others))

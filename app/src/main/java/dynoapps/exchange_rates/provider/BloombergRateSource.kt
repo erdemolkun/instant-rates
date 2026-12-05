@@ -1,15 +1,15 @@
 package dynoapps.exchange_rates.provider
 
-import dynoapps.exchange_rates.data.CurrencyType
-import dynoapps.exchange_rates.model.rates.BloombergRate
+import dynoapps.exchange_rates.data.SourceType
+import dynoapps.exchange_rates.model.rates.Rate
 import dynoapps.exchange_rates.network.BloombergService
 import javax.inject.Inject
 
 class BloombergRateSource @Inject constructor(
     private val service: BloombergService,
-) : RateSource<BloombergRate> {
+) : RateSource {
 
-    override val sourceType: Int = CurrencyType.BLOOMBERGHT
+    override val source: SourceType = SourceType.BLOOMBERGHT
 
-    override suspend fun fetch(): List<BloombergRate> = service.rates()
+    override suspend fun fetch(): List<Rate> = service.rates()
 }

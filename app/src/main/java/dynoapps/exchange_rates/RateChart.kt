@@ -40,6 +40,7 @@ import com.patrykandpatrick.vico.compose.common.component.rememberTextComponent
 import com.patrykandpatrick.vico.compose.common.data.ExtraStore
 import com.patrykandpatrick.vico.compose.common.rememberHorizontalLegend
 import com.patrykandpatrick.vico.compose.m3.common.rememberM3VicoTheme
+import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.util.RateValueFormat
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -72,7 +73,7 @@ suspend fun CartesianChartModelProducer.show(state: ChartUiState) {
 fun RateChart(
     modelProducer: CartesianChartModelProducer,
     startMillis: Long,
-    rateType: Int,
+    rateType: RateType,
     contentDescription: String,
     modifier: Modifier = Modifier,
 ) {

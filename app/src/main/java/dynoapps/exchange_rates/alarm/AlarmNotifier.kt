@@ -13,8 +13,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dynoapps.exchange_rates.MainActivity
 import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.data.SourcesRepository
-import dynoapps.exchange_rates.model.rates.IRate
-import dynoapps.exchange_rates.model.rates.rateName
+import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.notification.NotificationChannels
 import dynoapps.exchange_rates.util.Formatter
 import java.util.Locale
@@ -36,7 +35,7 @@ class NotificationAlarmNotifier @Inject constructor(
 
     override fun notify(triggered: TriggeredAlarm) {
         val alarm = triggered.alarm
-        val value = alarm.value ?: return
+        val value = alarm.value
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
         ) {
@@ -45,8 +44,8 @@ class NotificationAlarmNotifier @Inject constructor(
 
         val message = context.getString(
             if (triggered.crossedAbove) R.string.is_above_val else R.string.is_below_value,
-            sourcesRepository.source(alarm.sourceType)?.name.orEmpty(),
-            rateName(alarm.rateType),
+            sourcesRepository.source(alarm.source)?.name.orEmpty(),
+            alarm.rateType.code ?: alarm.rateType.name,
             alarmValueText(value, alarm.rateType),
         )
         val openApp = PendingIntent.getActivity(
@@ -67,13 +66,13 @@ class NotificationAlarmNotifier @Inject constructor(
             .build()
         // One notification per alarm and direction; a newer one replaces it.
         val tag = if (triggered.crossedAbove) "increasing" else "decreasing"
-        NotificationManagerCompat.from(context).notify(tag, Alarm.getPushId(alarm), notification)
+        NotificationManagerCompat.from(context).notify(tag, alarm.notificationId, notification)
     }
 
     internal companion object {
         /** The alarm's value as the notification shows it: ounce gold to 3 decimals, others to 5. */
-        fun alarmValueText(value: Float, rateType: Int, locale: Locale = Locale.getDefault()): String =
-            if (rateType == IRate.ONS) {
+        fun alarmValueText(value: Float, rateType: RateType, locale: Locale = Locale.getDefault()): String =
+            if (rateType == RateType.ONS) {
                 Formatter(3, 0, locale).format(value)
             } else {
                 Formatter(5, 1, locale).format(value)

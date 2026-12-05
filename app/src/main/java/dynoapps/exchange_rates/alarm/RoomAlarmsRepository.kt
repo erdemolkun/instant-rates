@@ -3,14 +3,15 @@ package dynoapps.exchange_rates.alarm
 import dynoapps.exchange_rates.data.SourcesRepository
 import dynoapps.exchange_rates.di.ApplicationScope
 import dynoapps.exchange_rates.settings.SettingsRepository
-import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import timber.log.Timber
 
 /**
  * [AlarmsRepository] backed by the Room database. [alarms] observes the table from creation, in
@@ -26,6 +27,8 @@ class RoomAlarmsRepository @Inject constructor(
 ) : AlarmsRepository {
 
     override val alarms: StateFlow<List<Alarm>> = dao.observeAll()
+        // Alarms of removed sources can never fire, so they are left out.
+        .map { entities -> entities.mapNotNull { it.toAlarm() } }
         .catch { e ->
             Timber.tag(TAG).e(e, "Loading alarms failed")
             emit(emptyList())
@@ -34,10 +37,7 @@ class RoomAlarmsRepository @Inject constructor(
 
     override val alarmsEnabled: StateFlow<Boolean> = settings.alarmsEnabled
 
-    override suspend fun add(alarm: Alarm): Alarm {
-        alarm.id = dao.insert(alarm)
-        return alarm
-    }
+    override suspend fun add(alarm: Alarm): Alarm = alarm.copy(id = dao.insert(alarm.toEntity()))
 
     override suspend fun delete(id: Long) {
         dao.deleteById(id)
@@ -54,7 +54,7 @@ class RoomAlarmsRepository @Inject constructor(
     override fun hasAnyActive(): Boolean {
         if (!alarmsEnabled.value) return false
         val enabledSources = sourcesRepository.sources.value.filter { it.isEnabled }.map { it.type }.toSet()
-        return alarms.value.any { it.isEnabled && it.sourceType in enabledSources }
+        return alarms.value.any { it.isEnabled && it.source in enabledSources }
     }
 
     private companion object {

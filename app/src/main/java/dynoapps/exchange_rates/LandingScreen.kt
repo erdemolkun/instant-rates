@@ -65,17 +65,18 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import dynoapps.exchange_rates.interfaces.ValueType
-import dynoapps.exchange_rates.model.rates.IRate
+import dynoapps.exchange_rates.data.SourceType
+import dynoapps.exchange_rates.model.rates.RateType
+import dynoapps.exchange_rates.model.rates.ValueType
 import dynoapps.exchange_rates.ui.compose.BarAction
 import dynoapps.exchange_rates.ui.compose.RatesTheme
 
 /** Test tags for [LandingScreen]. */
 object LandingScreenTags {
     const val NO_PROVIDER_SETTINGS = "no_provider_settings"
-    fun row(rateType: Int) = "rate_row_$rateType"
-    fun noProvider(rateType: Int) = "no_provider_$rateType"
-    fun card(rateType: Int, sourceType: Int, valueType: Int) = "rate_card_${rateType}_${sourceType}_$valueType"
+    fun row(rateType: RateType) = "rate_row_${rateType.id}"
+    fun noProvider(rateType: RateType) = "no_provider_${rateType.id}"
+    fun card(rateType: RateType, source: SourceType, valueType: ValueType) = "rate_card_${rateType.id}_${source.id}_${valueType.id}"
 }
 
 private const val SETTINGS_ICON_ID = "settings"
@@ -86,8 +87,8 @@ private const val PLACEHOLDER = "%1\$s"
 fun LandingScreen(
     rows: List<RateRowState>,
     intervalSelection: String,
-    onCardClick: (rateType: Int) -> Unit,
-    onCardLongClick: (rateType: Int, card: RateCardState) -> Unit,
+    onCardClick: (rateType: RateType) -> Unit,
+    onCardLongClick: (rateType: RateType, card: RateCardState) -> Unit,
     onMenuClick: () -> Unit,
     onIntervalClick: () -> Unit,
     onSourcesClick: () -> Unit,
@@ -195,7 +196,7 @@ fun RateRow(
                     card = card,
                     onClick = onCardClick,
                     onLongClick = { onCardLongClick(card) },
-                    modifier = Modifier.testTag(LandingScreenTags.card(row.rateType, card.sourceType, card.valueType)),
+                    modifier = Modifier.testTag(LandingScreenTags.card(row.rateType, card.source, card.valueType)),
                 )
             }
         }
@@ -310,17 +311,17 @@ fun NoProviderLabel(onSettingsClick: () -> Unit, modifier: Modifier = Modifier) 
 
 private val previewRows = listOf(
     RateRowState(
-        IRate.USD, R.drawable.ic_dollar, insetIcon = true,
+        RateType.USD, R.drawable.ic_dollar, insetIcon = true,
         cards = listOf(
-            RateCardState(1, ValueType.AVG, "Altın.in", "50.2553 TL"),
-            RateCardState(3, ValueType.BUY, "Bigpara Buy", "50.2494 TL"),
-            RateCardState(3, ValueType.SELL, "Bigpara Sell", ""),
+            RateCardState(SourceType.ALTININ, ValueType.AVG, "Altın.in", "50.2553 TL"),
+            RateCardState(SourceType.BIGPARA, ValueType.BUY, "Bigpara Buy", "50.2494 TL"),
+            RateCardState(SourceType.BIGPARA, ValueType.SELL, "Bigpara Sell", ""),
         ),
     ),
-    RateRowState(IRate.EUR, R.drawable.ic_euro, insetIcon = true, cards = listOf(RateCardState(1, ValueType.AVG, "Altın.in", "55.7324 TL"))),
-    RateRowState(IRate.ONS_TRY, R.drawable.ic_gold, insetIcon = false, cards = emptyList()),
-    RateRowState(IRate.EUR_USD, R.drawable.ic_exchange_eur_usd, insetIcon = false, cards = listOf(RateCardState(1, ValueType.AVG, "Altın.in", "1.1093"))),
-    RateRowState(IRate.ONS, R.drawable.ic_gold, insetIcon = false, cards = listOf(RateCardState(1, ValueType.AVG, "Altın.in", "3,947.89 $"))),
+    RateRowState(RateType.EUR, R.drawable.ic_euro, insetIcon = true, cards = listOf(RateCardState(SourceType.ALTININ, ValueType.AVG, "Altın.in", "55.7324 TL"))),
+    RateRowState(RateType.ONS_TRY, R.drawable.ic_gold, insetIcon = false, cards = emptyList()),
+    RateRowState(RateType.EUR_USD, R.drawable.ic_exchange_eur_usd, insetIcon = false, cards = listOf(RateCardState(SourceType.ALTININ, ValueType.AVG, "Altın.in", "1.1093"))),
+    RateRowState(RateType.ONS, R.drawable.ic_gold, insetIcon = false, cards = listOf(RateCardState(SourceType.ALTININ, ValueType.AVG, "Altın.in", "3,947.89 $"))),
 )
 
 @Preview

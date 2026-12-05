@@ -1,7 +1,11 @@
 package dynoapps.exchange_rates.alarm
 
+import dynoapps.exchange_rates.TestData.FakeAlarmsRepository
+import dynoapps.exchange_rates.TestData.alarm
 import dynoapps.exchange_rates.data.CurrencySource
+import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.data.SourcesRepository
+import dynoapps.exchange_rates.model.rates.RateType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -37,46 +41,10 @@ class AlarmsViewModelTest {
         Dispatchers.resetMain()
     }
 
-    /** In-memory [AlarmsRepository]: writes change [alarms] as the database would. */
-    private class FakeAlarmsRepository(initial: List<Alarm>) : AlarmsRepository {
-        override val alarms = MutableStateFlow(initial)
-        override val alarmsEnabled = MutableStateFlow(true)
-        private var nextId = 100L
-
-        override suspend fun add(alarm: Alarm): Alarm {
-            alarm.id = nextId++
-            alarms.value = alarms.value + alarm
-            return alarm
-        }
-
-        override suspend fun delete(id: Long) {
-            alarms.value = alarms.value.filterNot { it.id == id }
-        }
-
-        override suspend fun setEnabled(id: Long, enabled: Boolean) {
-            alarms.value = alarms.value.map { alarm ->
-                if (alarm.id == id) copyOf(alarm).also { it.isEnabled = enabled } else alarm
-            }
-        }
-
-        override fun setAlarmsEnabled(enabled: Boolean) {
-            alarmsEnabled.value = enabled
-        }
-
-        override fun hasAnyActive(): Boolean = alarms.value.any { it.isEnabled }
-    }
-
     /** No sources: alarms are shown without a source name or colour. */
     private object NoSources : SourcesRepository {
         override val sources = MutableStateFlow(emptyList<CurrencySource>())
-        override fun setEnabled(types: Set<Int>) = Unit
-    }
-
-    private fun alarm(id: Long, sourceType: Int, rateType: Int, value: Float) = Alarm().apply {
-        this.id = id
-        this.sourceType = sourceType
-        this.rateType = rateType
-        this.value = value
+        override fun setEnabled(types: Set<SourceType>) = Unit
     }
 
     private fun TestScope.viewModel(repository: AlarmsRepository): AlarmsViewModel {
@@ -94,7 +62,7 @@ class AlarmsViewModelTest {
     @Test
     fun `shows the stored alarms sorted by source, rate and value`() = runTest(dispatcher) {
         val repository = FakeAlarmsRepository(
-            listOf(alarm(1, sourceType = 3, rateType = 1, value = 2f), alarm(2, sourceType = 1, rateType = 2, value = 9f), alarm(3, sourceType = 1, rateType = 2, value = 4f))
+            listOf(alarm(1, SourceType.BIGPARA, RateType.USD, 2f, isAbove = true), alarm(2, SourceType.ALTININ, RateType.EUR, 9f, isAbove = true), alarm(3, SourceType.ALTININ, RateType.EUR, 4f, isAbove = true))
         )
 
         val state = viewModel(repository).uiState.value
@@ -107,7 +75,7 @@ class AlarmsViewModelTest {
         val repository = FakeAlarmsRepository(emptyList())
         val viewModel = viewModel(repository)
 
-        repository.add(alarm(0, sourceType = 1, rateType = 1, value = 40f))
+        repository.add(alarm(0, SourceType.ALTININ, RateType.USD, 40f, isAbove = true))
         advanceUntilIdle()
 
         assertEquals(listOf(100L), viewModel.uiState.value.items.map { it.id })
@@ -115,7 +83,7 @@ class AlarmsViewModelTest {
 
     @Test
     fun `toggling and deleting go through the repository`() = runTest(dispatcher) {
-        val repository = FakeAlarmsRepository(listOf(alarm(1, 1, 1, 40f), alarm(2, 1, 2, 50f)))
+        val repository = FakeAlarmsRepository(listOf(alarm(1, SourceType.ALTININ, RateType.USD, 40f, isAbove = true), alarm(2, SourceType.ALTININ, RateType.EUR, 50f, isAbove = true)))
         val viewModel = viewModel(repository)
 
         viewModel.setAlarmEnabled(1, false)
@@ -139,15 +107,4 @@ class AlarmsViewModelTest {
         assertFalse(viewModel.uiState.value.alarmsEnabled)
     }
 
-    private companion object {
-        fun copyOf(alarm: Alarm) = Alarm().apply {
-            id = alarm.id
-            value = alarm.value
-            isAbove = alarm.isAbove
-            isEnabled = alarm.isEnabled
-            rateType = alarm.rateType
-            sourceType = alarm.sourceType
-            value_type = alarm.value_type
-        }
-    }
 }

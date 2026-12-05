@@ -1,11 +1,9 @@
 package dynoapps.exchange_rates.alarm
 
+import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.di.ApplicationScope
 import dynoapps.exchange_rates.event.RatesEvent
-import dynoapps.exchange_rates.interfaces.ValueType
-import dynoapps.exchange_rates.model.rates.AvgRate
-import dynoapps.exchange_rates.model.rates.BaseRate
-import dynoapps.exchange_rates.model.rates.BuySellRate
+import dynoapps.exchange_rates.model.rates.ValueType
 import dynoapps.exchange_rates.model.rates.rateOf
 import dynoapps.exchange_rates.util.launchLogging
 import javax.inject.Inject
@@ -30,25 +28,27 @@ class AlarmChecker @Inject constructor(
 ) {
 
     /** The previous fetch per source type. */
-    private val previous = HashMap<Int, RatesEvent<*>>()
+    private val previous = HashMap<SourceType, RatesEvent>()
 
     /** Checks every event from [events], in [scope], until the scope is cancelled. */
-    fun start(events: Flow<RatesEvent<*>>): Job =
+    fun start(events: Flow<RatesEvent>): Job =
         scope.launchLogging(TAG, "Checking alarms failed") { events.collect(::check) }
 
     /** Checks one fetch against the previous one from the same source. */
-    fun check(event: RatesEvent<*>) {
-        val old = previous.put(event.sourceType, event) ?: return
+    fun check(event: RatesEvent) {
+        val old = previous.put(event.source, event) ?: return
         if (!alarmsRepository.alarmsEnabled.value) return
 
         for (alarm in alarmsRepository.alarms.value) {
-            if (alarm.sourceType != event.sourceType || !alarm.isEnabled) continue
-            val alarmValue = alarm.value ?: continue
+            if (alarm.source != event.source || !alarm.isEnabled) continue
+            val alarmValue = alarm.value
             val current = event.rates.rateOf(alarm.rateType) ?: continue
             val before = old.rates.rateOf(alarm.rateType) ?: continue
 
-            val valueNow = comparableValue(current, alarm.value_type)
-            val valueBefore = comparableValue(before, alarm.value_type)
+            // Buy/sell alarms without a chosen value compare the selling price.
+            val valueType = alarm.valueType ?: ValueType.SELL
+            val valueNow = current.value(valueType)
+            val valueBefore = before.value(valueType)
             val crossedAbove = alarm.isAbove && valueNow > alarmValue && valueBefore <= alarmValue
             val crossedBelow = !alarm.isAbove && valueNow < alarmValue && valueBefore >= alarmValue
             if (!crossedAbove && !crossedBelow) continue
@@ -60,12 +60,5 @@ class AlarmChecker @Inject constructor(
 
     private companion object {
         const val TAG = "AlarmChecker"
-
-        /** The value an alarm compares against: the average, or buy/sell as chosen (sell by default). */
-        fun comparableValue(rate: BaseRate, valueType: Int): Float = when (rate) {
-            is AvgRate -> rate.val_real_avg
-            is BuySellRate -> if (valueType != ValueType.NONE) rate.getValue(valueType) else rate.valueSellReal ?: 0f
-            else -> 0f
-        }
     }
 }
