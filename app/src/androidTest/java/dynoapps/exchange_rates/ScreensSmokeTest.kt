@@ -1,6 +1,8 @@
 package dynoapps.exchange_rates
 
+import android.content.Intent
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -59,5 +61,21 @@ class ScreensSmokeTest {
         Thread.sleep(2_000)
         assertResumed()
         Screenshots.take("alarms")
+    }
+
+    @Test
+    fun alarmNotificationIntent_opensAlarms_andBackReturns() {
+        // What tapping an alarm notification sends; the activity is singleTask, so it arrives in
+        // onNewIntent of the running activity.
+        composeRule.activityRule.scenario.onActivity { activity ->
+            activity.startActivity(Intent(activity, MainActivity::class.java).setAction(MainActivity.ACTION_OPEN_ALARMS))
+        }
+        composeRule.waitUntil(5_000) { composeRule.onAllNodesWithText("Alarms").fetchSemanticsNodes().isNotEmpty() }
+        composeRule.onNodeWithContentDescription("Menu").assertDoesNotExist()
+        assertResumed()
+
+        composeRule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithContentDescription("Menu").assertExists()
     }
 }

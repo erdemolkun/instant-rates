@@ -48,10 +48,11 @@ class NotificationAlarmNotifier @Inject constructor(
             alarm.rateType.code ?: alarm.rateType.name,
             alarmValueText(value, alarm.rateType),
         )
-        val openApp = PendingIntent.getActivity(
+        // Opens the alarms screen, where the fired alarm is gone and others can be checked.
+        val openAlarms = PendingIntent.getActivity(
             context,
             0,
-            Intent(context, MainActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_BROUGHT_TO_FRONT),
+            Intent(context, MainActivity::class.java).setAction(MainActivity.ACTION_OPEN_ALARMS),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val notification = NotificationCompat.Builder(context, NotificationChannels.ALARM)
@@ -60,7 +61,7 @@ class NotificationAlarmNotifier @Inject constructor(
             .setDefaults(Notification.DEFAULT_SOUND or Notification.DEFAULT_VIBRATE or Notification.DEFAULT_LIGHTS)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))
             .setColor(ContextCompat.getColor(context, R.color.colorPrimary))
-            .setContentIntent(openApp)
+            .setContentIntent(openAlarms)
             .setContentText(message)
             .setAutoCancel(true)
             .build()
