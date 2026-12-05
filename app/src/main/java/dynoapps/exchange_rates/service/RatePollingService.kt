@@ -7,7 +7,7 @@ import android.content.pm.ServiceInfo
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
-import dynoapps.exchange_rates.LandingActivity
+import dynoapps.exchange_rates.MainActivity
 import dagger.hilt.android.AndroidEntryPoint
 import dynoapps.exchange_rates.data.RatesRepository
 import javax.inject.Inject
@@ -72,7 +72,7 @@ class RatePollingService : Service() {
     }
 
     private fun showForegroundNotification() {
-        val pushIntent = Intent(this, LandingActivity::class.java)
+        val pushIntent = Intent(this, MainActivity::class.java)
             .setFlags(Intent.FLAG_ACTIVITY_BROUGHT_TO_FRONT)
         val pendingIntent = PendingIntent.getActivity(
             this,

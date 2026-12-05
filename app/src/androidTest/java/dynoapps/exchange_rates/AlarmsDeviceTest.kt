@@ -81,7 +81,7 @@ class AlarmsDeviceTest {
         }
 
         try {
-            ActivityScenario.launch(LandingActivity::class.java).use { scenario ->
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 assertEquals(Lifecycle.State.RESUMED, scenario.state)
                 instrumentation.uiAutomation.executeShellCommand("input keyevent KEYCODE_HOME").close()
 

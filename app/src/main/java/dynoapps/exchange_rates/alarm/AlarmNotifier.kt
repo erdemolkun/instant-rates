@@ -10,7 +10,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
-import dynoapps.exchange_rates.LandingActivity
+import dynoapps.exchange_rates.MainActivity
 import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.data.SourcesRepository
 import dynoapps.exchange_rates.model.rates.IRate
@@ -52,7 +52,7 @@ class NotificationAlarmNotifier @Inject constructor(
         val openApp = PendingIntent.getActivity(
             context,
             0,
-            Intent(context, LandingActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_BROUGHT_TO_FRONT),
+            Intent(context, MainActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_BROUGHT_TO_FRONT),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val notification = NotificationCompat.Builder(context, NotificationChannels.ALARM)

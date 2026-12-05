@@ -1,9 +1,11 @@
 package dynoapps.exchange_rates
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartModelProducer
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dynoapps.exchange_rates.data.CurrencySource
 import dynoapps.exchange_rates.data.RatesRepository
@@ -13,8 +15,8 @@ import dynoapps.exchange_rates.model.rates.BaseRate
 import dynoapps.exchange_rates.model.rates.BuySellRate
 import dynoapps.exchange_rates.model.rates.IRate
 import dynoapps.exchange_rates.model.rates.rateOf
+import dynoapps.exchange_rates.navigation.Chart
 import dynoapps.exchange_rates.time.PollingIntervals
-import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,20 +27,23 @@ import kotlinx.coroutines.launch
  * buy) per buy/sell source, in the order of `CurrencySource.chartIndex`. The chart shows the last
  * [DATA_COUNT] polling intervals.
  */
-@HiltViewModel
-class ChartViewModel @Inject constructor(
+@HiltViewModel(assistedFactory = ChartViewModel.Factory::class)
+class ChartViewModel @AssistedInject constructor(
     private val ratesRepository: RatesRepository,
     private val sourcesRepository: SourcesRepository,
     private val intervals: PollingIntervals,
-    savedStateHandle: SavedStateHandle,
     labels: ValueLabels,
+    @Assisted route: Chart,
 ) : ViewModel() {
 
-    /** The rate type to chart, from the activity's [ChartActivity.EXTRA_RATE_TYPE] extra. */
+    @AssistedFactory
+    interface Factory {
+        fun create(route: Chart): ChartViewModel
+    }
+
+    /** The rate type to chart, from the route. */
     @IRate.RateDef
-    val rateType: Int = savedStateHandle.get<Int>(ChartActivity.EXTRA_RATE_TYPE)
-        ?.takeIf { it in CHARTED_RATE_TYPES }
-        ?: IRate.USD
+    val rateType: Int = route.rateType.takeIf { it in CHARTED_RATE_TYPES } ?: IRate.USD
 
     private val data: ChartData
 

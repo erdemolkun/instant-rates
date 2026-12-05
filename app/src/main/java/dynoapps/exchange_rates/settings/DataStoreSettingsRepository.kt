@@ -25,7 +25,7 @@ import timber.log.Timber
  * [SettingsRepository] saved in a Preferences [DataStore].
  *
  * The saved values are read on an IO thread from creation, at app start, so no process start waits
- * for the disk; screens hold their first frame until [isLoaded] (see `BaseActivity`). Writes are
+ * for the disk; screens hold their first frame until [isLoaded] (see `MainActivity`). Writes are
  * asynchronous too.
  */
 @Singleton

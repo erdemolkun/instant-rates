@@ -23,39 +23,28 @@
             android:enabled="true"
             android:exported="false" />
 
+        <!-- The app's only activity; its screens are Navigation 3 destinations. -->
         <activity
-            android:name=".ChartActivity"
-            android:configChanges="orientation|screenSize|locale"
-            android:label="@string/graphic"
+            android:name=".MainActivity"
             android:exported="false"
-            android:theme="@style/AppTheme">
-
-        </activity>
-
-        <activity
-            android:name=".alarm.AlarmsActivity"
-            android:configChanges="orientation|screenSize|locale"
-            android:label="@string/alarms"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize"
-            android:theme="@style/AppTheme">
-
-        </activity>
-
-        <activity
-            android:exported="true"
-            android:name=".LandingActivity"
             android:configChanges="orientation|screenSize|locale"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize"
-            android:theme="@style/AppTheme">
+            android:theme="@style/AppTheme" />
+
+        <!-- The launcher entry keeps its old name, so icons users placed on their home screen keep
+             working. -->
+        <activity-alias
+            android:name=".LandingActivity"
+            android:exported="true"
+            android:targetActivity=".MainActivity">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
 
         <service
             android:name=".service.RatePollingService"

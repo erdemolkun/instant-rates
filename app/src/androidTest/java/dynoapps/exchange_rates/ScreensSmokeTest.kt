@@ -1,48 +1,63 @@
 package dynoapps.exchange_rates
 
-import android.content.Intent
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.lifecycle.Lifecycle
-import androidx.test.core.app.ActivityScenario
-import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import dynoapps.exchange_rates.alarm.AlarmsActivity
-import dynoapps.exchange_rates.model.rates.IRate
 import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Opens each screen on a real device and checks it reaches the resumed state without crashing. */
+/**
+ * Opens each screen on a real device, the way a user does, and checks the app stays resumed
+ * without crashing. Back returns to the landing screen.
+ */
 @RunWith(AndroidJUnit4::class)
 class ScreensSmokeTest {
 
-    @Test
-    fun landingScreen_opens() {
-        ActivityScenario.launch(LandingActivity::class.java).use { scenario ->
-            assertEquals(Lifecycle.State.RESUMED, scenario.state)
-            // Give the providers time to fetch and render the first rates.
-            Thread.sleep(8_000)
-            assertEquals(Lifecycle.State.RESUMED, scenario.state)
-            Screenshots.take("landing")
-        }
+    @get:Rule
+    val composeRule = createAndroidComposeRule<MainActivity>()
+
+    private fun assertResumed() = assertEquals(Lifecycle.State.RESUMED, composeRule.activityRule.scenario.state)
+
+    /** Opens the navigation sheet and taps [item]. */
+    private fun openFromMenu(item: String) {
+        composeRule.onNodeWithContentDescription("Menu").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(item).performClick()
+        composeRule.waitForIdle()
     }
 
     @Test
-    fun chartScreen_opens() {
-        val intent = Intent(ApplicationProvider.getApplicationContext(), ChartActivity::class.java)
-            .putExtra(ChartActivity.EXTRA_RATE_TYPE, IRate.USD)
-        ActivityScenario.launch<ChartActivity>(intent).use { scenario ->
-            Thread.sleep(3_000)
-            assertEquals(Lifecycle.State.RESUMED, scenario.state)
-            Screenshots.take("chart_usd")
-        }
+    fun landingScreen_opens() {
+        assertResumed()
+        // Give the providers time to fetch and render the first rates.
+        Thread.sleep(8_000)
+        assertResumed()
+        Screenshots.take("landing")
+    }
+
+    @Test
+    fun chartScreen_opens_andBackReturns() {
+        openFromMenu("USD")
+        composeRule.onNodeWithText("Graph").assertExists()
+        Thread.sleep(3_000)
+        assertResumed()
+        Screenshots.take("chart_usd")
+
+        composeRule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithContentDescription("Menu").assertExists()
     }
 
     @Test
     fun alarmsScreen_opens() {
-        ActivityScenario.launch(AlarmsActivity::class.java).use { scenario ->
-            Thread.sleep(2_000)
-            assertEquals(Lifecycle.State.RESUMED, scenario.state)
-            Screenshots.take("alarms")
-        }
+        openFromMenu("Alarms")
+        Thread.sleep(2_000)
+        assertResumed()
+        Screenshots.take("alarms")
     }
 }

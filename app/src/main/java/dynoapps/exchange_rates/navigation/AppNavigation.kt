@@ -1,0 +1,208 @@
+package dynoapps.exchange_rates.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import dynoapps.exchange_rates.ChartScreen
+import dynoapps.exchange_rates.ChartViewModel
+import dynoapps.exchange_rates.LandingScreen
+import dynoapps.exchange_rates.LandingViewModel
+import dynoapps.exchange_rates.NavigationBottomSheet
+import dynoapps.exchange_rates.R
+import dynoapps.exchange_rates.RateChart
+import dynoapps.exchange_rates.ThemeDialog
+import dynoapps.exchange_rates.alarm.AddAlarmHost
+import dynoapps.exchange_rates.alarm.AddAlarmRequest
+import dynoapps.exchange_rates.alarm.AlarmsScreen
+import dynoapps.exchange_rates.alarm.AlarmsViewModel
+import dynoapps.exchange_rates.model.rates.IRate
+import dynoapps.exchange_rates.settings.ThemeMode
+import dynoapps.exchange_rates.ui.compose.PickerDialog
+import dynoapps.exchange_rates.ui.compose.PickerDialogs
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/**
+ * The app's screens on [backStack]. Each screen gets its own ViewModels, scoped to its back stack
+ * entry, and keeps its saveable state while it's on the back stack.
+ */
+@Composable
+fun AppNavigation(
+    backStack: NavBackStack<NavKey>,
+    themeMode: ThemeMode,
+    onThemeSelected: (ThemeMode) -> Unit,
+    onAlarmAdded: () -> Unit,
+) {
+    val pop: () -> Unit = { backStack.removeLastOrNull() }
+    NavDisplay(
+        backStack = backStack,
+        onBack = pop,
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator(),
+        ),
+        entryProvider = entryProvider {
+            entry<Landing> {
+                LandingRoute(
+                    navigate = { route -> backStack.add(route) },
+                    themeMode = themeMode,
+                    onThemeSelected = onThemeSelected,
+                    onAlarmAdded = onAlarmAdded,
+                )
+            }
+            entry<Chart> { route -> ChartRoute(route, onBack = pop) }
+            entry<Alarms> { AlarmsRoute(onBack = pop, onAlarmAdded = onAlarmAdded) }
+        },
+    )
+}
+
+/** The live rates, with the pickers, the navigation sheet and the add-alarm and theme dialogs. */
+@Composable
+private fun LandingRoute(
+    navigate: (NavKey) -> Unit,
+    themeMode: ThemeMode,
+    onThemeSelected: (ThemeMode) -> Unit,
+    onAlarmAdded: () -> Unit,
+    viewModel: LandingViewModel = hiltViewModel(),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var openPicker by rememberSaveable { mutableStateOf<PickerDialog?>(null) }
+    var showMenu by rememberSaveable { mutableStateOf(false) }
+    var showTheme by rememberSaveable { mutableStateOf(false) }
+    var addAlarm by rememberSaveable(stateSaver = AddAlarmRequest.Saver) { mutableStateOf<AddAlarmRequest?>(null) }
+    // Only while resumed: a second tap during the transition doesn't open the screen twice.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val openChart: (Int) -> Unit = { rateType ->
+        if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) navigate(Chart(rateType))
+    }
+
+    LandingScreen(
+        rows = state.rows,
+        intervalSelection = state.intervalSelection,
+        onCardClick = openChart,
+        onCardLongClick = { rateType, card ->
+            // Prefilled with the card's source, rate and current value.
+            val rate = viewModel.latestRate(card.sourceType, rateType)
+            addAlarm = AddAlarmRequest(
+                sourceType = card.sourceType,
+                rateType = rate?.rateType ?: rateType,
+                valueType = card.valueType,
+                defaultValue = rate?.getValue(card.valueType),
+            )
+        },
+        onMenuClick = { showMenu = true },
+        onIntervalClick = { openPicker = PickerDialog.Interval },
+        onSourcesClick = { openPicker = PickerDialog.Sources },
+        onAddAlarmClick = { addAlarm = AddAlarmRequest() },
+    )
+    PickerDialogs(
+        open = openPicker,
+        sources = state.sources,
+        intervalOptions = viewModel.intervalOptions,
+        selectedInterval = state.selectedIntervalIndex,
+        onSourcesApply = viewModel::setEnabledSources,
+        onIntervalApply = viewModel::selectInterval,
+        onClose = { openPicker = null },
+    )
+    if (showMenu) {
+        NavigationBottomSheet(
+            onChartSelected = openChart,
+            onAlarmsSelected = { if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) navigate(Alarms) },
+            onThemeSelected = { showTheme = true },
+            onDismiss = { showMenu = false },
+        )
+    }
+    if (showTheme) {
+        ThemeDialog(selected = themeMode, onSelect = onThemeSelected, onDismiss = { showTheme = false })
+    }
+    addAlarm?.let { request ->
+        AddAlarmHost(request = request, onClose = { addAlarm = null }, onAdded = onAlarmAdded)
+    }
+}
+
+/** The live chart of [route]'s rate type, with the pickers. */
+@Composable
+private fun ChartRoute(route: Chart, onBack: () -> Unit) {
+    val viewModel = hiltViewModel<ChartViewModel, ChartViewModel.Factory>(creationCallback = { it.create(route) })
+    val sources by viewModel.sources.collectAsStateWithLifecycle()
+    val selectedInterval by viewModel.selectedIntervalIndex.collectAsStateWithLifecycle()
+    var openPicker by rememberSaveable { mutableStateOf<PickerDialog?>(null) }
+    var isRefreshing by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val title = stringResource(
+        when (viewModel.rateType) {
+            IRate.EUR -> R.string.euro_tl_graph
+            IRate.EUR_USD -> R.string.euro_usd_graph
+            IRate.ONS -> R.string.ons_dollar_grapsh
+            else -> R.string.dollar_tl_graph
+        },
+    )
+    ChartScreen(
+        title = title,
+        isRefreshing = isRefreshing,
+        onRefresh = {
+            // Asks every source for new rates; the indicator shows for a second.
+            viewModel.refresh()
+            isRefreshing = true
+            scope.launch {
+                delay(1_000)
+                isRefreshing = false
+            }
+        },
+        onBack = onBack,
+        onIntervalClick = { openPicker = PickerDialog.Interval },
+        onSourcesClick = { openPicker = PickerDialog.Sources },
+        chart = { modifier ->
+            RateChart(
+                modelProducer = viewModel.chartModel,
+                startMillis = viewModel.startMillis,
+                rateType = viewModel.rateType,
+                contentDescription = title,
+                modifier = modifier,
+            )
+        },
+    )
+    PickerDialogs(
+        open = openPicker,
+        sources = sources,
+        intervalOptions = viewModel.intervalOptions,
+        selectedInterval = selectedInterval,
+        onSourcesApply = viewModel::setEnabledSources,
+        onIntervalApply = viewModel::selectInterval,
+        onClose = { openPicker = null },
+    )
+}
+
+/** The alarms, with the add-alarm dialog. */
+@Composable
+private fun AlarmsRoute(onBack: () -> Unit, onAlarmAdded: () -> Unit, viewModel: AlarmsViewModel = hiltViewModel()) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var addAlarm by rememberSaveable(stateSaver = AddAlarmRequest.Saver) { mutableStateOf<AddAlarmRequest?>(null) }
+    AlarmsScreen(
+        items = state.items,
+        alarmsEnabled = state.alarmsEnabled,
+        onAlarmsEnabledChange = viewModel::setAlarmsEnabled,
+        onAlarmEnabledChange = viewModel::setAlarmEnabled,
+        onDelete = viewModel::deleteAlarm,
+        // A saved alarm arrives through the repository, so nothing else to do on save.
+        onAdd = { addAlarm = AddAlarmRequest() },
+        onBack = onBack,
+    )
+    addAlarm?.let { request ->
+        AddAlarmHost(request = request, onClose = { addAlarm = null }, onAdded = onAlarmAdded)
+    }
+}

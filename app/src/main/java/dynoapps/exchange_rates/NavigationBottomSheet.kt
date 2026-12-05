@@ -1,6 +1,5 @@
 package dynoapps.exchange_rates
 
-import android.content.Intent
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -30,36 +29,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dynoapps.exchange_rates.alarm.AlarmsActivity
 import dynoapps.exchange_rates.model.rates.IRate
 import dynoapps.exchange_rates.ui.compose.RatesTheme
-import dynoapps.exchange_rates.ui.compose.showComposeDialog
 import kotlinx.coroutines.launch
-
-private const val TAG_NAVIGATION_SHEET = "navigation_sheet"
-
-/** Shows the navigation bottom sheet, unless it is already showing. */
-fun BaseActivity.showNavigationSheet() {
-    // Without the build type suffix, e.g. "0.4.10" for "0.4.10 Debug".
-    val version = BuildConfig.VERSION_NAME.substringBefore(' ')
-    showComposeDialog(themeMode, tag = TAG_NAVIGATION_SHEET) { dismiss ->
-        NavigationBottomSheet(
-            version = version,
-            onChartSelected = { rateType ->
-                startActivity(Intent(this, ChartActivity::class.java).putExtra(ChartActivity.EXTRA_RATE_TYPE, rateType))
-            },
-            onAlarmsSelected = { startActivity(Intent(this, AlarmsActivity::class.java)) },
-            onThemeSelected = ::selectTheme,
-            onDismiss = dismiss,
-        )
-    }
-}
 
 /** The bottom sheet with the chart screens and other destinations, opened fully expanded. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun NavigationBottomSheet(
-    version: String,
+fun NavigationBottomSheet(
+    // Without the build type suffix, e.g. "0.4.10" for "0.4.10 Debug".
+    version: String = BuildConfig.VERSION_NAME.substringBefore(' '),
     onChartSelected: (rateType: Int) -> Unit,
     onAlarmsSelected: () -> Unit,
     onThemeSelected: () -> Unit,
