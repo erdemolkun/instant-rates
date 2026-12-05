@@ -18,6 +18,15 @@ abstract class BaseActivity : ComponentActivity() {
 
     @Inject lateinit var settings: SettingsRepository
 
+    /** Asks for the notification permission alarms need; see [NotificationPermission]. */
+    val notificationPermission = NotificationPermission(this)
+
+    /**
+     * Whether Android draws a translucent scrim behind 3-button navigation. Screens with their own
+     * bottom bar turn it off, so the bar's colour reaches the bottom edge.
+     */
+    open val navigationBarContrast: Boolean = true
+
     /** The user's theme choice, for this screen's content and dialogs. */
     val themeMode: StateFlow<ThemeMode>
         get() = settings.themeMode
@@ -25,6 +34,6 @@ abstract class BaseActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         // Hilt injects during super.onCreate.
         super.onCreate(savedInstanceState)
-        applyRatesWindowTheme(themeMode.value.isDark(resources))
+        applyRatesWindowTheme(themeMode.value.isDark(resources), navigationBarContrast)
     }
 }

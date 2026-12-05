@@ -12,6 +12,7 @@ import timber.log.Timber
 class ServiceStopActionReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != ACTION_STOP) return
         _stopRequests.tryEmit(Unit)
         try {
             context.stopService(Intent(context, RatePollingService::class.java))
@@ -21,6 +22,9 @@ class ServiceStopActionReceiver : BroadcastReceiver() {
     }
 
     companion object {
+        /** The action of the notification's "Stop" intent. */
+        const val ACTION_STOP = "dynoapps.exchange_rates.action.STOP_POLLING"
+
         // Log tags are limited to 23 characters before Android 8.0.
         private const val TAG = "ServiceStopReceiver"
 

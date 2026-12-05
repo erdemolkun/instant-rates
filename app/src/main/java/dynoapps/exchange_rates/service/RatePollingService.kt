@@ -83,7 +83,7 @@ class RatePollingService : Service() {
         val stopActionPendingIntent = PendingIntent.getBroadcast(
             this,
             FOREGROUND_ID,
-            Intent(this, ServiceStopActionReceiver::class.java),
+            Intent(this, ServiceStopActionReceiver::class.java).setAction(ServiceStopActionReceiver.ACTION_STOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val stopAction = NotificationCompat.Action.Builder(

@@ -1,15 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:dist="http://schemas.android.com/apk/distribution"
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <dist:module dist:instant="true" />
     <application
         android:name=".App"
         android:configChanges="locale"
@@ -40,6 +37,7 @@
             android:configChanges="orientation|screenSize|locale"
             android:label="@string/alarms"
             android:exported="false"
+            android:windowSoftInputMode="adjustResize"
             android:theme="@style/AppTheme">
 
         </activity>
@@ -49,6 +47,7 @@
             android:name=".LandingActivity"
             android:configChanges="orientation|screenSize|locale"
             android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize"
             android:theme="@style/AppTheme">
 
             <intent-filter>

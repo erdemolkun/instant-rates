@@ -1,16 +1,12 @@
 package dynoapps.exchange_rates
 
-import android.Manifest
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Bundle
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import dynoapps.exchange_rates.alarm.AddAlarmLauncher
@@ -26,13 +22,12 @@ class LandingActivity : BaseActivity() {
 
     @Inject lateinit var addAlarm: AddAlarmLauncher
 
-    // Alarm notifications are simply not shown when the permission is denied.
-    private val notificationPermissionLauncher =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    // The bottom bar reaches the bottom edge.
+    override val navigationBarContrast: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setRatesContent(themeMode) {
+        setRatesContent(themeMode, navigationBarContrast) {
             var openDialog by rememberSaveable { mutableStateOf<PickerDialog?>(null) }
             val state by viewModel.uiState.collectAsStateWithLifecycle()
             LandingScreen(
@@ -55,7 +50,6 @@ class LandingActivity : BaseActivity() {
                 onClose = { openDialog = null },
             )
         }
-        requestNotificationPermissionIfNeeded()
     }
 
     private fun openChart(rateType: Int) {
@@ -74,12 +68,4 @@ class LandingActivity : BaseActivity() {
         )
     }
 
-    /** Alarm and background polling notifications need the runtime permission. */
-    private fun requestNotificationPermissionIfNeeded() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
-            PackageManager.PERMISSION_GRANTED
-        ) {
-            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-        }
-    }
 }

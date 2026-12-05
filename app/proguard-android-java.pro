@@ -10,7 +10,4 @@
 # Readable stack traces: keep line numbers, but name every source file "SourceFile".
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
--keepattributes *Annotation*
 
--dontwarn com.google.errorprone.annotations.*
--dontwarn org.jetbrains.annotations.**

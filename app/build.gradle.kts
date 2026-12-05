@@ -113,7 +113,6 @@ android {
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = buildVersionCode()
         versionName = buildVersionName()
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
@@ -129,11 +128,13 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
         create("production") {
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-android-java.pro")
+            // R8, resource shrinking and proguard-android-optimize.txt (AGP 9.3+).
+            optimization {
+                enable = true
+            }
+            proguardFiles("proguard-android-java.pro")
             val release = signingConfigs.getByName("release")
             signingConfig = if (release.storeFile != null) release else null
-            isMinifyEnabled = true
-            isShrinkResources = true
         }
     }
 

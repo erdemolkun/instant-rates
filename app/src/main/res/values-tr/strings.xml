@@ -43,4 +43,10 @@
     <string name="alarm_notifications">Alarm Bildirimleri</string>
     <string name="notification_stop_action">Durdur</string>
 
+    <string name="notification_permission_title">Alarm bildirimlerine izin verin</string>
+    <string name="notification_permission_rationale">Alarmlarınız, bir kur belirlediğiniz değeri geçtiğinde size bildirim gönderir. Bildirim izni olmadan sizi uyaramazlar.</string>
+    <string name="notification_permission_settings">Bu uygulama için bildirimler kapalı olduğundan alarmlarınız sizi uyaramaz. Bildirimleri uygulamanın bildirim ayarlarından açabilirsiniz.</string>
+    <string name="continue_text">Devam</string>
+    <string name="open_settings">Ayarları aç</string>
+    <string name="not_now">Şimdi değil</string>
 </resources>

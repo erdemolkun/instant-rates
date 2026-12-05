@@ -20,7 +20,6 @@ import kotlinx.coroutines.launch
 @AndroidEntryPoint
 class ChartActivity : BaseActivity() {
 
-    private val rateType: Int by lazy { intent.getIntExtra(EXTRA_RATE_TYPE, IRate.USD) }
 
     private val viewModel: ChartViewModel by viewModels()
 
@@ -29,7 +28,7 @@ class ChartActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val title = getString(
-            when (rateType) {
+            when (viewModel.rateType) {
                 IRate.EUR -> R.string.euro_tl_graph
                 IRate.EUR_USD -> R.string.euro_usd_graph
                 IRate.ONS -> R.string.ons_dollar_grapsh

@@ -45,4 +45,10 @@
     <string name="alarm_notifications">Alarm Notifications</string>
     <string name="notification_stop_action">Stop</string>
 
+    <string name="notification_permission_title">Allow alarm notifications</string>
+    <string name="notification_permission_rationale">Your alarms tell you when a rate crosses the value you set, with a notification. Without the notification permission they can\'t alert you.</string>
+    <string name="notification_permission_settings">Notifications are turned off for this app, so your alarms can\'t alert you. You can turn them on in the app\'s notification settings.</string>
+    <string name="continue_text">Continue</string>
+    <string name="open_settings">Open settings</string>
+    <string name="not_now">Not now</string>
 </resources>

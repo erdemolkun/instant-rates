@@ -35,7 +35,9 @@ class ChartViewModel @Inject constructor(
 
     /** The rate type to chart, from the activity's [ChartActivity.EXTRA_RATE_TYPE] extra. */
     @IRate.RateDef
-    val rateType: Int = savedStateHandle[ChartActivity.EXTRA_RATE_TYPE] ?: IRate.USD
+    val rateType: Int = savedStateHandle.get<Int>(ChartActivity.EXTRA_RATE_TYPE)
+        ?.takeIf { it in CHARTED_RATE_TYPES }
+        ?: IRate.USD
 
     private val data: ChartData
 
@@ -121,5 +123,8 @@ class ChartViewModel @Inject constructor(
 
     private companion object {
         const val DATA_COUNT = 20
+
+        /** The rate types a chart can show; anything else in the extra falls back to USD. */
+        val CHARTED_RATE_TYPES = setOf(IRate.USD, IRate.EUR, IRate.EUR_USD, IRate.ONS, IRate.ONS_TRY)
     }
 }

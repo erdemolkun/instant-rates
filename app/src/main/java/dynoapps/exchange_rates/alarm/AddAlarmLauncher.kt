@@ -1,6 +1,6 @@
 package dynoapps.exchange_rates.alarm
 
-import androidx.activity.ComponentActivity
+import dynoapps.exchange_rates.BaseActivity
 import dynoapps.exchange_rates.data.SourcesRepository
 import dynoapps.exchange_rates.di.ApplicationScope
 import dynoapps.exchange_rates.interfaces.ValueType
@@ -23,7 +23,7 @@ class AddAlarmLauncher @Inject constructor(
      * when given. The saved alarm reaches screens through [AlarmsRepository.alarms].
      */
     fun show(
-        activity: ComponentActivity,
+        activity: BaseActivity,
         sourceType: Int = -1,
         rateType: Int = -1,
         valueType: Int = ValueType.NONE,
@@ -48,6 +48,8 @@ class AddAlarmLauncher @Inject constructor(
                     // In the app scope, so the write finishes even if the screen is closed.
                     applicationScope.launchLogging(TAG, "Saving alarm failed") { alarmsRepository.add(alarm) }
                     dismiss()
+                    // An alarm can only alert the user with the notification permission.
+                    activity.notificationPermission.request()
                 },
                 onDismiss = dismiss,
             )
