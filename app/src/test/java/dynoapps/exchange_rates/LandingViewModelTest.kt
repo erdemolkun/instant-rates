@@ -1,5 +1,7 @@
 package dynoapps.exchange_rates
 
+import dynoapps.exchange_rates.TestData.FakeIntervals
+import dynoapps.exchange_rates.TestData.FakeRatesRepository
 import dynoapps.exchange_rates.TestData.FakeSourcesRepository
 import dynoapps.exchange_rates.TestData.avgUsd
 import dynoapps.exchange_rates.TestData.buySellUsd
@@ -40,28 +42,6 @@ class LandingViewModelTest {
     @After
     fun tearDown() {
         Dispatchers.resetMain()
-    }
-
-    private class FakeRatesRepository : RatesRepository {
-        override val latestRates = MutableStateFlow<Map<SourceType, RatesEvent>>(emptyMap())
-        override val rateEvents = MutableSharedFlow<RatesEvent>()
-        override val pollingMode = MutableStateFlow(PollingMode.Foreground)
-        override fun setPollingMode(mode: PollingMode) {
-            pollingMode.value = mode
-        }
-        override fun refresh() = Unit
-    }
-
-    private class FakeIntervals : PollingIntervals {
-        override val options = listOf("5 secs", "10 secs")
-        override val selectedIndex = MutableStateFlow(1)
-        override val selection = MutableStateFlow("10 secs")
-        override val intervalUpdates = MutableSharedFlow<Boolean>()
-        override fun select(index: Int) {
-            selectedIndex.value = index
-            selection.value = options[index]
-        }
-        override fun getPollingInterval() = 10_000L
     }
 
     private val rates = FakeRatesRepository()

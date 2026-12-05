@@ -3,6 +3,8 @@ package dynoapps.exchange_rates
 import dynoapps.exchange_rates.alarm.Alarm
 import dynoapps.exchange_rates.alarm.AlarmsRepository
 import dynoapps.exchange_rates.data.CurrencySource
+import dynoapps.exchange_rates.data.PollingMode
+import dynoapps.exchange_rates.data.RatesRepository
 import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.data.SourcesRepository
 import dynoapps.exchange_rates.event.RatesEvent
@@ -13,6 +15,8 @@ import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.model.rates.ValueType
 import dynoapps.exchange_rates.settings.SettingsRepository
 import dynoapps.exchange_rates.settings.ThemeMode
+import dynoapps.exchange_rates.time.PollingIntervals
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /** Test doubles and data shared by the JVM unit tests. */
@@ -77,6 +81,35 @@ object TestData {
         }
 
         override fun hasAnyActive(): Boolean = alarmsEnabled.value && alarms.value.any { it.isEnabled }
+    }
+
+    /** [RatesRepository] whose rates and events the test sets. */
+    class FakeRatesRepository : RatesRepository {
+        override val latestRates = MutableStateFlow<Map<SourceType, RatesEvent>>(emptyMap())
+        override val rateEvents = MutableSharedFlow<RatesEvent>(extraBufferCapacity = 16)
+        override val pollingMode = MutableStateFlow(PollingMode.Foreground)
+        var refreshes = 0
+
+        override fun setPollingMode(mode: PollingMode) {
+            pollingMode.value = mode
+        }
+
+        override fun refresh() {
+            refreshes++
+        }
+    }
+
+    /** Two intervals, 5 and 10 seconds; 10 is selected. */
+    class FakeIntervals : PollingIntervals {
+        override val options = listOf("5 secs", "10 secs")
+        override val selectedIndex = MutableStateFlow(1)
+        override val selection = MutableStateFlow("10 secs")
+        override val intervalUpdates = MutableSharedFlow<Boolean>()
+        override fun select(index: Int) {
+            selectedIndex.value = index
+            selection.value = options[index]
+        }
+        override fun getPollingInterval() = listOf(5_000L, 10_000L)[selectedIndex.value]
     }
 
     /** Settings kept in memory. */

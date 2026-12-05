@@ -26,8 +26,28 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v5
 
-      - name: Unit tests
-        run: ./gradlew testDebugUnitTest
+      - name: Unit tests with coverage
+        run: ./gradlew createDebugUnitTestCoverageReport
+
+      - name: Coverage summary
+        if: always()
+        run: |
+          report=app/build/reports/coverage/test/debug/report.xml
+          [ -f "$report" ] || exit 0
+          python3 - "$report" <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import sys, xml.etree.ElementTree as ET
+          root = ET.parse(sys.argv[1]).getroot()
+          counters = {c.get("type"): c for c in root.findall("counter")}
+          for kind in ("LINE", "BRANCH"):
+              c = counters[kind]
+              covered, missed = int(c.get("covered")), int(c.get("missed"))
+              print(f"Unit test {kind.lower()} coverage: {100 * covered / (covered + missed):.0f}% ({covered}/{covered + missed})")
+          PY
+
+      # Renders the @PreviewTest previews and compares them with src/screenshotTestDefaultDebug/reference.
+      # On a difference, the HTML report with the diff is in the "reports" artifact.
+      - name: Screenshot tests
+        run: ./gradlew testDebugScreenshotTestDefaultTestSuite
 
       - name: Lint
         # Fails the build on lint errors; warnings are reported but don't block.

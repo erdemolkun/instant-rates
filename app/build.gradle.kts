@@ -122,6 +122,8 @@ android {
             applicationIdSuffix = ".debug"
             signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = false
+            // JaCoCo coverage of the unit tests: ./gradlew createDebugUnitTestCoverageReport
+            enableUnitTestCoverage = true
         }
         getByName("release") {
             // The production build, minified the same way, but signed with the debug key so anyone
@@ -165,6 +167,19 @@ android {
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+
+        // Renders the @PreviewTest previews in src/screenshotTest on the JVM (Layoutlib) and compares
+        // them with the reference images in src/screenshotTestDefaultDebug/reference.
+        //   ./gradlew updateScreenshotTestDefaultDebugTestSuite   records the reference images
+        //   ./gradlew testScreenshotTestDefaultDebugTestSuite     checks against them (CI)
+        screenshotTests.create("screenshotTest") {
+            engineVersion = libs.versions.screenshot.get()
+            targetVariants.add("debug")
+            dependencies {
+                implementation(libs.androidx.compose.ui.tooling)
+                implementation(libs.screenshot.validation.api)
+            }
+        }
     }
 }
 

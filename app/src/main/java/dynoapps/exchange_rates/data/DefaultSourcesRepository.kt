@@ -45,9 +45,9 @@ class DefaultSourcesRepository @Inject constructor(
         settings.setSources(_sources.value.filter { it.isEnabled }.joinToString(separator = "") { "${it.type.id};" })
     }
 
-    private companion object {
+    internal companion object {
 
-        fun createSources(context: Context): List<CurrencySource> {
+        private fun createSources(context: Context): List<CurrencySource> {
             fun color(@ColorRes colorRes: Int): Int = ContextCompat.getColor(context, colorRes)
 
             val sources = listOf(
