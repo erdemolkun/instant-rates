@@ -3,7 +3,7 @@ plugins {
     alias(libs.plugins.baselineprofile)
 }
 
-// Generates the app's baseline profile on a device or emulator (Android 13+, or rooted 10+):
+// Generates the app's baseline profile on a device or emulator:
 //   ./gradlew :app:generateReleaseBaselineProfile
 // The result lands in app/src/main/generated/baselineProfiles.
 android {

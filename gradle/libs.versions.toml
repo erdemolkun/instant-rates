@@ -7,7 +7,7 @@ versionsPlugin = "0.67.0"
 
 compileSdk = "37"
 targetSdk = "36"
-minSdk = "29"
+minSdk = "33"
 
 activity = "1.13.0"
 benchmark = "1.5.0"
