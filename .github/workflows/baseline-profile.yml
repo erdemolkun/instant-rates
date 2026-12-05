@@ -1,0 +1,101 @@
+name: Baseline profile
+
+# Generates the app's baseline profile on an emulator and uploads it as the "baseline-profile"
+# artifact; commit its files to app/src/main/generated/baselineProfiles to ship them. Then
+# benchmarks cold startup with and without the profile. Emulator timings are noisy: compare the
+# two modes of one run, not runs with each other.
+# It takes 15-20 minutes of emulator time, so it runs only when asked: from the Actions tab, or
+# when the "baseline-profile" label is added to a pull request (once per labelling; remove and
+# re-add the label to run it again). Worth doing after changes to the main screens' code paths,
+# the generator or the dependencies.
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [ develop ]
+    types: [ labeled ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  generate:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'baseline-profile'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Build the app and the generator
+        run: >
+          ./gradlew :app:assembleNonMinifiedRelease :baselineprofile:assembleNonMinifiedRelease
+          :app:assembleBenchmarkRelease :baselineprofile:assembleBenchmarkRelease
+
+      # Android 13+ lets the generator collect profiles without root.
+      - name: Generate the profile and benchmark startup on an Android 15 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            ./gradlew :app:generateBaselineProfile -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.enabledRules=BaselineProfile -Pandroid.testInstrumentationRunnerArguments.class=dynoapps.exchange_rates.baselineprofile.BaselineProfileGenerator
+            ./gradlew :baselineprofile:connectedBenchmarkReleaseAndroidTest -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.enabledRules=Macrobenchmark -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR -Pandroid.testInstrumentationRunnerArguments.class=dynoapps.exchange_rates.baselineprofile.StartupBenchmark
+
+      - name: Print the startup times
+        run: |
+          find baselineprofile/build/outputs/connected_android_test_additional_output -name '*benchmarkData.json' \
+            -exec jq -r '.benchmarks[] | "\(.name) \(.params.compilationMode // ""): time to initial display median \(.metrics.timeToInitialDisplayMs.median | floor) ms (min \(.metrics.timeToInitialDisplayMs.minimum | floor), max \(.metrics.timeToInitialDisplayMs.maximum | floor))"' {} \; \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Also in the log, so the profile can be reviewed (or copied) without downloading the artifact.
+      - name: Print the profile
+        run: |
+          for f in app/src/main/generated/baselineProfiles/*.txt; do
+            echo "::group::$f ($(wc -l < "$f") lines)"
+            echo "=== BEGIN $(basename "$f")"
+            cat "$f"
+            echo "=== END $(basename "$f")"
+            echo "::endgroup::"
+          done
+
+      - name: Upload the profile
+        uses: actions/upload-artifact@v7
+        with:
+          name: baseline-profile
+          path: app/src/main/generated/baselineProfiles/
+          if-no-files-found: error
+
+      - name: Print failed tests
+        if: failure()
+        run: |
+          find baselineprofile/build/outputs/androidTest-results -name '*.xml' \
+            -exec grep -h -B1 -A30 '<failure' {} + || echo "No failed test results found"
+
+      - name: Upload the generator output
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: baseline-profile-reports
+          path: |
+            baselineprofile/build/outputs/
+            app/build/outputs/
+          if-no-files-found: ignore
