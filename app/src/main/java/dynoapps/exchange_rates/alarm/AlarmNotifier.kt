@@ -6,7 +6,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.BitmapFactory
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -58,7 +57,6 @@ class NotificationAlarmNotifier @Inject constructor(
         )
         val notification = NotificationCompat.Builder(context, NotificationChannels.ALARM)
             .setSmallIcon(R.drawable.ic_add_alarm_white_24dp)
-            .setLargeIcon(BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher))
             .setContentTitle(context.getString(R.string.app_name))
             .setDefaults(Notification.DEFAULT_SOUND or Notification.DEFAULT_VIBRATE or Notification.DEFAULT_LIGHTS)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))

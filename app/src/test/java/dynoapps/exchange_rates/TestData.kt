@@ -109,6 +109,10 @@ object TestData {
         alarmsEnabled: Boolean = true,
         themeMode: ThemeMode = ThemeMode.SYSTEM,
     ) : SettingsRepository {
+        override val isLoaded = true
+
+        override suspend fun awaitLoaded() = Unit
+
         override val sources = MutableStateFlow(sources)
         override val pollingIntervalMillis = MutableStateFlow(pollingIntervalMillis)
         override val alarmsEnabled = MutableStateFlow(alarmsEnabled)

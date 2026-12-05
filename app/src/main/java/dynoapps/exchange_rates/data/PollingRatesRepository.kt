@@ -7,6 +7,7 @@ import dynoapps.exchange_rates.event.RatesEvent
 import dynoapps.exchange_rates.model.rates.BaseRate
 import dynoapps.exchange_rates.provider.PollingProvider
 import dynoapps.exchange_rates.provider.RateSource
+import dynoapps.exchange_rates.settings.SettingsRepository
 import dynoapps.exchange_rates.time.PollingIntervals
 import timber.log.Timber
 import javax.inject.Inject
@@ -34,6 +35,7 @@ class PollingRatesRepository @Inject constructor(
     alarmsRepository: AlarmsRepository,
     private val intervals: PollingIntervals,
     rateSources: Set<@JvmSuppressWildcards RateSource<*>>,
+    settings: SettingsRepository,
     @ApplicationScope scope: CoroutineScope,
 ) : RatesRepository {
 
@@ -55,6 +57,9 @@ class PollingRatesRepository @Inject constructor(
 
     init {
         scope.launch {
+            // The enabled sources and the alarm switch come from the settings, which load in the
+            // background: don't poll by their defaults first.
+            settings.awaitLoaded()
             combine(
                 _pollingMode,
                 sourcesRepository.sources,

@@ -5,24 +5,38 @@ import androidx.annotation.ColorRes
 import androidx.core.content.ContextCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dynoapps.exchange_rates.R
+import dynoapps.exchange_rates.di.ApplicationScope
 import dynoapps.exchange_rates.model.rates.IRate
 import dynoapps.exchange_rates.settings.SettingsRepository
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 /** [SourcesRepository] with the app's built-in sources; the selection is saved in [SettingsRepository]. */
 @Singleton
 class DefaultSourcesRepository @Inject constructor(
     @ApplicationContext context: Context,
     private val settings: SettingsRepository,
+    @ApplicationScope scope: CoroutineScope,
 ) : SourcesRepository {
 
-    private val _sources = MutableStateFlow(applySavedSelection(createSources(context), settings.sources.value))
+    private val defaults = createSources(context)
+
+    private val _sources = MutableStateFlow(applySavedSelection(defaults, settings.sources.value))
     override val sources: StateFlow<List<CurrencySource>> = _sources.asStateFlow()
+
+    init {
+        // The saved selection may load after this repository is created.
+        scope.launch {
+            settings.awaitLoaded()
+            _sources.value = applySavedSelection(defaults, settings.sources.value)
+        }
+    }
 
     override fun setEnabled(types: Set<Int>) {
         // Every screen needs at least one source.

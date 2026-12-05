@@ -4,7 +4,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -47,25 +46,36 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * The live line chart of [state], with values formatted for [rateType]. It always fits the current
- * time window, so new rates appear on the right; pressing the chart shows the values at that time.
+ * Shows [state] in this chart model. Runs the conversion off the main thread; call it for each
+ * new state, one at a time.
  */
-@Composable
-fun RateChart(state: ChartUiState, rateType: Int, contentDescription: String, modifier: Modifier = Modifier) {
-    val modelProducer = remember { CartesianChartModelProducer() }
-    LaunchedEffect(state) {
-        // Vico can't draw an empty line, so lines without points are left out; the extras keep
-        // the colours, names and window that go with this exact set of lines.
-        val shown = state.series.filter { it.points.isNotEmpty() }
-        if (shown.isEmpty()) return@LaunchedEffect
-        modelProducer.runTransaction {
-            lineModel { shown.forEach { line -> series(x = line.points.map { it.seconds }, y = line.points.map { it.value }) } }
-            extras {
-                it[LinesKey] = shown.map { line -> ChartData.Line(line.name, line.color) }
-                it[WindowKey] = (state.endSeconds - state.windowSeconds)..state.endSeconds
-            }
+suspend fun CartesianChartModelProducer.show(state: ChartUiState) {
+    // Vico can't draw an empty line, so lines without points are left out; the extras keep the
+    // colours, names and window that go with this exact set of lines.
+    val shown = state.series.filter { it.points.isNotEmpty() }
+    if (shown.isEmpty()) return
+    runTransaction {
+        lineModel { shown.forEach { line -> series(x = line.points.map { it.seconds }, y = line.points.map { it.value }) } }
+        extras {
+            it[LinesKey] = shown.map { line -> ChartData.Line(line.name, line.color) }
+            it[WindowKey] = (state.endSeconds - state.windowSeconds)..state.endSeconds
         }
     }
+}
+
+/**
+ * The live line chart of [modelProducer] (filled with [show]), with values formatted for
+ * [rateType] and times counted from [startMillis]. It always fits the current time window, so new
+ * rates appear on the right; pressing the chart shows the values at that time.
+ */
+@Composable
+fun RateChart(
+    modelProducer: CartesianChartModelProducer,
+    startMillis: Long,
+    rateType: Int,
+    contentDescription: String,
+    modifier: Modifier = Modifier,
+) {
 
     ProvideVicoTheme(rememberM3VicoTheme(textColor = MaterialTheme.colorScheme.onSurface)) {
         val rateFormat = remember { RateValueFormat() }
@@ -79,7 +89,8 @@ fun RateChart(state: ChartUiState, rateType: Int, contentDescription: String, mo
             background = rememberShapeComponent(Fill(MaterialTheme.colorScheme.inverseSurface), RoundedCornerShape(4.dp)),
         )
         val lines = remember { LineCache() }
-        val timeFormat = remember(state.startMillis) { TimeLabels(state.startMillis) }
+        val legendItems = remember(legendLabel) { HashMap<ChartData.Line, LegendItem>() }
+        val timeFormat = remember(startMillis) { TimeLabels(startMillis) }
         CartesianChartHost(
             chart = rememberCartesianChart(
                 rememberLineCartesianLayer(
@@ -116,7 +127,11 @@ fun RateChart(state: ChartUiState, rateType: Int, contentDescription: String, mo
                 legend = rememberHorizontalLegend(
                     items = { extras ->
                         extras.getOrNull(LinesKey).orEmpty().forEach { line ->
-                            add(LegendItem(ShapeComponent(Fill(Color(line.color)), CircleShape), legendLabel, line.name))
+                            add(
+                                legendItems.getOrPut(line) {
+                                    LegendItem(ShapeComponent(Fill(Color(line.color)), CircleShape), legendLabel, line.name)
+                                },
+                            )
                         }
                     },
                     padding = Insets(top = 12.dp),

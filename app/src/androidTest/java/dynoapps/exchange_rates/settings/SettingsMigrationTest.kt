@@ -58,6 +58,7 @@ class SettingsMigrationTest {
             produceFile = { file },
         )
         val settings = DataStoreSettingsRepository(dataStore, CoroutineScope(Dispatchers.Unconfined))
+        runBlocking { settings.awaitLoaded() }
 
         assertEquals("2;5;", settings.sources.value)
         assertEquals(30_000L, settings.pollingIntervalMillis.value)

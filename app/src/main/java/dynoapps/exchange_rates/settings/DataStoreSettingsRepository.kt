@@ -19,15 +19,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import timber.log.Timber
 
 /**
  * [SettingsRepository] saved in a Preferences [DataStore].
  *
- * The saved values are read once, blocking, when the repository is created at app start. The theme
- * is needed for the first frame and the sources for the first poll, which is why the
- * SharedPreferences this replaces were also read synchronously. Writes are asynchronous.
+ * The saved values are read on an IO thread from creation, at app start, so no process start waits
+ * for the disk; screens hold their first frame until [isLoaded] (see `BaseActivity`). Writes are
+ * asynchronous too.
  */
 @Singleton
 class DataStoreSettingsRepository @Inject constructor(
@@ -35,28 +34,46 @@ class DataStoreSettingsRepository @Inject constructor(
     @ApplicationScope private val scope: CoroutineScope,
 ) : SettingsRepository {
 
-    private val saved: Preferences = runBlocking(Dispatchers.IO) {
-        try {
-            dataStore.data.first()
-        } catch (e: IOException) {
-            Timber.tag(TAG).e(e, "Reading settings failed")
-            emptyPreferences()
+    private val _sources = MutableStateFlow<String?>(null)
+    override val sources: StateFlow<String?> = _sources.asStateFlow()
+
+    private val _pollingIntervalMillis = MutableStateFlow<Long?>(null)
+    override val pollingIntervalMillis: StateFlow<Long?> = _pollingIntervalMillis.asStateFlow()
+
+    private val _alarmsEnabled = MutableStateFlow(DEFAULT_ALARMS_ENABLED)
+    override val alarmsEnabled: StateFlow<Boolean> = _alarmsEnabled.asStateFlow()
+
+    private val _themeMode = MutableStateFlow(DEFAULT_THEME_MODE)
+    override val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
+
+    private val loaded = MutableStateFlow(false)
+
+    override val isLoaded: Boolean
+        get() = loaded.value
+
+    init {
+        scope.launch(Dispatchers.IO) {
+            val saved = try {
+                dataStore.data.first()
+            } catch (e: IOException) {
+                Timber.tag(TAG).e(e, "Reading settings failed")
+                emptyPreferences()
+            }
+            // A setter called before the values loaded wins over the saved value.
+            _sources.compareAndSet(null, saved[SOURCES])
+            _pollingIntervalMillis.compareAndSet(null, saved[INTERVAL]?.takeIf { it > 0 })
+            _alarmsEnabled.compareAndSet(DEFAULT_ALARMS_ENABLED, saved[ALARMS_ENABLED] ?: DEFAULT_ALARMS_ENABLED)
+            _themeMode.compareAndSet(
+                DEFAULT_THEME_MODE,
+                saved[THEME_MODE]?.let { name -> ThemeMode.entries.firstOrNull { it.name == name } } ?: DEFAULT_THEME_MODE,
+            )
+            loaded.value = true
         }
     }
 
-    private val _sources = MutableStateFlow(saved[SOURCES])
-    override val sources: StateFlow<String?> = _sources.asStateFlow()
-
-    private val _pollingIntervalMillis = MutableStateFlow(saved[INTERVAL]?.takeIf { it > 0 })
-    override val pollingIntervalMillis: StateFlow<Long?> = _pollingIntervalMillis.asStateFlow()
-
-    private val _alarmsEnabled = MutableStateFlow(saved[ALARMS_ENABLED] ?: true)
-    override val alarmsEnabled: StateFlow<Boolean> = _alarmsEnabled.asStateFlow()
-
-    private val _themeMode = MutableStateFlow(
-        saved[THEME_MODE]?.let { name -> ThemeMode.entries.firstOrNull { it.name == name } } ?: ThemeMode.SYSTEM,
-    )
-    override val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
+    override suspend fun awaitLoaded() {
+        loaded.first { it }
+    }
 
     override fun setSources(sources: String) {
         _sources.value = sources
@@ -91,6 +108,8 @@ class DataStoreSettingsRepository @Inject constructor(
 
     internal companion object {
         private const val TAG = "Settings"
+        private const val DEFAULT_ALARMS_ENABLED = true
+        private val DEFAULT_THEME_MODE = ThemeMode.SYSTEM
 
         /** The SharedPreferences keys, which the DataStore migration keeps. */
         val SOURCES = stringPreferencesKey("SOURCES")

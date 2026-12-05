@@ -135,7 +135,7 @@ fun AlarmsScreen(
                     bottom = padding.calculateBottomPadding() + 88.dp,
                 ),
             ) {
-                items(items, key = { it.id }) { item ->
+                items(items, key = { it.id }, contentType = { "alarm" }) { item ->
                     AlarmItem(
                         item = item,
                         onEnabledChange = { onAlarmEnabledChange(item.id, it) },

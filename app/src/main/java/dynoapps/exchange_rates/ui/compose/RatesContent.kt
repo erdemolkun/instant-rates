@@ -6,7 +6,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.core.graphics.drawable.toDrawable
 import dynoapps.exchange_rates.settings.ThemeMode
 import kotlinx.coroutines.flow.StateFlow
@@ -23,7 +23,8 @@ fun ComponentActivity.setRatesContent(
 ) {
     setContent {
         val dark = themeMode.collectIsDark()
-        LaunchedEffect(dark) { applyRatesWindowTheme(dark, navigationBarContrast) }
+        // The root recomposes only when the theme changes, so this runs once per change.
+        SideEffect { applyRatesWindowTheme(dark, navigationBarContrast) }
         RatesTheme(darkTheme = dark, content = content)
     }
 }

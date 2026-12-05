@@ -1,5 +1,6 @@
 package dynoapps.exchange_rates.di
 
+import dagger.Lazy
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -38,37 +39,39 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun yorumlarService(client: OkHttpClient): YorumlarService =
+    fun yorumlarService(client: Lazy<OkHttpClient>): YorumlarService =
         client.create("https://yorum.altin.in/", YorumlarConverter)
 
     @Provides
     @Singleton
-    fun bigparaService(client: OkHttpClient): BigparaService =
+    fun bigparaService(client: Lazy<OkHttpClient>): BigparaService =
         client.create("https://api-bigpara.hurriyet.com.tr/", BigparaConverter)
 
     @Provides
     @Singleton
-    fun bloombergService(client: OkHttpClient): BloombergService =
+    fun bloombergService(client: Lazy<OkHttpClient>): BloombergService =
         client.create("https://www.bloomberght.com/", BloombergConverter)
 
     @Provides
     @Singleton
-    fun yapiKrediService(client: OkHttpClient): YapiKrediService =
+    fun yapiKrediService(client: Lazy<OkHttpClient>): YapiKrediService =
         client.create("https://www.yapikredi.com.tr/", YapiKrediConverter)
 
     @Provides
     @Singleton
-    fun truncgilService(client: OkHttpClient): TruncgilService =
+    fun truncgilService(client: Lazy<OkHttpClient>): TruncgilService =
         client.create("https://finans.truncgil.com/", TruncgilConverter)
 
     @Provides
     @Singleton
-    fun tcmbService(client: OkHttpClient): TcmbService =
+    fun tcmbService(client: Lazy<OkHttpClient>): TcmbService =
         client.create("https://www.tcmb.gov.tr/", TcmbConverter)
 
-    private inline fun <reified S> OkHttpClient.create(baseUrl: String, converter: Converter<ResponseBody, *>): S =
+    // The client is built on the first request rather than at app start: creating it loads the TLS
+    // trust store, which isn't free on the main thread.
+    private inline fun <reified S> Lazy<OkHttpClient>.create(baseUrl: String, converter: Converter<ResponseBody, *>): S =
         Retrofit.Builder()
-            .client(this)
+            .callFactory { request -> get().newCall(request) }
             .baseUrl(baseUrl)
             // The services are suspend functions: Retrofit runs each call, including the
             // conversion, on OkHttp's threads, so they are safe to call from the main thread.

@@ -2,16 +2,19 @@ package dynoapps.exchange_rates.time
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
+import dynoapps.exchange_rates.di.ApplicationScope
 import dynoapps.exchange_rates.settings.SettingsRepository
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 /**
  * The polling interval: the one the user picked while the UI is visible, and a slower one (at
@@ -21,17 +24,19 @@ import kotlinx.coroutines.flow.asStateFlow
 @Singleton
 class PollingIntervalManager internal constructor(
     private val settings: SettingsRepository,
+    scope: CoroutineScope,
     label: (TimeInterval) -> String,
 ) : PollingIntervals {
 
     @Inject
-    constructor(settings: SettingsRepository, @ApplicationContext context: Context) :
-        this(settings, { it.label(context.resources) })
+    constructor(
+        settings: SettingsRepository,
+        @ApplicationScope scope: CoroutineScope,
+        @ApplicationContext context: Context,
+    ) : this(settings, scope, { it.label(context.resources) })
 
     /** The index in [intervals] the user picked, or -1 if they never picked one. */
-    private var userIndex: Int = settings.pollingIntervalMillis.value
-        ?.let { saved -> intervals.indexOfFirst { it.to(TimeUnit.MILLISECONDS) == saved } }
-        ?: -1
+    private var userIndex: Int = savedIndex()
 
     private var isAlarmMode = false
 
@@ -46,6 +51,23 @@ class PollingIntervalManager internal constructor(
     // No replay, and nothing is kept without collectors.
     private val _intervalUpdates = MutableSharedFlow<Boolean>(extraBufferCapacity = 8)
     override val intervalUpdates: SharedFlow<Boolean> = _intervalUpdates.asSharedFlow()
+
+    init {
+        // The saved interval may load after this manager is created.
+        scope.launch {
+            settings.awaitLoaded()
+            if (userIndex < 0) {
+                userIndex = savedIndex()
+                publishSelection()
+                _intervalUpdates.tryEmit(false)
+            }
+        }
+    }
+
+    /** The saved interval's index in [intervals], or -1. */
+    private fun savedIndex(): Int = settings.pollingIntervalMillis.value
+        ?.let { saved -> intervals.indexOfFirst { it.to(TimeUnit.MILLISECONDS) == saved } }
+        ?: -1
 
     /** Switches to the slower background interval while [enabled], and re-applies the interval. */
     fun setAlarmMode(enabled: Boolean) {

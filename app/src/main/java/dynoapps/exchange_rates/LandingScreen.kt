@@ -6,7 +6,6 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
@@ -47,6 +46,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -126,10 +126,13 @@ fun LandingScreen(
                     modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 12.dp),
                 )
                 rows.forEach { row ->
+                    // Capture the rate type, not the row: a new row object arrives with every poll,
+                    // and capturing it would give every card new lambdas, so none could skip.
+                    val rateType = row.rateType
                     RateRow(
                         row = row,
-                        onCardClick = { onCardClick(row.rateType) },
-                        onCardLongClick = { card -> onCardLongClick(row.rateType, card) },
+                        onCardClick = { onCardClick(rateType) },
+                        onCardLongClick = { card -> onCardLongClick(rateType, card) },
                         onSettingsClick = onSourcesClick,
                     )
                 }
@@ -147,7 +150,10 @@ private fun StatusBarProtection(color: Color = MaterialTheme.colorScheme.backgro
         modifier = Modifier
             .fillMaxWidth()
             .height(with(LocalDensity.current) { (WindowInsets.statusBars.getTop(this) * 1.2f).toDp() })
-            .background(Brush.verticalGradient(listOf(color, color.copy(alpha = 0.8f), Color.Transparent))),
+            .drawWithCache {
+                val brush = Brush.verticalGradient(listOf(color, color.copy(alpha = 0.8f), Color.Transparent))
+                onDrawBehind { drawRect(brush) }
+            },
     )
 }
 

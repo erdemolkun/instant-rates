@@ -1,6 +1,8 @@
 package dynoapps.exchange_rates
 
 import android.os.Bundle
+import android.view.View
+import android.view.ViewTreeObserver
 import androidx.activity.ComponentActivity
 import dynoapps.exchange_rates.settings.SettingsRepository
 import dynoapps.exchange_rates.settings.ThemeMode
@@ -35,5 +37,25 @@ abstract class BaseActivity : ComponentActivity() {
         // Hilt injects during super.onCreate.
         super.onCreate(savedInstanceState)
         applyRatesWindowTheme(themeMode.value.isDark(resources), navigationBarContrast)
+        holdFirstFrameUntilSettingsLoad()
+    }
+
+    /**
+     * Settings load in the background from app start, usually long before a screen draws. If they
+     * haven't yet, the system splash screen stays until they have, so the screen never shows the
+     * default theme or sources first. Nothing blocks the main thread.
+     */
+    private fun holdFirstFrameUntilSettingsLoad() {
+        if (settings.isLoaded) return
+        val content = findViewById<View>(android.R.id.content)
+        content.viewTreeObserver.addOnPreDrawListener(
+            object : ViewTreeObserver.OnPreDrawListener {
+                override fun onPreDraw(): Boolean {
+                    if (!settings.isLoaded) return false
+                    content.viewTreeObserver.removeOnPreDrawListener(this)
+                    return true
+                }
+            },
+        )
     }
 }

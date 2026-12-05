@@ -1,13 +1,15 @@
 package dynoapps.exchange_rates.time
 
 import dynoapps.exchange_rates.TestData.FakeSettingsRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class PollingIntervalManagerTest {
 
     private fun manager(savedMillis: Long? = null) =
-        PollingIntervalManager(FakeSettingsRepository(pollingIntervalMillis = savedMillis)) { it.toString() }
+        PollingIntervalManager(FakeSettingsRepository(pollingIntervalMillis = savedMillis), CoroutineScope(Dispatchers.Unconfined)) { it.toString() }
 
     @Test
     fun defaultsTo10Seconds_whenNothingIsSaved() {
@@ -31,7 +33,7 @@ class PollingIntervalManagerTest {
     @Test
     fun select_savesTheChoice() {
         val settings = FakeSettingsRepository()
-        val intervals = PollingIntervalManager(settings) { it.toString() }
+        val intervals = PollingIntervalManager(settings, CoroutineScope(Dispatchers.Unconfined)) { it.toString() }
 
         intervals.select(5)
 

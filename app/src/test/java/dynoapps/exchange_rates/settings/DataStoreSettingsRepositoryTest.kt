@@ -50,11 +50,30 @@ class DataStoreSettingsRepositoryTest {
         PreferenceDataStoreFactory.create(scope = CoroutineScope(Dispatchers.IO + job), produceFile = { file })
     }
 
+    /** A repository on [dataStore], once its saved values have loaded. */
     private fun repository(dataStore: DataStore<Preferences> = openDataStore()) =
-        DataStoreSettingsRepository(dataStore, writes)
+        DataStoreSettingsRepository(dataStore, writes).also { runBlocking { it.awaitLoaded() } }
 
     private fun awaitWrites() = runBlocking {
         writes.coroutineContext.job.children.forEach { it.join() }
+    }
+
+    @Test
+    fun loadsInTheBackground_withDefaultsUntilThen() {
+        val settings = DataStoreSettingsRepository(openDataStore(), writes)
+        runBlocking { settings.awaitLoaded() }
+        assertTrue(settings.isLoaded)
+    }
+
+    @Test
+    fun aSetterCalledBeforeLoading_winsOverTheSavedValue() {
+        repository().setThemeMode(ThemeMode.DARK)
+        awaitWrites()
+
+        val settings = DataStoreSettingsRepository(openDataStore(), writes)
+        settings.setThemeMode(ThemeMode.LIGHT)
+        runBlocking { settings.awaitLoaded() }
+        assertEquals(ThemeMode.LIGHT, settings.themeMode.value)
     }
 
     @Test
