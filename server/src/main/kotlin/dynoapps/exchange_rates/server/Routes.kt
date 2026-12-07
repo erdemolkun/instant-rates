@@ -51,11 +51,12 @@ fun Application.ratesApi(poller: RatesPoller, clock: () -> Long = System::curren
         get("/health") {
             val now = clock()
             val events = poller.latest.value.events
+            val lastSuccess = poller.lastSuccess.value
             val failures = poller.failures.value
             val sources = poller.sourceTypes.map { source ->
                 SourceHealth(
                     source = source.name,
-                    ageSeconds = events[source]?.let { (now - it.fetchTime) / 1000 },
+                    ageSeconds = lastSuccess[source]?.let { (now - it) / 1000 },
                     lastError = failures[source]?.message,
                 )
             }

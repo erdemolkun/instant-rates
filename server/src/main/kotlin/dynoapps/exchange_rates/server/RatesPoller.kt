@@ -19,7 +19,11 @@ import org.slf4j.LoggerFactory
 /** A source's latest failed fetch: what went wrong and when (epoch milliseconds). */
 data class SourceFailure(val message: String, val at: Long)
 
-/** The latest fetch of every source, and [version], which changes whenever they do. */
+/**
+ * The latest rates of every source, and [version], which changes only when a source's rates do.
+ * An event's fetch time is when its rates were first fetched, so a fetch that returns the same
+ * rates changes nothing and clients asking with the current version get a 304.
+ */
 data class LatestRates(val events: Map<SourceType, RatesEvent>, val version: Long)
 
 /**
@@ -39,6 +43,11 @@ class RatesPoller(
     private val _failures = MutableStateFlow<Map<SourceType, SourceFailure>>(emptyMap())
     val failures: StateFlow<Map<SourceType, SourceFailure>> = _failures.asStateFlow()
 
+    private val _lastSuccess = MutableStateFlow<Map<SourceType, Long>>(emptyMap())
+
+    /** When each source last fetched successfully (epoch milliseconds), changed rates or not. */
+    val lastSuccess: StateFlow<Map<SourceType, Long>> = _lastSuccess.asStateFlow()
+
     /** The sources this poller polls. */
     val sourceTypes: List<SourceType> get() = sources.map { it.source }
 
@@ -50,7 +59,12 @@ class RatesPoller(
         while (true) {
             val next = try {
                 val rates = source.fetch()
-                _latest.update { LatestRates(it.events + (source.source to RatesEvent(rates, source.source, clock())), it.version + 1) }
+                val now = clock()
+                _latest.update {
+                    if (it.events[source.source]?.rates == rates) it
+                    else LatestRates(it.events + (source.source to RatesEvent(rates, source.source, now)), it.version + 1)
+                }
+                _lastSuccess.update { it + (source.source to now) }
                 _failures.update { it - source.source }
                 failuresInARow = 0
                 interval(source.source)

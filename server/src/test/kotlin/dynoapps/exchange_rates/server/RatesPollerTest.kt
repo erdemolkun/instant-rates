@@ -19,14 +19,15 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class RatesPollerTest {
 
-    /** Returns [value] (then 1 more each fetch), or fails while [failing]. */
+    /** Returns [value] (then 1 more each fetch, unless [frozen]), or fails while [failing]. */
     private class FakeSource(override val source: SourceType, var value: Float = 41f) : RateSource {
         var fetches = 0
         var failing = false
+        var frozen = false
         override suspend fun fetch(): List<Rate> {
             fetches++
             if (failing) throw IOException("offline")
-            return listOf(AvgRate(RateType.USD, value++))
+            return listOf(AvgRate(RateType.USD, if (frozen) value else value++))
         }
     }
 
@@ -72,5 +73,26 @@ class RatesPollerTest {
         advanceTimeBy(80.seconds)
         runCurrent()
         assertTrue(poller.failures.value.isEmpty())
+    }
+
+    @Test
+    fun unchangedRates_keepTheVersion_butCountAsASuccess() = runTest {
+        val source = FakeSource(SourceType.ALTININ).apply { frozen = true }
+        val poller = RatesPoller(listOf(source), interval = { 10.seconds }) { testScheduler.currentTime }
+        poller.start(backgroundScope)
+        runCurrent()
+        val first = poller.latest.value
+
+        advanceTimeBy(30.seconds)
+        runCurrent()
+
+        assertEquals(4, source.fetches)
+        assertEquals(first, poller.latest.value)
+        assertEquals(30_000L, poller.lastSuccess.value[SourceType.ALTININ])
+
+        source.value = 42f
+        advanceTimeBy(10.seconds)
+        runCurrent()
+        assertEquals(first.version + 1, poller.latest.value.version)
     }
 }
