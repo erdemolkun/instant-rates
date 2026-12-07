@@ -26,8 +26,8 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v5
 
-      - name: Unit tests with coverage
-        run: ./gradlew createDebugUnitTestCoverageReport
+      - name: Unit tests with coverage, core and server tests
+        run: ./gradlew createDebugUnitTestCoverageReport :core:test :server:test
 
       - name: Coverage summary
         if: always()

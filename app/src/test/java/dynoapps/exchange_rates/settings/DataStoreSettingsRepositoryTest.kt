@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import dynoapps.exchange_rates.BuildConfig
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -84,6 +85,16 @@ class DataStoreSettingsRepositoryTest {
         assertNull(settings.pollingIntervalMillis.value)
         assertTrue(settings.alarmsEnabled.value)
         assertEquals(ThemeMode.SYSTEM, settings.themeMode.value)
+        assertEquals(RatesServerSetting(enabled = false, url = BuildConfig.RATES_SERVER_URL), settings.ratesServer.value)
+    }
+
+    @Test
+    fun theRatesServerSetting_survivesARestart() {
+        val server = RatesServerSetting(enabled = true, url = "https://rates.example.com/")
+        repository().setRatesServer(server)
+        awaitWrites()
+
+        assertEquals(server, repository().ratesServer.value)
     }
 
     @Test

@@ -114,11 +114,16 @@ android {
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = buildVersionCode()
         versionName = buildVersionName()
+        // The rates server the setting starts with; the user can change it. None until one is
+        // deployed.
+        buildConfigField("String", "RATES_SERVER_URL", "\"\"")
     }
 
     buildTypes {
         getByName("debug") {
             versionNameSuffix = " Debug"
+            // The rates server on the computer running the emulator (./gradlew :server:run).
+            buildConfigField("String", "RATES_SERVER_URL", "\"http://10.0.2.2:8080/\"")
             applicationIdSuffix = ".debug"
             signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = false
@@ -202,6 +207,7 @@ base {
 }
 
 dependencies {
+    implementation(project(":core"))
     implementation(libs.androidx.activity)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
@@ -227,7 +233,6 @@ dependencies {
 
     implementation(libs.timber)
 
-    implementation(libs.jsoup)
     implementation(libs.vico.compose.m3)
 
     implementation(libs.androidx.datastore.preferences)
@@ -241,8 +246,6 @@ dependencies {
     debugImplementation(libs.leakcanary)
 
     testImplementation(libs.junit)
-    // org.json ships with Android; JVM unit tests need a real implementation of it.
-    testImplementation(libs.org.json)
     testImplementation(libs.kotlinx.coroutines.test)
 
     androidTestImplementation(libs.androidx.test.runner)

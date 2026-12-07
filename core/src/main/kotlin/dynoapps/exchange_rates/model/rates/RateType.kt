@@ -1,8 +1,5 @@
 package dynoapps.exchange_rates.model.rates
 
-import androidx.annotation.DrawableRes
-import dynoapps.exchange_rates.R
-
 /**
  * What a rate measures. [id] is stored in alarms, so it never changes; the ids are the numbers of the
  * old `IRate` constants (0, "unknown", is no type: converters skip what they don't recognise).
@@ -31,17 +28,6 @@ enum class RateType(val id: Int) {
             EUR -> "EUR"
             EUR_USD -> "EUR_USD"
             ONS -> "ONS"
-            ONS_TRY -> null
-        }
-
-    /** The icon of this rate type, or null if it has none. */
-    @get:DrawableRes
-    val icon: Int?
-        get() = when (this) {
-            EUR -> R.drawable.ic_euro
-            ONS -> R.drawable.ic_gold
-            USD -> R.drawable.ic_dollar
-            EUR_USD -> R.drawable.ic_exchange_eur_usd
             ONS_TRY -> null
         }
 

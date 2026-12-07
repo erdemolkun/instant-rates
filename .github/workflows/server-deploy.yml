@@ -1,0 +1,97 @@
+name: Deploy server
+
+# Builds the rates server and deploys it to Cloud Run. Runs when server code reaches develop, or
+# from the Actions tab. Needs the repository variables that server/deploy/setup-gcp.sh prints;
+# without them the job is skipped.
+on:
+  push:
+    branches: [ develop ]
+    paths:
+      - 'server/**'
+      - 'core/**'
+      - 'gradle/**'
+      - '*.gradle.kts'
+      - '.github/workflows/server-deploy.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: server-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write  # to sign in to Google Cloud without a stored key
+
+env:
+  REGION: europe-west1
+  SERVICE: rates
+
+jobs:
+  deploy:
+    if: vars.GCP_PROJECT_ID != ''
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Test and build the server
+        run: ./gradlew :core:test :server:test :server:installDist
+
+      - name: Sign in to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - name: Set up gcloud
+        uses: google-github-actions/setup-gcloud@v3
+
+      - name: Build and push the image
+        run: |
+          IMAGE="$REGION-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/rates/server:${{ github.sha }}"
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker build -t "$IMAGE" server
+          docker push "$IMAGE"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+
+      # One instance at most: the cache lives in memory, and it caps the cost. It scales to zero
+      # when idle; startup CPU boost shortens the cold start.
+      - name: Deploy to Cloud Run
+        run: |
+          gcloud run deploy "$SERVICE" \
+            --image "$IMAGE" \
+            --region "$REGION" \
+            --service-account "rates-server@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com" \
+            --allow-unauthenticated \
+            --min-instances 0 \
+            --max-instances 1 \
+            --concurrency 80 \
+            --cpu 1 \
+            --memory 512Mi \
+            --cpu-boost \
+            --timeout 30s \
+            --quiet
+
+      - name: Check the deployed server
+        run: |
+          URL=$(gcloud run services describe "$SERVICE" --region "$REGION" --format 'value(status.url)')
+          curl -fsS --retry 3 --retry-all-errors --max-time 30 "$URL/health" | tee health.json
+          {
+            echo "### Rates server deployed"
+            echo ""
+            echo "$URL"
+            echo ""
+            echo '```json'
+            cat health.json
+            echo ""
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -53,28 +53,6 @@ class AlarmEntity {
     }
 }
 
-/**
- * A price alarm: it fires when the [rateType] from [source] crosses [value], upwards if [isAbove],
- * downwards otherwise. [valueType] picks buy or sell for buy/sell sources (sell when null).
- */
-data class Alarm(
-    val id: Long = 0,
-    val value: Float,
-    val isAbove: Boolean,
-    val source: SourceType,
-    val rateType: RateType,
-    val valueType: ValueType? = null,
-    val isEnabled: Boolean = true,
-) {
-    /** Identifies the alarm's notification: one per rate type and source. */
-    val notificationId: Int
-        get() = rateType.id * 100 + source.id
-
-    companion object {
-        /** By source, then rate type, then value. */
-        val COMPARATOR: Comparator<Alarm> = compareBy<Alarm>({ it.source.id }, { it.rateType.id }).thenBy { it.value }
-    }
-}
 
 /** The alarm, or null if it has no value or refers to a removed source or rate type. */
 fun AlarmEntity.toAlarm(): Alarm? = Alarm(

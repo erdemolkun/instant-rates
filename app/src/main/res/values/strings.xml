@@ -53,4 +53,9 @@
     <string name="not_now">Not now</string>
     <string name="alarm_notifications_off">Notifications are off for this app, so your alarms can\'t alert you and rates aren\'t checked in the background.</string>
     <string name="turn_on">Turn on</string>
+    <string name="rates_server">Rates server</string>
+    <string name="rates_server_use">Get rates from the server</string>
+    <string name="rates_server_summary">One server fetches the sources for every phone. Off: the app fetches each source itself.</string>
+    <string name="rates_server_url">Server address</string>
+    <string name="rates_server_url_invalid">Enter an address starting with https:// (http:// only for this computer in debug builds)</string>
 </resources>

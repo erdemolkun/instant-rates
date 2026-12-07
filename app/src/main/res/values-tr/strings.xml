@@ -51,4 +51,9 @@
     <string name="not_now">Şimdi değil</string>
     <string name="alarm_notifications_off">Bu uygulama için bildirimler kapalı; alarmlarınız sizi uyaramaz ve kurlar arka planda kontrol edilmez.</string>
     <string name="turn_on">Aç</string>
+    <string name="rates_server">Kur sunucusu</string>
+    <string name="rates_server_use">Kurları sunucudan al</string>
+    <string name="rates_server_summary">Kaynakları tüm telefonlar için tek bir sunucu çeker. Kapalıyken uygulama her kaynağı kendisi çeker.</string>
+    <string name="rates_server_url">Sunucu adresi</string>
+    <string name="rates_server_url_invalid">https:// ile başlayan bir adres girin (http:// yalnızca debug sürümlerde bu bilgisayar için)</string>
 </resources>

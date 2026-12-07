@@ -33,4 +33,9 @@ interface SettingsRepository {
     fun setAlarmsEnabled(enabled: Boolean)
 
     fun setThemeMode(mode: ThemeMode)
+
+    /** Whether rates come from the rates server instead of the sources' sites, and its URL. */
+    val ratesServer: StateFlow<RatesServerSetting>
+
+    fun setRatesServer(setting: RatesServerSetting)
 }
