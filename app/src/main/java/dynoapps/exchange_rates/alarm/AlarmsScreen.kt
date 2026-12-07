@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FloatingActionButton
@@ -25,6 +26,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,6 +54,7 @@ private val BelowColor = Color(0xFFFF4444)
 
 /** Test tags for [AlarmsScreen]. */
 object AlarmsScreenTags {
+    const val NOTIFICATIONS_OFF = "alarms_notifications_off"
     const val MASTER_SWITCH = "alarms_master_switch"
     const val LIST = "alarms_list"
     const val EMPTY = "alarms_empty"
@@ -73,6 +76,8 @@ fun AlarmsScreen(
     onDelete: (id: Long) -> Unit,
     onAdd: () -> Unit,
     onBack: () -> Unit,
+    notificationsOff: Boolean = false,
+    onTurnOnNotifications: () -> Unit = {},
 ) {
     Scaffold(
         topBar = {
@@ -135,6 +140,11 @@ fun AlarmsScreen(
                     bottom = padding.calculateBottomPadding() + 88.dp,
                 ),
             ) {
+                if (notificationsOff) {
+                    item(key = "notifications_off", contentType = "notice") {
+                        NotificationsOffNotice(onTurnOnNotifications)
+                    }
+                }
                 items(items, key = { it.id }, contentType = { "alarm" }) { item ->
                     AlarmItem(
                         item = item,
@@ -229,6 +239,33 @@ private val previewItems = listOf(
     AlarmItemState(1, isAbove = true, value = "50.30 TL", rateIcon = R.drawable.ic_dollar, sourceName = "Altın.in", sourceColor = 0xFFF1C15A.toInt(), isEnabled = true),
     AlarmItemState(2, isAbove = false, value = "55.10 TL", rateIcon = R.drawable.ic_euro, sourceName = "Bloomberg HT", sourceColor = 0xFF39466A.toInt(), isEnabled = false),
 )
+
+/** Tells the user why alarms can't alert them, with a way to turn notifications on. */
+@Composable
+private fun NotificationsOffNotice(onTurnOn: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .testTag(AlarmsScreenTags.NOTIFICATIONS_OFF),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer,
+            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        ),
+    ) {
+        Column(modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 4.dp)) {
+            Text(stringResource(R.string.alarm_notifications_off), fontSize = 15.sp)
+            TextButton(
+                onClick = onTurnOn,
+                modifier = Modifier.align(Alignment.End),
+                // The accent colour is hard to read on the error container.
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onErrorContainer),
+            ) {
+                Text(stringResource(R.string.turn_on))
+            }
+        }
+    }
+}
 
 @Preview
 @Composable

@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dynoapps.exchange_rates.R
@@ -99,5 +100,30 @@ class AlarmsScreenTest {
         composeRule.onNodeWithTag(AlarmsScreenTags.MASTER_SWITCH).performClick()
 
         assertEquals(false, reported)
+    }
+
+    @Test
+    fun withNotificationsOff_explainsAndOffersToTurnThemOn() {
+        var turnOnClicks = 0
+        composeRule.setContent {
+            RatesTheme {
+                AlarmsScreen(
+                    items = listOf(item(1)),
+                    alarmsEnabled = true,
+                    onAlarmsEnabledChange = {},
+                    onAlarmEnabledChange = { _, _ -> },
+                    onDelete = {},
+                    onAdd = {},
+                    onBack = {},
+                    notificationsOff = true,
+                    onTurnOnNotifications = { turnOnClicks++ },
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag(AlarmsScreenTags.NOTIFICATIONS_OFF).assertIsDisplayed()
+        composeRule.onNodeWithText("Turn on").performClick()
+
+        assertEquals(1, turnOnClicks)
     }
 }

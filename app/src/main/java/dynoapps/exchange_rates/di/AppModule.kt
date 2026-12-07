@@ -16,8 +16,10 @@ import dynoapps.exchange_rates.AppDatabase
 import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.ValueLabels
 import dynoapps.exchange_rates.alarm.AlarmDao
+import dynoapps.exchange_rates.alarm.AlarmNotificationAccess
 import dynoapps.exchange_rates.alarm.AlarmNotifier
 import dynoapps.exchange_rates.alarm.AlarmsRepository
+import dynoapps.exchange_rates.alarm.DefaultAlarmNotificationAccess
 import dynoapps.exchange_rates.alarm.NotificationAlarmNotifier
 import dynoapps.exchange_rates.alarm.RoomAlarmsRepository
 import dynoapps.exchange_rates.data.DefaultSourcesRepository
@@ -26,8 +28,8 @@ import dynoapps.exchange_rates.data.RatesRepository
 import dynoapps.exchange_rates.data.SourcesRepository
 import dynoapps.exchange_rates.settings.DataStoreSettingsRepository
 import dynoapps.exchange_rates.settings.SettingsRepository
-import dynoapps.exchange_rates.time.PollingIntervals
 import dynoapps.exchange_rates.time.PollingIntervalManager
+import dynoapps.exchange_rates.time.PollingIntervals
 import dynoapps.exchange_rates.util.DefaultRateFormatter
 import dynoapps.exchange_rates.util.RateFormatter
 import javax.inject.Singleton
@@ -51,6 +53,9 @@ abstract class AppModule {
 
     @Binds
     abstract fun alarmNotifier(impl: NotificationAlarmNotifier): AlarmNotifier
+
+    @Binds
+    abstract fun alarmNotificationAccess(impl: DefaultAlarmNotificationAccess): AlarmNotificationAccess
 
     @Binds
     abstract fun settingsRepository(impl: DataStoreSettingsRepository): SettingsRepository

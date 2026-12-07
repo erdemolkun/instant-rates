@@ -47,7 +47,11 @@ class AlarmsViewModel @Inject constructor(
     private val sourcesRepository: SourcesRepository,
     @ApplicationScope private val applicationScope: CoroutineScope,
     private val formatter: RateFormatter,
+    private val notificationAccess: AlarmNotificationAccess,
 ) : ViewModel() {
+
+    /** Whether a fired alarm can show its notification; check again when the screen resumes. */
+    fun canNotify(): Boolean = notificationAccess.canNotify()
 
     val uiState: StateFlow<AlarmsUiState> =
         combine(repository.alarms, repository.alarmsEnabled, ::toUiState)

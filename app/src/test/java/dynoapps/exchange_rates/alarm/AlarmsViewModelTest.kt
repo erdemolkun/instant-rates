@@ -53,6 +53,7 @@ class AlarmsViewModelTest {
             NoSources,
             CoroutineScope(UnconfinedTestDispatcher(testScheduler)),
             formatter = { value, _ -> value.toString() },
+            notificationAccess = { true },
         )
         // A screen collecting the state keeps it updated.
         viewModel.uiState.launchIn(backgroundScope)

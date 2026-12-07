@@ -65,8 +65,8 @@ private val alarms = listOf(
 )
 
 @Composable
-private fun Alarms(items: List<AlarmItemState> = alarms, enabled: Boolean = true) = RatesTheme {
-    AlarmsScreen(items, enabled, {}, { _, _ -> }, {}, {}, {})
+private fun Alarms(items: List<AlarmItemState> = alarms, enabled: Boolean = true, notificationsOff: Boolean = false) = RatesTheme {
+    AlarmsScreen(items, enabled, {}, { _, _ -> }, {}, {}, {}, notificationsOff = notificationsOff)
 }
 
 @PreviewTest
@@ -88,6 +88,12 @@ fun AlarmsScreenEmpty() = Alarms(items = emptyList())
 @ScreenVariants
 @Composable
 fun AlarmsScreenSwitchedOff() = Alarms(enabled = false)
+
+/** With notifications off, a notice explains why alarms can't alert. */
+@PreviewTest
+@ScreenVariants
+@Composable
+fun AlarmsScreenNotificationsOff() = Alarms(notificationsOff = true)
 
 @Composable
 private fun Chart() = RatesTheme {

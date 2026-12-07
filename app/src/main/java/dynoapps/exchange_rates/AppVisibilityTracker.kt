@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.core.content.ContextCompat
+import dynoapps.exchange_rates.alarm.AlarmNotificationAccess
 import dynoapps.exchange_rates.alarm.AlarmsRepository
 import dynoapps.exchange_rates.data.PollingMode
 import dynoapps.exchange_rates.data.RatesRepository
@@ -26,6 +27,7 @@ import timber.log.Timber
 class AppVisibilityTracker @Inject constructor(
     private val ratesRepository: RatesRepository,
     private val alarmsRepository: AlarmsRepository,
+    private val notificationAccess: AlarmNotificationAccess,
     private val intervals: PollingIntervalManager,
 ) : Application.ActivityLifecycleCallbacks {
 
@@ -49,6 +51,13 @@ class AppVisibilityTracker @Inject constructor(
 
     private fun onAppBackground(context: Context) {
         if (!alarmsRepository.hasAnyActive()) {
+            ratesRepository.setPollingMode(PollingMode.Stopped)
+            return
+        }
+        // A fired alarm couldn't alert the user, so background polling would be for nothing. The
+        // alarms screen tells the user why.
+        if (!notificationAccess.canNotify()) {
+            Timber.tag(TAG).i("Alarm notifications are off: not polling in the background")
             ratesRepository.setPollingMode(PollingMode.Stopped)
             return
         }

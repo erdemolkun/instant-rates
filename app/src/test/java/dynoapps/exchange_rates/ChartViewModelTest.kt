@@ -1,5 +1,6 @@
 package dynoapps.exchange_rates
 
+import androidx.lifecycle.viewModelScope
 import dynoapps.exchange_rates.TestData.FakeIntervals
 import dynoapps.exchange_rates.TestData.FakeRatesRepository
 import dynoapps.exchange_rates.TestData.FakeSourcesRepository
@@ -12,6 +13,7 @@ import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.navigation.Chart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -28,8 +30,14 @@ class ChartViewModelTest {
         Dispatchers.setMain(UnconfinedTestDispatcher())
     }
 
+    /** Every view model a test made, so their coroutines end with the test. */
+    private val viewModels = mutableListOf<ChartViewModel>()
+
     @After
     fun tearDown() {
+        // Like a cleared view model: otherwise a chart model update could resume on Dispatchers.Main
+        // after resetMain and fail whichever test runs next.
+        viewModels.forEach { it.viewModelScope.cancel() }
         Dispatchers.resetMain()
     }
 
@@ -40,6 +48,7 @@ class ChartViewModelTest {
 
     private fun viewModel(rateType: RateType = RateType.USD) =
         ChartViewModel(rates, sources, FakeIntervals(), ValueLabels(sell = "Sell", buy = "Buy"), Chart(rateType))
+            .also { viewModels += it }
 
     private fun ChartViewModel.values() = chartState.value.series.associate { it.name to it.points.map { p -> p.value } }
 

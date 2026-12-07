@@ -51,4 +51,6 @@
     <string name="continue_text">Continue</string>
     <string name="open_settings">Open settings</string>
     <string name="not_now">Not now</string>
+    <string name="alarm_notifications_off">Notifications are off for this app, so your alarms can\'t alert you and rates aren\'t checked in the background.</string>
+    <string name="turn_on">Turn on</string>
 </resources>

@@ -1,14 +1,19 @@
 package dynoapps.exchange_rates.navigation
 
+import android.content.Intent
+import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -192,6 +197,13 @@ private fun ChartRoute(route: Chart, onBack: () -> Unit) {
 private fun AlarmsRoute(onBack: () -> Unit, onAlarmAdded: () -> Unit, viewModel: AlarmsViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var addAlarm by rememberSaveable(stateSaver = AddAlarmRequest.Saver) { mutableStateOf<AddAlarmRequest?>(null) }
+    // Checked again on resume: the user may have just turned notifications on in the settings.
+    var canNotify by remember { mutableStateOf(viewModel.canNotify()) }
+    LifecycleResumeEffect(viewModel) {
+        canNotify = viewModel.canNotify()
+        onPauseOrDispose {}
+    }
+    val context = LocalContext.current
     AlarmsScreen(
         items = state.items,
         alarmsEnabled = state.alarmsEnabled,
@@ -201,6 +213,12 @@ private fun AlarmsRoute(onBack: () -> Unit, onAlarmAdded: () -> Unit, viewModel:
         // A saved alarm arrives through the repository, so nothing else to do on save.
         onAdd = { addAlarm = AddAlarmRequest() },
         onBack = onBack,
+        notificationsOff = !canNotify && state.items.isNotEmpty(),
+        onTurnOnNotifications = {
+            context.startActivity(
+                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+            )
+        },
     )
     addAlarm?.let { request ->
         AddAlarmHost(request = request, onClose = { addAlarm = null }, onAdded = onAlarmAdded)
