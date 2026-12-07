@@ -10,6 +10,7 @@ import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.data.SourcesRepository
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.model.rates.ValueType
+import dynoapps.exchange_rates.settings.RatesServerSetting
 import dynoapps.exchange_rates.settings.SettingsRepository
 import dynoapps.exchange_rates.settings.ThemeMode
 import kotlinx.coroutines.CoroutineScope
@@ -101,5 +102,7 @@ class AlarmDatabaseTest {
         override fun setPollingIntervalMillis(millis: Long) = Unit
         override fun setAlarmsEnabled(enabled: Boolean) = Unit
         override fun setThemeMode(mode: ThemeMode) = Unit
+        override val ratesServer = MutableStateFlow(RatesServerSetting(enabled = false, url = ""))
+        override fun setRatesServer(setting: RatesServerSetting) = Unit
     }
 }

@@ -29,12 +29,14 @@ import dynoapps.exchange_rates.LandingViewModel
 import dynoapps.exchange_rates.NavigationBottomSheet
 import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.RateChart
+import dynoapps.exchange_rates.RatesServerDialog
 import dynoapps.exchange_rates.ThemeDialog
 import dynoapps.exchange_rates.alarm.AddAlarmHost
 import dynoapps.exchange_rates.alarm.AddAlarmRequest
 import dynoapps.exchange_rates.alarm.AlarmsScreen
 import dynoapps.exchange_rates.alarm.AlarmsViewModel
 import dynoapps.exchange_rates.model.rates.RateType
+import dynoapps.exchange_rates.settings.RatesServerSetting
 import dynoapps.exchange_rates.settings.ThemeMode
 import dynoapps.exchange_rates.ui.compose.PickerDialog
 import dynoapps.exchange_rates.ui.compose.PickerDialogs
@@ -50,6 +52,8 @@ fun AppNavigation(
     backStack: NavBackStack<NavKey>,
     themeMode: ThemeMode,
     onThemeSelected: (ThemeMode) -> Unit,
+    ratesServer: RatesServerSetting,
+    onRatesServerChanged: (RatesServerSetting) -> Unit,
     onAlarmAdded: () -> Unit,
 ) {
     val pop: () -> Unit = { backStack.removeLastOrNull() }
@@ -66,6 +70,8 @@ fun AppNavigation(
                     navigate = { route -> backStack.add(route) },
                     themeMode = themeMode,
                     onThemeSelected = onThemeSelected,
+                    ratesServer = ratesServer,
+                    onRatesServerChanged = onRatesServerChanged,
                     onAlarmAdded = onAlarmAdded,
                 )
             }
@@ -75,12 +81,17 @@ fun AppNavigation(
     )
 }
 
-/** The live rates, with the pickers, the navigation sheet and the add-alarm and theme dialogs. */
+/**
+ * The live rates, with the pickers, the navigation sheet and the add-alarm, theme and rates server
+ * dialogs.
+ */
 @Composable
 private fun LandingRoute(
     navigate: (NavKey) -> Unit,
     themeMode: ThemeMode,
     onThemeSelected: (ThemeMode) -> Unit,
+    ratesServer: RatesServerSetting,
+    onRatesServerChanged: (RatesServerSetting) -> Unit,
     onAlarmAdded: () -> Unit,
     viewModel: LandingViewModel = hiltViewModel(),
 ) {
@@ -88,6 +99,7 @@ private fun LandingRoute(
     var openPicker by rememberSaveable { mutableStateOf<PickerDialog?>(null) }
     var showMenu by rememberSaveable { mutableStateOf(false) }
     var showTheme by rememberSaveable { mutableStateOf(false) }
+    var showRatesServer by rememberSaveable { mutableStateOf(false) }
     var addAlarm by rememberSaveable(stateSaver = AddAlarmRequest.Saver) { mutableStateOf<AddAlarmRequest?>(null) }
     // Only while resumed: a second tap during the transition doesn't open the screen twice.
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -128,11 +140,15 @@ private fun LandingRoute(
             onChartSelected = openChart,
             onAlarmsSelected = { if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) navigate(Alarms) },
             onThemeSelected = { showTheme = true },
+            onRatesServerSelected = { showRatesServer = true },
             onDismiss = { showMenu = false },
         )
     }
     if (showTheme) {
         ThemeDialog(selected = themeMode, onSelect = onThemeSelected, onDismiss = { showTheme = false })
+    }
+    if (showRatesServer) {
+        RatesServerDialog(current = ratesServer, onSave = onRatesServerChanged, onDismiss = { showRatesServer = false })
     }
     addAlarm?.let { request ->
         AddAlarmHost(request = request, onClose = { addAlarm = null }, onAdded = onAlarmAdded)

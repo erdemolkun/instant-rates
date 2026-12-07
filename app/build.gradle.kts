@@ -114,11 +114,16 @@ android {
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = buildVersionCode()
         versionName = buildVersionName()
+        // The rates server the setting starts with; the user can change it. None until one is
+        // deployed.
+        buildConfigField("String", "RATES_SERVER_URL", "\"\"")
     }
 
     buildTypes {
         getByName("debug") {
             versionNameSuffix = " Debug"
+            // The rates server on the computer running the emulator (./gradlew :server:run).
+            buildConfigField("String", "RATES_SERVER_URL", "\"http://10.0.2.2:8080/\"")
             applicationIdSuffix = ".debug"
             signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = false

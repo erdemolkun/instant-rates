@@ -5,6 +5,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import dynoapps.exchange_rates.api.RatesServerClient
 import dynoapps.exchange_rates.network.BigparaService
 import dynoapps.exchange_rates.network.BloombergService
 import dynoapps.exchange_rates.network.RateServiceFactory
@@ -15,7 +16,10 @@ import dynoapps.exchange_rates.network.YorumlarService
 import javax.inject.Singleton
 import okhttp3.OkHttpClient
 
-/** The HTTP client and one Retrofit service per rate source, made by the shared [RateServiceFactory]. */
+/**
+ * The HTTP client, one Retrofit service per rate source, made by the shared [RateServiceFactory], and
+ * the rates server client.
+ */
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
@@ -30,6 +34,11 @@ object NetworkModule {
     @Singleton
     fun rateServiceFactory(client: Lazy<OkHttpClient>): RateServiceFactory =
         RateServiceFactory { request -> client.get().newCall(request) }
+
+    @Provides
+    @Singleton
+    fun ratesServerClient(client: Lazy<OkHttpClient>): RatesServerClient =
+        RatesServerClient({ request -> client.get().newCall(request) })
 
     @Provides
     @Singleton

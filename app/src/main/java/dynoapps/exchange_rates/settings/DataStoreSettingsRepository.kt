@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import dynoapps.exchange_rates.BuildConfig
 import dynoapps.exchange_rates.di.ApplicationScope
 import java.io.IOException
 import javax.inject.Inject
@@ -46,6 +47,9 @@ class DataStoreSettingsRepository @Inject constructor(
     private val _themeMode = MutableStateFlow(DEFAULT_THEME_MODE)
     override val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
 
+    private val _ratesServer = MutableStateFlow(DEFAULT_RATES_SERVER)
+    override val ratesServer: StateFlow<RatesServerSetting> = _ratesServer.asStateFlow()
+
     private val loaded = MutableStateFlow(false)
 
     override val isLoaded: Boolean
@@ -66,6 +70,13 @@ class DataStoreSettingsRepository @Inject constructor(
             _themeMode.compareAndSet(
                 DEFAULT_THEME_MODE,
                 saved[THEME_MODE]?.let { name -> ThemeMode.entries.firstOrNull { it.name == name } } ?: DEFAULT_THEME_MODE,
+            )
+            _ratesServer.compareAndSet(
+                DEFAULT_RATES_SERVER,
+                RatesServerSetting(
+                    enabled = saved[RATES_SERVER_ENABLED] ?: DEFAULT_RATES_SERVER.enabled,
+                    url = saved[RATES_SERVER_URL] ?: DEFAULT_RATES_SERVER.url,
+                ),
             )
             loaded.value = true
         }
@@ -95,6 +106,12 @@ class DataStoreSettingsRepository @Inject constructor(
         save(THEME_MODE, mode.name)
     }
 
+    override fun setRatesServer(setting: RatesServerSetting) {
+        _ratesServer.value = setting
+        save(RATES_SERVER_ENABLED, setting.enabled)
+        save(RATES_SERVER_URL, setting.url)
+    }
+
     private fun <T> save(key: Preferences.Key<T>, value: T) {
         // Undispatched, so edits reach the DataStore in the order the setters were called.
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
@@ -111,10 +128,15 @@ class DataStoreSettingsRepository @Inject constructor(
         private const val DEFAULT_ALARMS_ENABLED = true
         private val DEFAULT_THEME_MODE = ThemeMode.SYSTEM
 
+        /** Off, with the build's server: the computer running the emulator in debug builds. */
+        private val DEFAULT_RATES_SERVER = RatesServerSetting(enabled = false, url = BuildConfig.RATES_SERVER_URL)
+
         /** The SharedPreferences keys, which the DataStore migration keeps. */
         val SOURCES = stringPreferencesKey("SOURCES")
         val INTERVAL = longPreferencesKey("INTERVAL")
         val ALARMS_ENABLED = booleanPreferencesKey("ALARM_ENABLED")
         val THEME_MODE = stringPreferencesKey("THEME_MODE")
+        val RATES_SERVER_ENABLED = booleanPreferencesKey("RATES_SERVER_ENABLED")
+        val RATES_SERVER_URL = stringPreferencesKey("RATES_SERVER_URL")
     }
 }
