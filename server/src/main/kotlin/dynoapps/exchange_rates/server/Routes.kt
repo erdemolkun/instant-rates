@@ -26,16 +26,16 @@ data class SourceHealth(val source: String, val ageSeconds: Long?, val lastError
 @Serializable
 data class Health(val ok: Boolean, val sources: List<SourceHealth>)
 
-/** The HTTP API over [poller]'s rates. [clock] gives the time for the health check's ages. */
-fun Application.ratesApi(poller: RatesPoller, clock: () -> Long = System::currentTimeMillis) {
+/** The HTTP API over [rates]. [clock] gives the time for the health check's ages. */
+fun Application.ratesApi(rates: RatesCache, clock: () -> Long = System::currentTimeMillis) {
     install(ContentNegotiation) { json(RatesJson) }
     install(CallLogging)
 
     routing {
-        // The latest rates of every source. Clients send back the ETag in If-None-Match and get a
+        // The latest rates of every source, refreshing the ones that are due. Clients send back the ETag in If-None-Match and get a
         // body-less 304 while nothing changed; Cache-Control lets a CDN serve it for a few seconds.
         get("/v1/rates") {
-            val latest = poller.latest.value
+            val latest = rates.latest()
             val etag = "\"${latest.version}\""
             call.response.header(HttpHeaders.ETag, etag)
             call.response.header(HttpHeaders.CacheControl, "public, max-age=$MAX_AGE_SECONDS")
@@ -46,14 +46,15 @@ fun Application.ratesApi(poller: RatesPoller, clock: () -> Long = System::curren
             }
         }
 
-        // Healthy while at least one source has rates. Each source's age and last error show what
+        // Refreshes the sources that are due, like a client, so it checks they can be reached.
+        // Healthy while at least one source has rates; each source's age and last error show what
         // is failing.
         get("/health") {
             val now = clock()
-            val events = poller.latest.value.events
-            val lastSuccess = poller.lastSuccess.value
-            val failures = poller.failures.value
-            val sources = poller.sourceTypes.map { source ->
+            val events = rates.latest().events
+            val lastSuccess = rates.lastSuccess.value
+            val failures = rates.failures.value
+            val sources = rates.sourceTypes.map { source ->
                 SourceHealth(
                     source = source.name,
                     ageSeconds = lastSuccess[source]?.let { (now - it) / 1000 },

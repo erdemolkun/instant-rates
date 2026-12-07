@@ -14,7 +14,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals
@@ -30,17 +29,16 @@ class AppClientTest {
     @Test
     fun theAppClient_readsEverySourceFromTheServer_andGets304sAfterwards() = runBlocking {
         val scope = CoroutineScope(Job() + Dispatchers.Default)
-        val poller = RatesPoller(
+        val rates = RatesCache(
             listOf(
                 StaticSource(SourceType.TRUNCGIL, BuySellRate(RateType.EUR, buy = 48.1f, sell = 48.3f)),
                 StaticSource(SourceType.ALTININ, AvgRate(RateType.USD, 41.5f)),
             ),
-            interval = { 60.seconds },
+            freshFor = { 60.seconds },
+            scope = scope,
         )
-        poller.start(scope)
-        poller.latest.first { it.events.size == 2 }
 
-        val server = embeddedServer(Netty, port = 0) { ratesApi(poller) }.start()
+        val server = embeddedServer(Netty, port = 0) { ratesApi(rates) }.start()
         try {
             val port = server.engine.resolvedConnectors().first().port
             val codes = mutableListOf<Int>()

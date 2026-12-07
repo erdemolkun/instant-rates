@@ -19,12 +19,14 @@ import kotlinx.coroutines.SupervisorJob
 /**
  * Starts the rates server. Settings come from the environment:
  * - `PORT`: the HTTP port, 8080 by default;
- * - `POLL_INTERVAL_SECONDS`: how often market sources are fetched, 15 by default. TCMB publishes
- *   once a day, so it is fetched every 15 minutes.
+ * - `FRESH_FOR_SECONDS`: how old market rates may get before a request refetches them, 10 by
+ *   default. TCMB publishes once a day, so its rates are kept for 15 minutes.
+ *
+ * Sources are fetched only when a client asks, so the server can sleep while nobody does.
  */
 fun main() {
     val port = System.getenv("PORT")?.toIntOrNull() ?: 8080
-    val marketInterval = (System.getenv("POLL_INTERVAL_SECONDS")?.toLongOrNull() ?: 15).seconds
+    val marketFreshFor = (System.getenv("FRESH_FOR_SECONDS")?.toLongOrNull() ?: 10).seconds
 
     val services = RateServiceFactory(RateServiceFactory.httpClient())
     val sources = listOf(
@@ -35,8 +37,11 @@ fun main() {
         TruncgilRateSource(services.truncgil()),
         TcmbRateSource(services.tcmb()),
     )
-    val poller = RatesPoller(sources, interval = { if (it == SourceType.TCMB) 15.minutes else marketInterval })
-    poller.start(CoroutineScope(SupervisorJob() + Dispatchers.IO))
+    val rates = RatesCache(
+        sources,
+        freshFor = { if (it == SourceType.TCMB) 15.minutes else marketFreshFor },
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+    )
 
-    embeddedServer(Netty, port = port) { ratesApi(poller) }.start(wait = true)
+    embeddedServer(Netty, port = port) { ratesApi(rates) }.start(wait = true)
 }

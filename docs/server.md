@@ -1,0 +1,85 @@
+# Rates server
+
+A small server that fetches the rate sources for every phone, so the app makes one request
+instead of six. The app uses it when **Rates server** is switched on in its menu. Alarms stay in
+the app: it checks the rates it gets from the server and shows a local notification.
+
+## How it works
+
+- **Fetches on request.** Nothing runs on a timer. When a request arrives, the server refetches
+  the sources whose rates are older than 10 s (TCMB: 15 min), waits for them for up to 4 s and
+  answers. A slower source answers with its previous rates and catches up for a later request.
+  Requests arriving together share one fetch. An idle server does no work, so Cloud Run can shut
+  it down and it costs nothing.
+- **Failing sources** keep their last rates and are tried again after 20 s, then 40 s, and so on
+  up to 5 minutes.
+- The code is in `server/`. It shares the rate sources and their parsing with the app through
+  `core/`.
+
+## API
+
+| Request | Answer |
+|---|---|
+| `GET /v1/rates` | The latest rates of every source, as JSON. Sends an `ETag`, which changes only when a rate changes; a request with that value in `If-None-Match` gets an empty `304`. `Cache-Control: public, max-age=5`. |
+| `GET /health` | Each source's age in seconds and last error. `200` while at least one source has rates, else `503`. It fetches the sources that are due, like `/v1/rates`. |
+
+## Run it on your computer
+
+```
+./gradlew :server:run
+curl localhost:8080/v1/rates
+```
+
+`PORT` changes the port and `FRESH_FOR_SECONDS` the 10 s, e.g. `PORT=9000 ./gradlew :server:run`.
+
+The debug app's **Rates server** setting starts with `http://10.0.2.2:8080/`, which is this
+computer as the emulator sees it. On a phone connected with USB, run
+`adb reverse tcp:8080 tcp:8080` and use `http://localhost:8080/`. Release builds only accept
+`https` addresses.
+
+## Deploy to Google Cloud Run
+
+The **Deploy server** workflow (`.github/workflows/server-deploy.yml`) runs the server's tests,
+builds its image, pushes it to Artifact Registry and deploys it to Cloud Run in `europe-west1`
+(Belgium). It runs when server or core code reaches `develop`, or from the Actions tab, and is
+skipped until the setup below is done.
+
+### One-time setup (about 10 minutes)
+
+1. **Create a project.** In the [Google Cloud console](https://console.cloud.google.com), create a
+   project, e.g. `instant-rates`. Note its project ID.
+2. **Turn on billing** for it (Billing → Link a billing account). A card is needed, but the use
+   below stays within the free tier.
+3. **Run the setup script.** Open Cloud Shell (the `>_` button at the top of the console), then:
+   ```
+   git clone https://github.com/erdemolkun/instant-rates.git
+   cd instant-rates && git checkout claude/rates-server   # until it's merged
+   bash server/deploy/setup-gcp.sh YOUR_PROJECT_ID
+   ```
+   It enables the APIs, creates the image repository, two service accounts and a $1 budget alert,
+   and lets this repository's GitHub workflows deploy without any stored key (Workload Identity
+   Federation). It can be run again safely.
+4. **Add the variables in GitHub.** The script prints three values. In the repository, open
+   Settings → Secrets and variables → Actions → **Variables** and add `GCP_PROJECT_ID`,
+   `GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_SERVICE_ACCOUNT`. They aren't secrets.
+5. **Deploy.** Actions → Deploy server → Run workflow. The run's summary shows the server's
+   address, `https://rates-<project number>.europe-west1.run.app`, and its health.
+
+To use it in the app, put that address in the **Rates server** setting.
+
+### Cost
+
+Cloud Run's free tier each month is 2 million requests, 180,000 vCPU-seconds and 360,000
+GiB-seconds. The server is billed only while it answers a request, and is limited to one instance.
+A phone polling every 10 s all day makes about 260,000 requests a month, so the free tier covers
+about 7 phones polling around the clock; real use is far lighter. Beyond it, a million requests
+cost about $0.40. Artifact Registry keeps the 3 newest images, about 300 MB, within its free
+0.5 GB. The budget alert emails the billing account's admins at $0.50 and $1.
+
+### Things to know
+
+- **Cold start:** after a quiet period the first request starts the server (about 1 s) and fetches
+  the sources (about 3 s).
+- **The rate sites see Google's IP addresses.** If a site blocks them, `/health` shows that
+  source's error.
+- **Logs:** Cloud Run → `rates` → Logs in the console.

@@ -20,7 +20,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -40,21 +39,19 @@ class RatesApiTest {
         scope.cancel()
     }
 
-    /** A poller that has fetched both sources once. */
-    private fun poller(): RatesPoller = RatesPoller(
+    /** A cache of two sources, which fetches them on the first request. */
+    private fun rates(): RatesCache = RatesCache(
         listOf(
             StaticSource(SourceType.TRUNCGIL, BuySellRate(RateType.EUR, buy = 48.1f, sell = 48.3f)),
             StaticSource(SourceType.ALTININ, AvgRate(RateType.USD, 41.5f)),
         ),
-        interval = { 60.seconds },
-    ).also { poller ->
-        poller.start(scope)
-        runBlocking { poller.latest.first { it.events.size == 2 } }
-    }
+        freshFor = { 60.seconds },
+        scope = scope,
+    )
 
     @Test
     fun rates_areTheLatestOfEverySource_inSourceOrder() = testApplication {
-        application { ratesApi(poller()) }
+        application { ratesApi(rates()) }
 
         val response = client.get("/v1/rates")
 
@@ -67,7 +64,7 @@ class RatesApiTest {
 
     @Test
     fun rates_withTheCurrentETag_answerNotModified() = testApplication {
-        application { ratesApi(poller()) }
+        application { ratesApi(rates()) }
 
         val etag = client.get("/v1/rates").headers[HttpHeaders.ETag]!!
         val again = client.get("/v1/rates") { header(HttpHeaders.IfNoneMatch, etag) }
@@ -78,8 +75,9 @@ class RatesApiTest {
 
     @Test
     fun health_isOk_withEachSourcesAge() = testApplication {
-        val poller = poller()
-        application { ratesApi(poller) }
+        val rates = rates()
+        runBlocking { rates.latest() }
+        application { ratesApi(rates) }
 
         val response = client.get("/health")
 
@@ -90,7 +88,7 @@ class RatesApiTest {
 
     @Test
     fun health_isUnavailable_beforeAnyRates() = testApplication {
-        application { ratesApi(RatesPoller(emptyList(), interval = { 60.seconds })) }
+        application { ratesApi(RatesCache(emptyList(), freshFor = { 60.seconds }, scope = scope)) }
         assertEquals(HttpStatusCode.ServiceUnavailable, client.get("/health").status)
     }
 }
