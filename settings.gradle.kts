@@ -16,4 +16,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "instant-rates"
 include(":app")
+include(":core")
+include(":server")
 include(":baselineprofile")

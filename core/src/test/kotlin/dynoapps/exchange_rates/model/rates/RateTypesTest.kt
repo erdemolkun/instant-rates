@@ -1,6 +1,5 @@
 package dynoapps.exchange_rates.model.rates
 
-import dynoapps.exchange_rates.TestData
 import dynoapps.exchange_rates.data.SourceType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -11,20 +10,16 @@ class RateTypesTest {
 
     @Test
     fun rateOf_findsTheRateOfThatType() {
-        val usd = TestData.avgUsd(41.85f)
+        val usd = AvgRate(RateType.USD, 41.85f)
         assertEquals(usd, listOf(usd).rateOf(RateType.USD))
         assertNull(listOf<Rate>(usd).rateOf(RateType.EUR))
         assertNull((null as List<Rate>?).rateOf(RateType.USD))
     }
 
     @Test
-    fun onlyPickerRateTypesHaveCodesAndIcons() {
-        listOf(RateType.USD, RateType.EUR, RateType.EUR_USD, RateType.ONS).forEach {
-            assertNotNull("code of $it", it.code)
-            assertNotNull("icon of $it", it.icon)
-        }
+    fun onlyPickerRateTypesHaveCodes() {
+        listOf(RateType.USD, RateType.EUR, RateType.EUR_USD, RateType.ONS).forEach { assertNotNull("code of $it", it.code) }
         assertNull(RateType.ONS_TRY.code)
-        assertNull(RateType.ONS_TRY.icon)
     }
 
     @Test

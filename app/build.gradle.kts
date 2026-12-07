@@ -202,6 +202,7 @@ base {
 }
 
 dependencies {
+    implementation(project(":core"))
     implementation(libs.androidx.activity)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
@@ -227,7 +228,6 @@ dependencies {
 
     implementation(libs.timber)
 
-    implementation(libs.jsoup)
     implementation(libs.vico.compose.m3)
 
     implementation(libs.androidx.datastore.preferences)
@@ -241,8 +241,6 @@ dependencies {
     debugImplementation(libs.leakcanary)
 
     testImplementation(libs.junit)
-    // org.json ships with Android; JVM unit tests need a real implementation of it.
-    testImplementation(libs.org.json)
     testImplementation(libs.kotlinx.coroutines.test)
 
     androidTestImplementation(libs.androidx.test.runner)

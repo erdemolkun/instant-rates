@@ -1,5 +1,6 @@
 package dynoapps.exchange_rates.alarm
 
+import dynoapps.exchange_rates.model.rates.icon
 import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
 import androidx.lifecycle.ViewModel
