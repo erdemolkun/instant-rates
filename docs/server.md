@@ -27,7 +27,7 @@ Each client address may make 120 requests a minute; beyond that the server answe
 Requests` with a `Retry-After` header. The app polls at most every 3 s, about 20 requests a
 minute, so this leaves room for several phones sharing an address on mobile data. It caps what one
 caller can cost; it doesn't stop others from reading the rates. Firebase App Check is planned for
-that.
+that: `docs/plans/app-check.md`.
 
 ## Run it on your computer
 
