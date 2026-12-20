@@ -114,6 +114,9 @@ android {
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = buildVersionCode()
         versionName = buildVersionName()
+        // The rates server, where the app gets all its rates: the one deployed to Cloud Run
+        // (docs/server.md). Debug builds can change it in the menu, e.g. to a local server.
+        buildConfigField("String", "RATES_SERVER_URL", "\"https://rates-1019368434528.europe-west1.run.app/\"")
     }
 
     buildTypes {
@@ -201,7 +204,23 @@ base {
     archivesName.set(android.defaultConfig.versionName)
 }
 
+// Names each APK {variant}-{versionName}-{versionCode}.apk, e.g. release-0.5-50000.apk, leaving
+// out a build type's version name suffix such as " Debug". AGP's public variant API can't rename
+// outputs; VariantOutputImpl is internal but the usual way to.
+androidComponents {
+    onVariants { variant ->
+        variant.outputs.forEach { output ->
+            (output as com.android.build.api.variant.impl.VariantOutputImpl).outputFileName.set(
+                output.versionName.zip(output.versionCode) { name, code ->
+                    "${variant.name}-${name.substringBefore(' ')}-$code.apk"
+                },
+            )
+        }
+    }
+}
+
 dependencies {
+    implementation(project(":core"))
     implementation(libs.androidx.activity)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
@@ -227,7 +246,6 @@ dependencies {
 
     implementation(libs.timber)
 
-    implementation(libs.jsoup)
     implementation(libs.vico.compose.m3)
 
     implementation(libs.androidx.datastore.preferences)
@@ -241,8 +259,6 @@ dependencies {
     debugImplementation(libs.leakcanary)
 
     testImplementation(libs.junit)
-    // org.json ships with Android; JVM unit tests need a real implementation of it.
-    testImplementation(libs.org.json)
     testImplementation(libs.kotlinx.coroutines.test)
 
     androidTestImplementation(libs.androidx.test.runner)

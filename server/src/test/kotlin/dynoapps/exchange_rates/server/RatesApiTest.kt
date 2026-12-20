@@ -1,0 +1,119 @@
+package dynoapps.exchange_rates.server
+
+import dynoapps.exchange_rates.api.RatesJson
+import dynoapps.exchange_rates.api.RatesResponse
+import dynoapps.exchange_rates.api.toEvent
+import dynoapps.exchange_rates.data.SourceType
+import dynoapps.exchange_rates.model.rates.AvgRate
+import dynoapps.exchange_rates.model.rates.BuySellRate
+import dynoapps.exchange_rates.model.rates.Rate
+import dynoapps.exchange_rates.model.rates.RateType
+import dynoapps.exchange_rates.provider.RateSource
+import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.server.testing.testApplication
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class RatesApiTest {
+
+    private class StaticSource(
+        override val source: SourceType,
+        private val rate: Rate,
+        private val takes: Duration = Duration.ZERO,
+    ) : RateSource {
+        override suspend fun fetch(): List<Rate> {
+            delay(takes)
+            return listOf(rate)
+        }
+    }
+
+    private val scope = CoroutineScope(Job() + Dispatchers.Default)
+
+    @After
+    fun tearDown() {
+        scope.cancel()
+    }
+
+    /** A cache of two sources, which fetches them on the first request. */
+    private fun rates(): RatesCache = RatesCache(
+        listOf(
+            StaticSource(SourceType.TRUNCGIL, BuySellRate(RateType.EUR, buy = 48.1f, sell = 48.3f)),
+            StaticSource(SourceType.ALTININ, AvgRate(RateType.USD, 41.5f)),
+        ),
+        freshFor = { 60.seconds },
+        scope = scope,
+    )
+
+    @Test
+    fun rates_areTheLatestOfEverySource_inSourceOrder() = testApplication {
+        application { ratesApi(rates()) }
+
+        val response = client.get("/v1/rates")
+
+        assertEquals(HttpStatusCode.OK, response.status)
+        assertEquals("public, max-age=5", response.headers[HttpHeaders.CacheControl])
+        val events = RatesJson.decodeFromString(RatesResponse.serializer(), response.bodyAsText()).sources.map { it.toEvent()!! }
+        assertEquals(listOf(SourceType.ALTININ, SourceType.TRUNCGIL), events.map { it.source })
+        assertEquals(listOf(BuySellRate(RateType.EUR, buy = 48.1f, sell = 48.3f)), events[1].rates)
+    }
+
+    @Test
+    fun rates_withTheCurrentETag_answerNotModified() = testApplication {
+        application { ratesApi(rates()) }
+
+        val etag = client.get("/v1/rates").headers[HttpHeaders.ETag]!!
+        val again = client.get("/v1/rates") { header(HttpHeaders.IfNoneMatch, etag) }
+
+        assertEquals(HttpStatusCode.NotModified, again.status)
+        assertEquals("", again.bodyAsText())
+    }
+
+    @Test
+    fun health_fetchesTheSources_andShowsEachSourcesAge() = testApplication {
+        // Over a second, as on Cloud Run: an age read before the fetch would be -1.
+        val slow = StaticSource(SourceType.ALTININ, AvgRate(RateType.USD, 41.5f), takes = 1_500.milliseconds)
+        application { ratesApi(RatesCache(listOf(slow), freshFor = { 60.seconds }, scope = scope)) }
+
+        val response = client.get("/health")
+
+        assertEquals(HttpStatusCode.OK, response.status)
+        val body = response.bodyAsText()
+        assertTrue(body, body.contains("\"ok\":true") && body.contains("{\"source\":\"ALTININ\",\"ageSeconds\":0}"))
+    }
+
+    @Test
+    fun health_isUnavailable_beforeAnyRates() = testApplication {
+        application { ratesApi(RatesCache(emptyList(), freshFor = { 60.seconds }, scope = scope)) }
+        assertEquals(HttpStatusCode.ServiceUnavailable, client.get("/health").status)
+    }
+
+    @Test
+    fun eachAddress_isLimitedToItsRequestsPerMinute() = testApplication {
+        application { ratesApi(rates(), requestsPerMinute = 3) }
+        suspend fun from(forwardedFor: String) = client.get("/v1/rates") { header(HttpHeaders.XForwardedFor, forwardedFor) }
+
+        repeat(3) { assertEquals(HttpStatusCode.OK, from("203.0.113.7").status) }
+        val limited = from("203.0.113.7")
+        assertEquals(HttpStatusCode.TooManyRequests, limited.status)
+        assertTrue(limited.headers.names().toString(), limited.headers[HttpHeaders.RetryAfter] != null)
+
+        // Another address has its own allowance.
+        assertEquals(HttpStatusCode.OK, from("198.51.100.2").status)
+        // Cloud Run's front end appends the real address last, so a made-up first entry doesn't help.
+        assertEquals(HttpStatusCode.TooManyRequests, from("10.9.9.9, 203.0.113.7").status)
+    }
+}

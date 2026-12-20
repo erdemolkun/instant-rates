@@ -101,5 +101,7 @@ class AlarmDatabaseTest {
         override fun setPollingIntervalMillis(millis: Long) = Unit
         override fun setAlarmsEnabled(enabled: Boolean) = Unit
         override fun setThemeMode(mode: ThemeMode) = Unit
+        override val ratesServerUrl = MutableStateFlow("https://rates.example.com/")
+        override fun setRatesServerUrl(url: String) = Unit
     }
 }

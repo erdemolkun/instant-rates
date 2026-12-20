@@ -53,4 +53,9 @@
     <string name="not_now">Not now</string>
     <string name="alarm_notifications_off">Notifications are off for this app, so your alarms can\'t alert you and rates aren\'t checked in the background.</string>
     <string name="turn_on">Turn on</string>
+    <string name="rates_server">Rates server</string>
+    <string name="rates_server_summary">The app gets all its rates from this server, which fetches the sources. Emulator: http://10.0.2.2:8080/ reaches a server on this computer.</string>
+    <string name="rates_server_default">Default</string>
+    <string name="rates_server_url">Server address</string>
+    <string name="rates_server_url_invalid">Enter an address starting with https:// or http://</string>
 </resources>

@@ -14,7 +14,7 @@ How the app is tested, checked against Google's
 | Room tests on an in-memory database | `app/src/androidTest/.../alarm/AlarmDatabaseTest.kt` | device | emulator job |
 | Settings migration from SharedPreferences | `app/src/androidTest/.../settings` | device | emulator job |
 | End to end: screens through the menu, back, the alarm notification intent, background polling service | `ScreensSmokeTest`, `AlarmsDeviceTest` | device | emulator job |
-| Live rate sources report (never fails) | `SourcesProbeTest` | device | emulator job, printed in the log |
+| Live rate sources report through the rates server (never fails) | `SourcesProbeTest` | device | emulator job, printed in the log |
 | Release build check: the minified APK shows as many rates as the debug build | `.github/scripts/emulator-smoke.sh` | device | emulator job |
 | Startup benchmark and baseline profile | `baselineprofile/` | device | on request (`baseline-profile` label) |
 
@@ -56,8 +56,8 @@ The skill suggests these too; they are left for later because each needs a decis
 how tests run:
 
 - **Hilt test runner and fakes in device tests.** A `HiltTestRunner` with `@HiltAndroidTest` would
-  let device tests replace the network sources with fakes, so they don't depend on the rate sites
-  being up. Today the device tests use the real sources on purpose, as a live check.
+  let device tests replace the rates server with a fake, so they don't depend on it and the rate
+  sites being up. Today the device tests use the deployed server on purpose, as a live check.
 - **Robolectric.** Running the Compose UI tests on the JVM would make them part of the build job.
 - **Window-size behaviour tests** with `DeviceConfigurationOverride`, once the UI adapts to large
   screens.

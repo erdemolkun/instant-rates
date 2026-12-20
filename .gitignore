@@ -53,3 +53,4 @@ captures/
 projectFilesBackup/
 
 fastlane/metadata
+.kotlin

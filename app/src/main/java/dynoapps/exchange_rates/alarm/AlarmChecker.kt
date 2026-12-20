@@ -3,7 +3,6 @@ package dynoapps.exchange_rates.alarm
 import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.di.ApplicationScope
 import dynoapps.exchange_rates.event.RatesEvent
-import dynoapps.exchange_rates.model.rates.ValueType
 import dynoapps.exchange_rates.model.rates.rateOf
 import dynoapps.exchange_rates.util.launchLogging
 import javax.inject.Inject
@@ -41,20 +40,13 @@ class AlarmChecker @Inject constructor(
 
         for (alarm in alarmsRepository.alarms.value) {
             if (alarm.source != event.source || !alarm.isEnabled) continue
-            val alarmValue = alarm.value
             val current = event.rates.rateOf(alarm.rateType) ?: continue
             val before = old.rates.rateOf(alarm.rateType) ?: continue
 
-            // Buy/sell alarms without a chosen value compare the selling price.
-            val valueType = alarm.valueType ?: ValueType.SELL
-            val valueNow = current.value(valueType)
-            val valueBefore = before.value(valueType)
-            val crossedAbove = alarm.isAbove && valueNow > alarmValue && valueBefore <= alarmValue
-            val crossedBelow = !alarm.isAbove && valueNow < alarmValue && valueBefore >= alarmValue
-            if (!crossedAbove && !crossedBelow) continue
+            if (!alarm.isCrossedBy(before, current)) continue
 
             scope.launchLogging(TAG, "Deleting alarm failed") { alarmsRepository.delete(alarm.id) }
-            notifier.notify(TriggeredAlarm(alarm, crossedAbove))
+            notifier.notify(TriggeredAlarm(alarm, crossedAbove = alarm.isAbove))
         }
     }
 

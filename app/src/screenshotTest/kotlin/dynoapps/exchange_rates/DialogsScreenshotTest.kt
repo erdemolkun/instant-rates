@@ -34,3 +34,17 @@ fun AddAlarmDialogScreenshot() = RatesTheme {
 fun ThemeDialogScreenshot() = RatesTheme {
     ThemeDialog(selected = ThemeMode.SYSTEM, onSelect = {}, onDismiss = {})
 }
+
+@PreviewTest
+@ComponentVariants
+@Composable
+fun RatesServerDialogScreenshot() = RatesTheme {
+    RatesServerDialog(currentUrl = "http://10.0.2.2:8080/", onSave = {}, onDismiss = {}, defaultUrl = "https://rates.example.com/")
+}
+
+@PreviewTest
+@ComponentVariants
+@Composable
+fun RatesServerDialogInvalidScreenshot() = RatesTheme {
+    RatesServerDialog(currentUrl = "rates.example.com", onSave = {}, onDismiss = {}, defaultUrl = "https://rates.example.com/")
+}

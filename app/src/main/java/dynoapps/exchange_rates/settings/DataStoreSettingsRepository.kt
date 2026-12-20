@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import dynoapps.exchange_rates.BuildConfig
 import dynoapps.exchange_rates.di.ApplicationScope
 import java.io.IOException
 import javax.inject.Inject
@@ -46,6 +47,9 @@ class DataStoreSettingsRepository @Inject constructor(
     private val _themeMode = MutableStateFlow(DEFAULT_THEME_MODE)
     override val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
 
+    private val _ratesServerUrl = MutableStateFlow(BuildConfig.RATES_SERVER_URL)
+    override val ratesServerUrl: StateFlow<String> = _ratesServerUrl.asStateFlow()
+
     private val loaded = MutableStateFlow(false)
 
     override val isLoaded: Boolean
@@ -66,6 +70,10 @@ class DataStoreSettingsRepository @Inject constructor(
             _themeMode.compareAndSet(
                 DEFAULT_THEME_MODE,
                 saved[THEME_MODE]?.let { name -> ThemeMode.entries.firstOrNull { it.name == name } } ?: DEFAULT_THEME_MODE,
+            )
+            _ratesServerUrl.compareAndSet(
+                BuildConfig.RATES_SERVER_URL,
+                saved[RATES_SERVER_URL] ?: BuildConfig.RATES_SERVER_URL,
             )
             loaded.value = true
         }
@@ -95,6 +103,11 @@ class DataStoreSettingsRepository @Inject constructor(
         save(THEME_MODE, mode.name)
     }
 
+    override fun setRatesServerUrl(url: String) {
+        _ratesServerUrl.value = url
+        save(RATES_SERVER_URL, url)
+    }
+
     private fun <T> save(key: Preferences.Key<T>, value: T) {
         // Undispatched, so edits reach the DataStore in the order the setters were called.
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
@@ -111,10 +124,12 @@ class DataStoreSettingsRepository @Inject constructor(
         private const val DEFAULT_ALARMS_ENABLED = true
         private val DEFAULT_THEME_MODE = ThemeMode.SYSTEM
 
+
         /** The SharedPreferences keys, which the DataStore migration keeps. */
         val SOURCES = stringPreferencesKey("SOURCES")
         val INTERVAL = longPreferencesKey("INTERVAL")
         val ALARMS_ENABLED = booleanPreferencesKey("ALARM_ENABLED")
         val THEME_MODE = stringPreferencesKey("THEME_MODE")
+        val RATES_SERVER_URL = stringPreferencesKey("RATES_SERVER_URL")
     }
 }

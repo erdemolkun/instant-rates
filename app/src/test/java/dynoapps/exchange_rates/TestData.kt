@@ -118,6 +118,7 @@ object TestData {
         pollingIntervalMillis: Long? = null,
         alarmsEnabled: Boolean = true,
         themeMode: ThemeMode = ThemeMode.SYSTEM,
+        ratesServerUrl: String = "https://rates.example.com/",
     ) : SettingsRepository {
         override val isLoaded = true
 
@@ -142,6 +143,12 @@ object TestData {
 
         override fun setThemeMode(mode: ThemeMode) {
             themeMode.value = mode
+        }
+
+        override val ratesServerUrl = MutableStateFlow(ratesServerUrl)
+
+        override fun setRatesServerUrl(url: String) {
+            ratesServerUrl.value = url
         }
     }
 }
