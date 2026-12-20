@@ -19,7 +19,17 @@ accept only requests from the genuine app on a real device.
 
 ## Steps
 
-### Setup (in the consoles, by the owner)
+### Setup (by the owner)
+`server/deploy/setup-firebase.sh`, run in Cloud Shell, does steps 1–3 except the Play Console link,
+and prints the three values:
+
+```
+git clone https://github.com/erdemolkun/instant-rates.git && cd instant-rates
+bash server/deploy/setup-firebase.sh instant-rates-518310 <app signing key SHA-256>
+```
+
+The steps it covers, for reference:
+
 1. **Firebase:** in the Firebase console, add Firebase to the existing Google Cloud project
    `instant-rates-518310`.
 2. **Register two Android apps** in that Firebase project:
