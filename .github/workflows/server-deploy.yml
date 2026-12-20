@@ -1,11 +1,12 @@
 name: Deploy server
 
-# Builds the rates server and deploys it to Cloud Run. Runs when server code reaches develop, or
-# from the Actions tab. Needs the repository variables that server/deploy/setup-gcp.sh prints;
-# without them the job is skipped.
+# Builds the rates server and deploys it to Cloud Run. Runs when server code reaches develop or
+# claude/rates-server (until that branch is merged), or from the Actions tab once this file is on
+# develop. Needs the repository variables that server/deploy/setup-gcp.sh prints; without them the
+# job is skipped.
 on:
   push:
-    branches: [ develop ]
+    branches: [ develop, claude/rates-server ]
     paths:
       - 'server/**'
       - 'core/**'

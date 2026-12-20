@@ -41,7 +41,8 @@ computer as the emulator sees it. On a phone connected with USB, run
 
 The **Deploy server** workflow (`.github/workflows/server-deploy.yml`) runs the server's tests,
 builds its image, pushes it to Artifact Registry and deploys it to Cloud Run in `europe-west1`
-(Belgium). It runs when server or core code reaches `develop`, or from the Actions tab, and is
+(Belgium). It runs when server or core code reaches `develop` (and, until it's merged, the
+`claude/rates-server` branch), or from the Actions tab once the workflow is on `develop`. It is
 skipped until the setup below is done.
 
 ### One-time setup (about 10 minutes)
@@ -62,8 +63,10 @@ skipped until the setup below is done.
 4. **Add the variables in GitHub.** The script prints three values. In the repository, open
    Settings → Secrets and variables → Actions → **Variables** and add `GCP_PROJECT_ID`,
    `GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_SERVICE_ACCOUNT`. They aren't secrets.
-5. **Deploy.** Actions → Deploy server → Run workflow. The run's summary shows the server's
-   address, `https://rates-<project number>.europe-west1.run.app`, and its health.
+5. **Deploy.** Actions → Deploy server → Run workflow. Until the workflow is on `develop`, the
+   next push of server or core code to `claude/rates-server` deploys instead. The run's summary
+   shows the server's address, `https://rates-<project number>.europe-west1.run.app`, and its
+   health.
 
 To use it in the app, put that address in the **Rates server** setting.
 
