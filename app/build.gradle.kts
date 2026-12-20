@@ -114,16 +114,14 @@ android {
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = buildVersionCode()
         versionName = buildVersionName()
-        // The rates server the setting starts with; the user can change it. The server deployed to
-        // Cloud Run (docs/server.md); debug builds use one on this computer instead.
+        // The rates server, where the app gets all its rates: the one deployed to Cloud Run
+        // (docs/server.md). Debug builds can change it in the menu, e.g. to a local server.
         buildConfigField("String", "RATES_SERVER_URL", "\"https://rates-1019368434528.europe-west1.run.app/\"")
     }
 
     buildTypes {
         getByName("debug") {
             versionNameSuffix = " Debug"
-            // The rates server on the computer running the emulator (./gradlew :server:run).
-            buildConfigField("String", "RATES_SERVER_URL", "\"http://10.0.2.2:8080/\"")
             applicationIdSuffix = ".debug"
             signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = false

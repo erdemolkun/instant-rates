@@ -12,9 +12,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Fetches every rate source once through its real service and converter and writes a report to
- * `files/sources-report.txt`, which the CI emulator job prints. It never fails: an external site
- * being down must not break CI. The report shows which sources still work.
+ * Fetches every rate source once, as the app does, through the rates server, and writes a report
+ * to `files/sources-report.txt`, which the CI emulator job prints. It never fails: the server or a
+ * source's site being down must not break CI. The report shows which sources still work.
  */
 @RunWith(AndroidJUnit4::class)
 class SourcesProbeTest {

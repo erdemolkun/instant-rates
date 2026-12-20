@@ -22,6 +22,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import dynoapps.exchange_rates.BuildConfig
 import dynoapps.exchange_rates.ChartScreen
 import dynoapps.exchange_rates.ChartViewModel
 import dynoapps.exchange_rates.LandingScreen
@@ -36,7 +37,6 @@ import dynoapps.exchange_rates.alarm.AddAlarmRequest
 import dynoapps.exchange_rates.alarm.AlarmsScreen
 import dynoapps.exchange_rates.alarm.AlarmsViewModel
 import dynoapps.exchange_rates.model.rates.RateType
-import dynoapps.exchange_rates.settings.RatesServerSetting
 import dynoapps.exchange_rates.settings.ThemeMode
 import dynoapps.exchange_rates.ui.compose.PickerDialog
 import dynoapps.exchange_rates.ui.compose.PickerDialogs
@@ -52,8 +52,8 @@ fun AppNavigation(
     backStack: NavBackStack<NavKey>,
     themeMode: ThemeMode,
     onThemeSelected: (ThemeMode) -> Unit,
-    ratesServer: RatesServerSetting,
-    onRatesServerChanged: (RatesServerSetting) -> Unit,
+    ratesServerUrl: String,
+    onRatesServerUrlChanged: (String) -> Unit,
     onAlarmAdded: () -> Unit,
 ) {
     val pop: () -> Unit = { backStack.removeLastOrNull() }
@@ -70,8 +70,8 @@ fun AppNavigation(
                     navigate = { route -> backStack.add(route) },
                     themeMode = themeMode,
                     onThemeSelected = onThemeSelected,
-                    ratesServer = ratesServer,
-                    onRatesServerChanged = onRatesServerChanged,
+                    ratesServerUrl = ratesServerUrl,
+                    onRatesServerUrlChanged = onRatesServerUrlChanged,
                     onAlarmAdded = onAlarmAdded,
                 )
             }
@@ -82,16 +82,16 @@ fun AppNavigation(
 }
 
 /**
- * The live rates, with the pickers, the navigation sheet and the add-alarm, theme and rates server
- * dialogs.
+ * The live rates, with the pickers, the navigation sheet and the add-alarm, theme and (in debug
+ * builds) rates server dialogs.
  */
 @Composable
 private fun LandingRoute(
     navigate: (NavKey) -> Unit,
     themeMode: ThemeMode,
     onThemeSelected: (ThemeMode) -> Unit,
-    ratesServer: RatesServerSetting,
-    onRatesServerChanged: (RatesServerSetting) -> Unit,
+    ratesServerUrl: String,
+    onRatesServerUrlChanged: (String) -> Unit,
     onAlarmAdded: () -> Unit,
     viewModel: LandingViewModel = hiltViewModel(),
 ) {
@@ -140,7 +140,7 @@ private fun LandingRoute(
             onChartSelected = openChart,
             onAlarmsSelected = { if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) navigate(Alarms) },
             onThemeSelected = { showTheme = true },
-            onRatesServerSelected = { showRatesServer = true },
+            onRatesServerSelected = if (BuildConfig.DEBUG) ({ showRatesServer = true }) else null,
             onDismiss = { showMenu = false },
         )
     }
@@ -148,7 +148,7 @@ private fun LandingRoute(
         ThemeDialog(selected = themeMode, onSelect = onThemeSelected, onDismiss = { showTheme = false })
     }
     if (showRatesServer) {
-        RatesServerDialog(current = ratesServer, onSave = onRatesServerChanged, onDismiss = { showRatesServer = false })
+        RatesServerDialog(currentUrl = ratesServerUrl, onSave = onRatesServerUrlChanged, onDismiss = { showRatesServer = false })
     }
     addAlarm?.let { request ->
         AddAlarmHost(request = request, onClose = { addAlarm = null }, onAdded = onAlarmAdded)

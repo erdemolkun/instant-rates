@@ -6,7 +6,6 @@ import dynoapps.exchange_rates.alarm.AddAlarmDialog
 import dynoapps.exchange_rates.data.CurrencySource
 import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.model.rates.RateType
-import dynoapps.exchange_rates.settings.RatesServerSetting
 import dynoapps.exchange_rates.settings.ThemeMode
 import dynoapps.exchange_rates.ui.compose.RatesTheme
 
@@ -40,12 +39,12 @@ fun ThemeDialogScreenshot() = RatesTheme {
 @ComponentVariants
 @Composable
 fun RatesServerDialogScreenshot() = RatesTheme {
-    RatesServerDialog(RatesServerSetting(enabled = true, url = "http://10.0.2.2:8080/"), onSave = {}, onDismiss = {})
+    RatesServerDialog(currentUrl = "http://10.0.2.2:8080/", onSave = {}, onDismiss = {}, defaultUrl = "https://rates.example.com/")
 }
 
 @PreviewTest
 @ComponentVariants
 @Composable
 fun RatesServerDialogInvalidScreenshot() = RatesTheme {
-    RatesServerDialog(RatesServerSetting(enabled = true, url = "rates.example.com"), onSave = {}, onDismiss = {})
+    RatesServerDialog(currentUrl = "rates.example.com", onSave = {}, onDismiss = {}, defaultUrl = "https://rates.example.com/")
 }

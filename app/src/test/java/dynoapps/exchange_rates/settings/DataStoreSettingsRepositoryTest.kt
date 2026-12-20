@@ -85,16 +85,15 @@ class DataStoreSettingsRepositoryTest {
         assertNull(settings.pollingIntervalMillis.value)
         assertTrue(settings.alarmsEnabled.value)
         assertEquals(ThemeMode.SYSTEM, settings.themeMode.value)
-        assertEquals(RatesServerSetting(enabled = false, url = BuildConfig.RATES_SERVER_URL), settings.ratesServer.value)
+        assertEquals(BuildConfig.RATES_SERVER_URL, settings.ratesServerUrl.value)
     }
 
     @Test
-    fun theRatesServerSetting_survivesARestart() {
-        val server = RatesServerSetting(enabled = true, url = "https://rates.example.com/")
-        repository().setRatesServer(server)
+    fun theRatesServerUrl_survivesARestart() {
+        repository().setRatesServerUrl("http://10.0.2.2:8080/")
         awaitWrites()
 
-        assertEquals(server, repository().ratesServer.value)
+        assertEquals("http://10.0.2.2:8080/", repository().ratesServerUrl.value)
     }
 
     @Test

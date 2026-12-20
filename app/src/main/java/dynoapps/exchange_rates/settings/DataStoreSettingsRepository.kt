@@ -47,8 +47,8 @@ class DataStoreSettingsRepository @Inject constructor(
     private val _themeMode = MutableStateFlow(DEFAULT_THEME_MODE)
     override val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
 
-    private val _ratesServer = MutableStateFlow(DEFAULT_RATES_SERVER)
-    override val ratesServer: StateFlow<RatesServerSetting> = _ratesServer.asStateFlow()
+    private val _ratesServerUrl = MutableStateFlow(BuildConfig.RATES_SERVER_URL)
+    override val ratesServerUrl: StateFlow<String> = _ratesServerUrl.asStateFlow()
 
     private val loaded = MutableStateFlow(false)
 
@@ -71,12 +71,9 @@ class DataStoreSettingsRepository @Inject constructor(
                 DEFAULT_THEME_MODE,
                 saved[THEME_MODE]?.let { name -> ThemeMode.entries.firstOrNull { it.name == name } } ?: DEFAULT_THEME_MODE,
             )
-            _ratesServer.compareAndSet(
-                DEFAULT_RATES_SERVER,
-                RatesServerSetting(
-                    enabled = saved[RATES_SERVER_ENABLED] ?: DEFAULT_RATES_SERVER.enabled,
-                    url = saved[RATES_SERVER_URL] ?: DEFAULT_RATES_SERVER.url,
-                ),
+            _ratesServerUrl.compareAndSet(
+                BuildConfig.RATES_SERVER_URL,
+                saved[RATES_SERVER_URL] ?: BuildConfig.RATES_SERVER_URL,
             )
             loaded.value = true
         }
@@ -106,10 +103,9 @@ class DataStoreSettingsRepository @Inject constructor(
         save(THEME_MODE, mode.name)
     }
 
-    override fun setRatesServer(setting: RatesServerSetting) {
-        _ratesServer.value = setting
-        save(RATES_SERVER_ENABLED, setting.enabled)
-        save(RATES_SERVER_URL, setting.url)
+    override fun setRatesServerUrl(url: String) {
+        _ratesServerUrl.value = url
+        save(RATES_SERVER_URL, url)
     }
 
     private fun <T> save(key: Preferences.Key<T>, value: T) {
@@ -128,15 +124,12 @@ class DataStoreSettingsRepository @Inject constructor(
         private const val DEFAULT_ALARMS_ENABLED = true
         private val DEFAULT_THEME_MODE = ThemeMode.SYSTEM
 
-        /** Off, with the build's server: the computer running the emulator in debug builds. */
-        private val DEFAULT_RATES_SERVER = RatesServerSetting(enabled = false, url = BuildConfig.RATES_SERVER_URL)
 
         /** The SharedPreferences keys, which the DataStore migration keeps. */
         val SOURCES = stringPreferencesKey("SOURCES")
         val INTERVAL = longPreferencesKey("INTERVAL")
         val ALARMS_ENABLED = booleanPreferencesKey("ALARM_ENABLED")
         val THEME_MODE = stringPreferencesKey("THEME_MODE")
-        val RATES_SERVER_ENABLED = booleanPreferencesKey("RATES_SERVER_ENABLED")
         val RATES_SERVER_URL = stringPreferencesKey("RATES_SERVER_URL")
     }
 }

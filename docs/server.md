@@ -1,8 +1,8 @@
 # Rates server
 
-A small server that fetches the rate sources for every phone, so the app makes one request
-instead of six. The app uses it when **Rates server** is switched on in its menu. Alarms stay in
-the app: it checks the rates it gets from the server and shows a local notification.
+A small server that fetches the rate sources for every phone. The app gets all its rates from it,
+in one request, and never calls the sources' sites itself. Alarms stay in the app: it checks the
+rates it gets from the server and shows a local notification.
 
 ## How it works
 
@@ -32,11 +32,11 @@ curl localhost:8080/v1/rates
 
 `PORT` changes the port and `FRESH_FOR_SECONDS` the 10 s, e.g. `PORT=9000 ./gradlew :server:run`.
 
-The debug app's **Rates server** setting starts with `http://10.0.2.2:8080/`, which is this
-computer as the emulator sees it. On a phone connected with USB, run
-`adb reverse tcp:8080 tcp:8080` and use `http://localhost:8080/`. Release builds start with the
-Cloud Run server below and only accept `https` addresses. The setting is off until the user turns
-it on.
+The app uses the Cloud Run server below. To try a local server, open **Rates server** in a debug
+build's menu and enter `http://10.0.2.2:8080/`, which is this computer as the emulator sees it.
+On a phone connected with USB, run `adb reverse tcp:8080 tcp:8080` and use
+`http://localhost:8080/`. **Default** goes back to Cloud Run. Release builds have no such entry,
+and only allow `https`.
 
 ## Deploy to Google Cloud Run
 
@@ -69,8 +69,8 @@ skipped until the setup below is done.
    shows the server's address, `https://rates-<project number>.europe-west1.run.app`, and its
    health.
 
-Release builds use `https://rates-1019368434528.europe-west1.run.app/` as the setting's default
-address (`RATES_SERVER_URL` in `app/build.gradle.kts`); change it there if the server moves.
+The app uses `https://rates-1019368434528.europe-west1.run.app/` (`RATES_SERVER_URL` in
+`app/build.gradle.kts`); change it there if the server moves.
 
 ### Cost
 

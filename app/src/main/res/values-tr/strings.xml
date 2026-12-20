@@ -52,8 +52,8 @@
     <string name="alarm_notifications_off">Bu uygulama için bildirimler kapalı; alarmlarınız sizi uyaramaz ve kurlar arka planda kontrol edilmez.</string>
     <string name="turn_on">Aç</string>
     <string name="rates_server">Kur sunucusu</string>
-    <string name="rates_server_use">Kurları sunucudan al</string>
-    <string name="rates_server_summary">Kaynakları tüm telefonlar için tek bir sunucu çeker. Kapalıyken uygulama her kaynağı kendisi çeker.</string>
+    <string name="rates_server_summary">Uygulama tüm kurları kaynakları çeken bu sunucudan alır. Emülatör: http://10.0.2.2:8080/ bu bilgisayardaki sunucuya ulaşır.</string>
+    <string name="rates_server_default">Varsayılan</string>
     <string name="rates_server_url">Sunucu adresi</string>
-    <string name="rates_server_url_invalid">https:// ile başlayan bir adres girin (http:// yalnızca debug sürümlerde bu bilgisayar için)</string>
+    <string name="rates_server_url_invalid">https:// veya http:// ile başlayan bir adres girin</string>
 </resources>

@@ -34,8 +34,8 @@ interface SettingsRepository {
 
     fun setThemeMode(mode: ThemeMode)
 
-    /** Whether rates come from the rates server instead of the sources' sites, and its URL. */
-    val ratesServer: StateFlow<RatesServerSetting>
+    /** The address of the rates server, where the app gets all its rates. */
+    val ratesServerUrl: StateFlow<String>
 
-    fun setRatesServer(setting: RatesServerSetting)
+    fun setRatesServerUrl(url: String)
 }

@@ -13,7 +13,6 @@ import dynoapps.exchange_rates.model.rates.BuySellRate
 import dynoapps.exchange_rates.model.rates.Rate
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.model.rates.ValueType
-import dynoapps.exchange_rates.settings.RatesServerSetting
 import dynoapps.exchange_rates.settings.SettingsRepository
 import dynoapps.exchange_rates.settings.ThemeMode
 import dynoapps.exchange_rates.time.PollingIntervals
@@ -119,7 +118,7 @@ object TestData {
         pollingIntervalMillis: Long? = null,
         alarmsEnabled: Boolean = true,
         themeMode: ThemeMode = ThemeMode.SYSTEM,
-        ratesServer: RatesServerSetting = RatesServerSetting(enabled = false, url = ""),
+        ratesServerUrl: String = "https://rates.example.com/",
     ) : SettingsRepository {
         override val isLoaded = true
 
@@ -146,10 +145,10 @@ object TestData {
             themeMode.value = mode
         }
 
-        override val ratesServer = MutableStateFlow(ratesServer)
+        override val ratesServerUrl = MutableStateFlow(ratesServerUrl)
 
-        override fun setRatesServer(setting: RatesServerSetting) {
-            ratesServer.value = setting
+        override fun setRatesServerUrl(url: String) {
+            ratesServerUrl.value = url
         }
     }
 }
