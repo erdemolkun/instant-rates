@@ -57,7 +57,7 @@ skipped until the setup below is done.
    cd instant-rates && git checkout claude/rates-server   # until it's merged
    bash server/deploy/setup-gcp.sh YOUR_PROJECT_ID
    ```
-   It enables the APIs, creates the image repository, two service accounts and a $1 budget alert,
+   It enables the APIs, creates the image repository, two service accounts and a budget alert of 1 in your billing currency,
    and lets this repository's GitHub workflows deploy without any stored key (Workload Identity
    Federation). It can be run again safely.
 4. **Add the variables in GitHub.** The script prints three values. In the repository, open
@@ -77,7 +77,7 @@ GiB-seconds. The server is billed only while it answers a request, and is limite
 A phone polling every 10 s all day makes about 260,000 requests a month, so the free tier covers
 about 7 phones polling around the clock; real use is far lighter. Beyond it, a million requests
 cost about $0.40. Artifact Registry keeps the 3 newest images, about 300 MB, within its free
-0.5 GB. The budget alert emails the billing account's admins at $0.50 and $1.
+0.5 GB. The budget alert emails the billing account's admins at half and all of that 1 (USD, EUR, TRY…).
 
 ### Things to know
 

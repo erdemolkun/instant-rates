@@ -9,7 +9,8 @@
 # - a service account the server runs as, with no permissions;
 # - a service account GitHub Actions deploys as, which only this repository's workflows can use,
 #   through Workload Identity Federation: no key is created or stored anywhere;
-# - a $1 monthly budget that emails the billing admins at 50% and 100%.
+# - a monthly budget of 1 (in the billing account's currency) that emails the billing admins at
+#   50% and 100%.
 # At the end it prints the three repository variables to add in GitHub.
 set -euo pipefail
 
@@ -73,12 +74,18 @@ gcloud iam service-accounts add-iam-policy-binding "$DEPLOYER_SA" --role=roles/i
   >/dev/null
 
 echo "Budget alert..."
-if ! gcloud billing budgets list --billing-account="${BILLING_ACCOUNT#billingAccounts/}" \
-  --format='value(displayName)' | grep -qx "Rates server"; then
-  gcloud billing budgets create --billing-account="${BILLING_ACCOUNT#billingAccounts/}" \
-    --display-name="Rates server" --budget-amount=1USD \
-    --filter-projects="projects/$PROJECT_NUMBER" \
-    --threshold-rule=percent=0.5 --threshold-rule=percent=1.0
+# The amount must be in the billing account's currency; 1 of it alerts on almost any charge.
+ACCOUNT_ID=${BILLING_ACCOUNT#billingAccounts/}
+CURRENCY=$(gcloud billing accounts describe "$ACCOUNT_ID" --format='value(currencyCode)' 2>/dev/null || true)
+if gcloud billing budgets list --billing-account="$ACCOUNT_ID" --format='value(displayName)' 2>/dev/null |
+  grep -qx "Rates server"; then
+  echo "The budget alert exists."
+elif ! gcloud billing budgets create --billing-account="$ACCOUNT_ID" \
+  --display-name="Rates server" --budget-amount="1${CURRENCY:-USD}" \
+  --filter-projects="projects/$PROJECT_ID" \
+  --threshold-rule=percent=0.5 --threshold-rule=percent=1.0; then
+  echo "Warning: the budget alert could not be created. The rest of the setup is done; add one" >&2
+  echo "in the console under Billing > Budgets & alerts if you want it." >&2
 fi
 
 cat <<DONE
