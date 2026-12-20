@@ -18,7 +18,8 @@ interface BloombergService {
 }
 
 interface YapiKrediService {
-    @GET("yatirimci-kosesi/doviz-kurlari/")
+    /** The rates the bank's exchange rates page loads; see [dynoapps.exchange_rates.converters.YapiKrediConverter]. */
+    @GET("api/exchange-rates/all")
     suspend fun rates(): List<Rate>
 }
 

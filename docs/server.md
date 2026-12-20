@@ -34,8 +34,9 @@ curl localhost:8080/v1/rates
 
 The debug app's **Rates server** setting starts with `http://10.0.2.2:8080/`, which is this
 computer as the emulator sees it. On a phone connected with USB, run
-`adb reverse tcp:8080 tcp:8080` and use `http://localhost:8080/`. Release builds only accept
-`https` addresses.
+`adb reverse tcp:8080 tcp:8080` and use `http://localhost:8080/`. Release builds start with the
+Cloud Run server below and only accept `https` addresses. The setting is off until the user turns
+it on.
 
 ## Deploy to Google Cloud Run
 
@@ -68,7 +69,8 @@ skipped until the setup below is done.
    shows the server's address, `https://rates-<project number>.europe-west1.run.app`, and its
    health.
 
-To use it in the app, put that address in the **Rates server** setting.
+Release builds use `https://rates-1019368434528.europe-west1.run.app/` as the setting's default
+address (`RATES_SERVER_URL` in `app/build.gradle.kts`); change it there if the server moves.
 
 ### Cost
 

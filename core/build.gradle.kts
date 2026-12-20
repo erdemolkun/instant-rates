@@ -21,7 +21,6 @@ dependencies {
     api(libs.retrofit)
     api(libs.okhttp)
     api(libs.javax.inject)
-    implementation(libs.jsoup)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)
     // org.json is part of Android; the server and the tests bring their own.

@@ -114,9 +114,9 @@ android {
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = buildVersionCode()
         versionName = buildVersionName()
-        // The rates server the setting starts with; the user can change it. None until one is
-        // deployed.
-        buildConfigField("String", "RATES_SERVER_URL", "\"\"")
+        // The rates server the setting starts with; the user can change it. The server deployed to
+        // Cloud Run (docs/server.md); debug builds use one on this computer instead.
+        buildConfigField("String", "RATES_SERVER_URL", "\"https://rates-1019368434528.europe-west1.run.app/\"")
     }
 
     buildTypes {

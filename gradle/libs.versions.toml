@@ -26,7 +26,6 @@ javaxInject = "1"
 profileinstaller = "1.4.1"
 room = "2.8.5"
 
-jsoup = "1.24.1"
 leakcanary = "2.14"
 okhttp = "5.5.1"
 retrofit = "3.0.0"
@@ -80,7 +79,6 @@ ktor-server-test-host = { module = "io.ktor:ktor-server-test-host", version.ref 
 logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
 kotlinx-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "serialization" }
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
-jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
 leakcanary = { module = "com.squareup.leakcanary:leakcanary-android", version.ref = "leakcanary" }
 vico-compose-m3 = { module = "com.patrykandpatrick.vico:compose-m3", version.ref = "vico" }
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }

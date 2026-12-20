@@ -15,12 +15,14 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.testing.testApplication
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.delay
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -28,8 +30,15 @@ import org.junit.Test
 
 class RatesApiTest {
 
-    private class StaticSource(override val source: SourceType, private val rate: Rate) : RateSource {
-        override suspend fun fetch(): List<Rate> = listOf(rate)
+    private class StaticSource(
+        override val source: SourceType,
+        private val rate: Rate,
+        private val takes: Duration = Duration.ZERO,
+    ) : RateSource {
+        override suspend fun fetch(): List<Rate> {
+            delay(takes)
+            return listOf(rate)
+        }
     }
 
     private val scope = CoroutineScope(Job() + Dispatchers.Default)
@@ -74,16 +83,16 @@ class RatesApiTest {
     }
 
     @Test
-    fun health_isOk_withEachSourcesAge() = testApplication {
-        val rates = rates()
-        runBlocking { rates.latest() }
-        application { ratesApi(rates) }
+    fun health_fetchesTheSources_andShowsEachSourcesAge() = testApplication {
+        // Over a second, as on Cloud Run: an age read before the fetch would be -1.
+        val slow = StaticSource(SourceType.ALTININ, AvgRate(RateType.USD, 41.5f), takes = 1_500.milliseconds)
+        application { ratesApi(RatesCache(listOf(slow), freshFor = { 60.seconds }, scope = scope)) }
 
         val response = client.get("/health")
 
         assertEquals(HttpStatusCode.OK, response.status)
         val body = response.bodyAsText()
-        assertTrue(body, body.contains("\"ok\":true") && body.contains("\"source\":\"ALTININ\""))
+        assertTrue(body, body.contains("\"ok\":true") && body.contains("{\"source\":\"ALTININ\",\"ageSeconds\":0}"))
     }
 
     @Test

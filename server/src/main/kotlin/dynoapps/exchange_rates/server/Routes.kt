@@ -50,8 +50,9 @@ fun Application.ratesApi(rates: RatesCache, clock: () -> Long = System::currentT
         // Healthy while at least one source has rates; each source's age and last error show what
         // is failing.
         get("/health") {
-            val now = clock()
             val events = rates.latest().events
+            // After the fetch, so a source fetched for this request is 0 s old, not -1.
+            val now = clock()
             val lastSuccess = rates.lastSuccess.value
             val failures = rates.failures.value
             val sources = rates.sourceTypes.map { source ->
