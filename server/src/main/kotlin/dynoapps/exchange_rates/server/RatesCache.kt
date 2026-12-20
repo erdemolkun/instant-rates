@@ -10,7 +10,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -77,7 +77,8 @@ class RatesCache(
     /** The rates, after refreshing the sources that are due, for at most [waitAtMost]. */
     suspend fun latest(): LatestRates {
         val pending = mutex.withLock { sources.mapNotNull(::fetchIfDue) }
-        if (pending.isNotEmpty()) withTimeoutOrNull(waitAtMost) { pending.awaitAll() }
+        // joinAll, unlike awaitAll, never throws for a failed fetch: each source stands alone.
+        if (pending.isNotEmpty()) withTimeoutOrNull(waitAtMost) { pending.joinAll() }
         return _latest.value
     }
 
@@ -95,7 +96,9 @@ class RatesCache(
             Result.success(source.fetch())
         } catch (e: CancellationException) {
             throw e
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
+            // Throwable, not Exception: even an Error in one source's code (a missing class, a
+            // stack overflow) must only fail that source.
             Result.failure(e)
         }
         val now = clock()
