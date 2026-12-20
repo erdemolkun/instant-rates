@@ -204,6 +204,21 @@ base {
     archivesName.set(android.defaultConfig.versionName)
 }
 
+// Names each APK {variant}-{versionName}-{versionCode}.apk, e.g. release-0.5-50000.apk, leaving
+// out a build type's version name suffix such as " Debug". AGP's public variant API can't rename
+// outputs; VariantOutputImpl is internal but the usual way to.
+androidComponents {
+    onVariants { variant ->
+        variant.outputs.forEach { output ->
+            (output as com.android.build.api.variant.impl.VariantOutputImpl).outputFileName.set(
+                output.versionName.zip(output.versionCode) { name, code ->
+                    "${variant.name}-${name.substringBefore(' ')}-$code.apk"
+                },
+            )
+        }
+    }
+}
+
 dependencies {
     implementation(project(":core"))
     implementation(libs.androidx.activity)
