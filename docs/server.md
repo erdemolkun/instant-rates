@@ -21,13 +21,25 @@ rates it gets from the server and shows a local notification.
 | Request | Answer |
 |---|---|
 | `GET /v1/rates` | The latest rates of every source, as JSON. Sends an `ETag`, which changes only when a rate changes; a request with that value in `If-None-Match` gets an empty `304`. `Cache-Control: public, max-age=5`. |
-| `GET /health` | Each source's age in seconds and last error. `200` while at least one source has rates, else `503`. It fetches the sources that are due, like `/v1/rates`. |
+| `GET /health` | Each source's age in seconds and last error, and the App Check counts (below). `200` while at least one source has rates, else `503`. It fetches the sources that are due, like `/v1/rates`. |
 
 Each client address may make 120 requests a minute; beyond that the server answers `429 Too Many
 Requests` with a `Retry-After` header. The app polls at most every 3 s, about 20 requests a
 minute, so this leaves room for several phones sharing an address on mobile data. It caps what one
-caller can cost; it doesn't stop others from reading the rates. Firebase App Check is planned for
-that: `docs/plans/app-check.md`.
+caller can cost; it doesn't stop others from reading the rates.
+
+**Firebase App Check** is what limits `/v1/rates` to the genuine app
+(`docs/plans/app-check.md`). The app sends a token in the `X-Firebase-AppCheck` header, and the
+server checks it according to `APP_CHECK`:
+
+- `off`: ignores tokens.
+- `monitor`, as deployed: checks and counts tokens but answers everyone. `/health` shows the
+  counts since the server started, e.g. `"appCheck":{"mode":"monitor","valid":12,"invalid":0,"missing":3}`.
+- `enforce`: answers only requests with a valid token; others get `401`.
+
+The deploy sets the mode from the `APP_CHECK_MODE` repository variable (Settings → Secrets and
+variables → Actions → Variables), `monitor` when it isn't set. To enforce, set it to `enforce`
+and run the Deploy server workflow.
 
 ## Run it on your computer
 
@@ -36,7 +48,8 @@ that: `docs/plans/app-check.md`.
 curl localhost:8080/v1/rates
 ```
 
-`PORT` changes the port, `FRESH_FOR_SECONDS` the 10 s and `REQUESTS_PER_MINUTE` the 120, e.g.
+`PORT` changes the port, `FRESH_FOR_SECONDS` the 10 s and `REQUESTS_PER_MINUTE` the 120;
+`APP_CHECK` and `FIREBASE_PROJECT_NUMBER` turn on App Check. For example,
 `PORT=9000 ./gradlew :server:run`.
 
 The app uses the Cloud Run server below. To try a local server, open **Rates server** in a debug
