@@ -35,6 +35,9 @@ data class RateDto(
 )
 
 /** How the API reads and writes JSON: fields it doesn't know are skipped, nulls are left out. */
+/** The header carrying the app's Firebase App Check token on rates server requests. */
+const val APP_CHECK_HEADER = "X-Firebase-AppCheck"
+
 val RatesJson = Json {
     ignoreUnknownKeys = true
     explicitNulls = false

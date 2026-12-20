@@ -117,11 +117,17 @@ android {
         // The rates server, where the app gets all its rates: the one deployed to Cloud Run
         // (docs/server.md). Debug builds can change it in the menu, e.g. to a local server.
         buildConfigField("String", "RATES_SERVER_URL", "\"https://rates-1019368434528.europe-west1.run.app/\"")
+        // Firebase App Check; empty app IDs leave it off. See gradle.properties.
+        buildConfigField("String", "FIREBASE_PROJECT_ID", "\"${property("firebaseProjectId")}\"")
+        buildConfigField("String", "FIREBASE_PROJECT_NUMBER", "\"${property("firebaseProjectNumber")}\"")
+        buildConfigField("String", "FIREBASE_API_KEY", "\"${property("firebaseApiKey")}\"")
+        buildConfigField("String", "FIREBASE_APP_ID", "\"${property("firebaseAppId")}\"")
     }
 
     buildTypes {
         getByName("debug") {
             versionNameSuffix = " Debug"
+            buildConfigField("String", "FIREBASE_APP_ID", "\"${property("firebaseAppIdDebug")}\"")
             applicationIdSuffix = ".debug"
             signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = false
@@ -221,6 +227,10 @@ androidComponents {
 
 dependencies {
     implementation(project(":core"))
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.appcheck.playintegrity)
+    // The debug provider never ships: release builds use Play Integrity.
+    debugImplementation(libs.firebase.appcheck.debug)
     implementation(libs.androidx.activity)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
