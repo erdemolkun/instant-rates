@@ -1,6 +1,6 @@
 # Plan: accept rates requests only from the app (Firebase App Check)
 
-Status: planned, not started · Written 2026-12-20
+Status: in progress: server done, in monitor mode; Firebase setup and the app next · Written 2026-12-20
 
 The rates server (`docs/server.md`) answers anyone who knows its address. A rate limit caps what
 one caller can cost, but anyone can still read the rates through it. A key built into the app

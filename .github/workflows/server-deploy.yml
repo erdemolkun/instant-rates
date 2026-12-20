@@ -65,8 +65,15 @@ jobs:
 
       # One instance at most: the cache lives in memory, and it caps the cost. It scales to zero
       # when idle; startup CPU boost shortens the cold start.
+      # App Check: the APP_CHECK_MODE repository variable (off, monitor or enforce), monitor by
+      # default. Firebase uses the Google Cloud project's number, which the provider name holds.
       - name: Deploy to Cloud Run
+        env:
+          APP_CHECK_MODE: ${{ vars.APP_CHECK_MODE || 'monitor' }}
+          PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
         run: |
+          PROJECT_NUMBER=${PROVIDER#projects/}
+          PROJECT_NUMBER=${PROJECT_NUMBER%%/*}
           gcloud run deploy "$SERVICE" \
             --image "$IMAGE" \
             --region "$REGION" \
@@ -79,6 +86,7 @@ jobs:
             --memory 512Mi \
             --cpu-boost \
             --timeout 30s \
+            --update-env-vars "APP_CHECK=$APP_CHECK_MODE,FIREBASE_PROJECT_NUMBER=$PROJECT_NUMBER" \
             --quiet
 
       - name: Check the deployed server

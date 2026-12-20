@@ -33,7 +33,7 @@ const val DEFAULT_REQUESTS_PER_MINUTE = 120
 data class SourceHealth(val source: String, val ageSeconds: Long?, val lastError: String?)
 
 @Serializable
-data class Health(val ok: Boolean, val sources: List<SourceHealth>)
+data class Health(val ok: Boolean, val sources: List<SourceHealth>, val appCheck: AppCheckStats)
 
 /**
  * The address a request came from. Behind Cloud Run's front end that is the last entry of
@@ -47,12 +47,13 @@ fun ApplicationCall.clientAddress(): String =
 /**
  * The HTTP API over [rates]. [clock] gives the time for the health check's ages. Each client
  * address may make [requestsPerMinute] requests a minute; beyond that it gets 429 Too Many
- * Requests with a Retry-After header.
+ * Requests with a Retry-After header. [appCheck] decides which `/v1/rates` requests to answer.
  */
 fun Application.ratesApi(
     rates: RatesCache,
     clock: () -> Long = System::currentTimeMillis,
     requestsPerMinute: Int = DEFAULT_REQUESTS_PER_MINUTE,
+    appCheck: AppCheck = AppCheck.OFF,
 ) {
     install(ContentNegotiation) { json(RatesJson) }
     install(CallLogging)
@@ -70,6 +71,10 @@ fun Application.ratesApi(
         // the ETag in If-None-Match and get a body-less 304 while nothing changed; Cache-Control
         // lets a CDN serve it for a few seconds.
         get("/v1/rates") {
+            if (!appCheck.allows(call.request.header(AppCheck.HEADER))) {
+                call.respond(HttpStatusCode.Unauthorized)
+                return@get
+            }
             val latest = rates.latest()
             val etag = "\"${latest.version}\""
             call.response.header(HttpHeaders.ETag, etag)
@@ -98,7 +103,7 @@ fun Application.ratesApi(
                 )
             }
             val ok = events.isNotEmpty()
-            call.respond(if (ok) HttpStatusCode.OK else HttpStatusCode.ServiceUnavailable, Health(ok, sources))
+            call.respond(if (ok) HttpStatusCode.OK else HttpStatusCode.ServiceUnavailable, Health(ok, sources, appCheck.stats))
         }
     }
 }
