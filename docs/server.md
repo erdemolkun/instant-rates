@@ -20,7 +20,7 @@ rates it gets from the server and shows a local notification.
 
 | Request | Answer |
 |---|---|
-| `GET /v1/rates` | The latest rates of every source, as JSON. Sends an `ETag`, which changes only when a rate changes; a request with that value in `If-None-Match` gets an empty `304`. `Cache-Control: public, max-age=5`. |
+| `GET /v1/rates` | The latest rates of every source, as JSON. Sends a content-derived `ETag`; a request with that value in `If-None-Match` gets an empty `304`. `Cache-Control: public, max-age=5`. |
 | `GET /health` | Each source's age in seconds and last error. `200` while at least one source has rates, else `503`. It fetches the sources that are due, like `/v1/rates`. |
 
 Each client address may make 120 requests a minute; beyond that the server answers `429 Too Many

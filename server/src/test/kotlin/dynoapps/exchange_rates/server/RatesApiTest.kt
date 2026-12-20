@@ -25,6 +25,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -49,9 +50,9 @@ class RatesApiTest {
     }
 
     /** A cache of two sources, which fetches them on the first request. */
-    private fun rates(): RatesCache = RatesCache(
+    private fun rates(euroRate: Float = 48.1f): RatesCache = RatesCache(
         listOf(
-            StaticSource(SourceType.TRUNCGIL, BuySellRate(RateType.EUR, buy = 48.1f, sell = 48.3f)),
+            StaticSource(SourceType.TRUNCGIL, BuySellRate(RateType.EUR, buy = euroRate, sell = euroRate + 0.2f)),
             StaticSource(SourceType.ALTININ, AvgRate(RateType.USD, 41.5f)),
         ),
         freshFor = { 60.seconds },
@@ -83,6 +84,25 @@ class RatesApiTest {
     }
 
     @Test
+    fun rates_etagChangesWhenASeparateServerInstanceServesDifferentRates() {
+        var oldEtag = ""
+        testApplication {
+            application { ratesApi(rates(euroRate = 48.1f)) }
+            oldEtag = client.get("/v1/rates").headers[HttpHeaders.ETag]!!
+        }
+
+        testApplication {
+            application { ratesApi(rates(euroRate = 49.1f)) }
+            val changed = client.get("/v1/rates") {
+                header(HttpHeaders.IfNoneMatch, oldEtag)
+            }
+
+            assertEquals(HttpStatusCode.OK, changed.status)
+            assertNotEquals(oldEtag, changed.headers[HttpHeaders.ETag])
+        }
+    }
+
+    @Test
     fun health_fetchesTheSources_andShowsEachSourcesAge() = testApplication {
         // Over a second, as on Cloud Run: an age read before the fetch would be -1.
         val slow = StaticSource(SourceType.ALTININ, AvgRate(RateType.USD, 41.5f), takes = 1_500.milliseconds)
@@ -106,14 +126,14 @@ class RatesApiTest {
         application { ratesApi(rates(), requestsPerMinute = 3) }
         suspend fun from(forwardedFor: String) = client.get("/v1/rates") { header(HttpHeaders.XForwardedFor, forwardedFor) }
 
-        repeat(3) { assertEquals(HttpStatusCode.OK, from("203.0.113.7").status) }
-        val limited = from("203.0.113.7")
+        repeat(3) { assertEquals(HttpStatusCode.OK, from("203.0.113.7, 34.1.1.1").status) }
+        val limited = from("203.0.113.7, 34.1.1.1")
         assertEquals(HttpStatusCode.TooManyRequests, limited.status)
         assertTrue(limited.headers.names().toString(), limited.headers[HttpHeaders.RetryAfter] != null)
 
         // Another address has its own allowance.
-        assertEquals(HttpStatusCode.OK, from("198.51.100.2").status)
-        // Cloud Run's front end appends the real address last, so a made-up first entry doesn't help.
-        assertEquals(HttpStatusCode.TooManyRequests, from("10.9.9.9, 203.0.113.7").status)
+        assertEquals(HttpStatusCode.OK, from("198.51.100.2, 34.1.1.1").status)
+        // Caller-supplied values cannot change the client address Cloud Run appends.
+        assertEquals(HttpStatusCode.TooManyRequests, from("10.9.9.9, 203.0.113.7, 34.1.1.1").status)
     }
 }

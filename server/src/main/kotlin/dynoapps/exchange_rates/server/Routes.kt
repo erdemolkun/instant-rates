@@ -3,6 +3,7 @@ package dynoapps.exchange_rates.server
 import dynoapps.exchange_rates.api.RatesJson
 import dynoapps.exchange_rates.api.RatesResponse
 import dynoapps.exchange_rates.api.toDto
+import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
@@ -15,8 +16,11 @@ import io.ktor.server.plugins.ratelimit.RateLimit
 import io.ktor.server.request.header
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
+import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
 import io.ktor.server.routing.routing
+import java.security.MessageDigest
+import java.util.Base64
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.serialization.Serializable
 
@@ -36,13 +40,19 @@ data class SourceHealth(val source: String, val ageSeconds: Long?, val lastError
 data class Health(val ok: Boolean, val sources: List<SourceHealth>)
 
 /**
- * The address a request came from. Behind Cloud Run's front end that is the last entry of
- * `X-Forwarded-For`, which the front end appends; earlier entries come from the client and could
- * be made up. Without the header (locally, in tests), the connection's address.
+ * The client address behind Cloud Run. Cloud Run appends its client and proxy addresses after
+ * any values supplied by the caller, so the client address is the second-to-last entry.
  */
-fun ApplicationCall.clientAddress(): String =
-    request.headers[HttpHeaders.XForwardedFor]?.substringAfterLast(',')?.trim()?.takeIf { it.isNotEmpty() }
-        ?: request.local.remoteAddress
+fun ApplicationCall.clientAddress(): String {
+    val forwarded = request.headers[HttpHeaders.XForwardedFor]
+        ?.split(',')
+        ?.map(String::trim)
+        ?.filter(String::isNotEmpty)
+    val cloudRunClient = forwarded?.let { values ->
+        if (values.size >= 2) values[values.size - 2] else null
+    }
+    return cloudRunClient ?: request.local.remoteAddress
+}
 
 /**
  * The HTTP API over [rates]. [clock] gives the time for the health check's ages. Each client
@@ -71,13 +81,16 @@ fun Application.ratesApi(
         // lets a CDN serve it for a few seconds.
         get("/v1/rates") {
             val latest = rates.latest()
-            val etag = "\"${latest.version}\""
+            val response = RatesResponse(latest.events.values.sortedBy { it.source.id }.map { it.toDto() })
+            val body = RatesJson.encodeToString(RatesResponse.serializer(), response)
+            val digest = MessageDigest.getInstance("SHA-256").digest(body.toByteArray(Charsets.UTF_8))
+            val etag = "\"${Base64.getUrlEncoder().withoutPadding().encodeToString(digest)}\""
             call.response.header(HttpHeaders.ETag, etag)
             call.response.header(HttpHeaders.CacheControl, "public, max-age=$MAX_AGE_SECONDS")
             if (call.request.header(HttpHeaders.IfNoneMatch) == etag) {
                 call.respond(HttpStatusCode.NotModified)
             } else {
-                call.respond(RatesResponse(latest.events.values.sortedBy { it.source.id }.map { it.toDto() }))
+                call.respondText(body, ContentType.Application.Json)
             }
         }
 
