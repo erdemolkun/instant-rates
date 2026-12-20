@@ -26,7 +26,7 @@ data class SourceFailure(val message: String, val at: Long)
 /**
  * The latest rates of every source, and [version], which changes only when a source's rates do.
  * An event's fetch time is when its rates were first fetched, so a fetch that returns the same
- * rates changes nothing and clients asking with the current version get a 304.
+ * rates changes nothing, and the response, whose hash is its ETag, stays the same.
  */
 data class LatestRates(val events: Map<SourceType, RatesEvent>, val version: Long)
 
