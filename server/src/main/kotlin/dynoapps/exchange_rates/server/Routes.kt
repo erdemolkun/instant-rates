@@ -3,6 +3,7 @@ package dynoapps.exchange_rates.server
 import dynoapps.exchange_rates.api.RatesJson
 import dynoapps.exchange_rates.api.RatesResponse
 import dynoapps.exchange_rates.api.toDto
+import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
@@ -15,8 +16,11 @@ import io.ktor.server.plugins.ratelimit.RateLimit
 import io.ktor.server.request.header
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
+import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
 import io.ktor.server.routing.routing
+import java.security.MessageDigest
+import java.util.Base64
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.serialization.Serializable
 
@@ -76,13 +80,17 @@ fun Application.ratesApi(
                 return@get
             }
             val latest = rates.latest()
-            val etag = "\"${latest.version}\""
+            val response = RatesResponse(latest.events.values.sortedBy { it.source.id }.map { it.toDto() })
+            val body = RatesJson.encodeToString(RatesResponse.serializer(), response)
+            // A hash of the body, not the cache's version: the version restarts with each new
+            // instance, so an old ETag could match different rates after Cloud Run restarts.
+            val etag = "\"${sha256(body)}\""
             call.response.header(HttpHeaders.ETag, etag)
             call.response.header(HttpHeaders.CacheControl, "public, max-age=$MAX_AGE_SECONDS")
             if (call.request.header(HttpHeaders.IfNoneMatch) == etag) {
                 call.respond(HttpStatusCode.NotModified)
             } else {
-                call.respond(RatesResponse(latest.events.values.sortedBy { it.source.id }.map { it.toDto() }))
+                call.respondText(body, ContentType.Application.Json)
             }
         }
 
@@ -107,3 +115,8 @@ fun Application.ratesApi(
         }
     }
 }
+
+/** [text]'s SHA-256, base64url without padding. */
+private fun sha256(text: String): String =
+    Base64.getUrlEncoder().withoutPadding()
+        .encodeToString(MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8)))
