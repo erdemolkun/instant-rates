@@ -1,6 +1,7 @@
 package dynoapps.exchange_rates.server
 
 import com.nimbusds.jose.JOSEObjectType
+import dynoapps.exchange_rates.api.APP_CHECK_HEADER
 import com.nimbusds.jose.JWSAlgorithm
 import com.nimbusds.jose.jwk.source.JWKSource
 import com.nimbusds.jose.jwk.source.JWKSourceBuilder
@@ -107,7 +108,7 @@ class AppCheck(val mode: AppCheckMode, private val verifier: AppCheckVerifier?) 
 
     companion object {
         /** The header the app sends its token in. */
-        const val HEADER = "X-Firebase-AppCheck"
+        const val HEADER = APP_CHECK_HEADER
 
         val OFF = AppCheck(AppCheckMode.OFF, null)
     }

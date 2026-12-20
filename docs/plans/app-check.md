@@ -1,6 +1,6 @@
 # Plan: accept rates requests only from the app (Firebase App Check)
 
-Status: in progress: server done, in monitor mode; Firebase setup and the app next · Written 2026-12-20
+Status: in progress: server done, in monitor mode; app code done, waiting for the Firebase setup · Written 2026-12-20
 
 The rates server (`docs/server.md`) answers anyone who knows its address. A rate limit caps what
 one caller can cost, but anyone can still read the rates through it. A key built into the app
@@ -22,22 +22,34 @@ accept only requests from the genuine app on a real device.
 ### Setup (in the consoles, by the owner)
 1. **Firebase:** in the Firebase console, add Firebase to the existing Google Cloud project
    `instant-rates-518310`.
-2. **Register the Android app** `dynoapps.exchange_rates` in that Firebase project, with the SHA-256
-   fingerprints of the release signing key. With Play App Signing, use the app signing key's
-   fingerprint from Play Console → Setup → App signing, plus the upload key's.
+2. **Register two Android apps** in that Firebase project:
+   - `dynoapps.exchange_rates`, the release app, with the SHA-256 fingerprints of the release
+     signing key. With Play App Signing, use the app signing key's fingerprint from Play Console →
+     Setup → App signing, plus the upload key's.
+   - `dynoapps.exchange_rates.debug`, the debug build, with the debug key's fingerprint
+     (`./gradlew signingReport`).
+
+   Then put three values in `gradle.properties`: each app's **App ID** (Project settings → Your
+   apps, `1:1019368434528:android:…`) in `firebaseAppId` and `firebaseAppIdDebug`, and the
+   Android **API key** (`current_key` in either app's `google-services.json`) in
+   `firebaseApiKey`. None of them are secrets.
 3. **Play Integrity:** in Play Console → App integrity, link the Google Cloud project. In Firebase →
    App Check, register the app with the Play Integrity provider.
-4. **Debug token:** register a debug token in Firebase → App Check → Manage debug tokens, for debug
-   builds and the CI emulator. Store it as a GitHub secret for CI.
+4. **Debug token:** register the debug app with the Debug provider in App Check. A debug build logs
+   its debug secret (logcat tag `DebugAppCheckProvider`) the first time it asks for a token; add it
+   under App Check → Apps → the debug app → Manage debug tokens. The CI emulator needs a token too,
+   stored as a GitHub secret; not done yet.
 
-### App
-- Add `firebase-appcheck-playintegrity`, and `firebase-appcheck-debug` for debug builds. Install the
-  Play Integrity provider in release builds and the debug provider in debug builds.
-- An OkHttp interceptor on the rates server client adds `X-Firebase-AppCheck: <token>`. If no token
-  can be had, send the request without one, so the server decides.
-- The `google-services.json` from step 2 holds no secrets and can be committed.
+### App (done)
+- `firebase-appcheck-playintegrity` in every build, and `firebase-appcheck-debug` in debug builds
+  only. `AppCheckTokens.install` starts Firebase from the values in `gradle.properties`, not from a
+  `google-services.json`, and installs the Play Integrity provider in release builds and the debug
+  provider in debug builds. While the app IDs are empty, App Check stays off and no token is sent.
+- Firebase starts on the first rates server request, off the main thread, not at app start.
+- `AppCheckInterceptor`, on the rates server client only, adds `X-Firebase-AppCheck: <token>`. If no
+  token can be had, the request goes without one, so the server decides.
 
-### Server
+### Server (done)
 - Verify the token: an RS256 JWT, signed by a key from
   `https://firebaseappcheck.googleapis.com/v1/jwks`. Its `iss` is
   `https://firebaseappcheck.googleapis.com/1019368434528`, its `aud` contains
