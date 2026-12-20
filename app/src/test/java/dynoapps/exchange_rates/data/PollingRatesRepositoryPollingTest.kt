@@ -34,14 +34,14 @@ class PollingRatesRepositoryPollingTest {
     }
 
     private val altinIn = FakeSource(SourceType.ALTININ, TestData.avgUsd(41f))
-    private val truncgil = FakeSource(SourceType.TRUNCGIL, TestData.buySellUsd(buy = 40.5f, sell = 40.7f))
+    private val yapiKredi = FakeSource(SourceType.YAPIKREDI, TestData.buySellUsd(buy = 40.5f, sell = 40.7f))
     private val alarms = FakeAlarmsRepository(emptyList())
 
     private fun TestScope.repository() = PollingRatesRepository(
-        FakeSourcesRepository(listOf(TestData.altinIn, TestData.truncgil)),
+        FakeSourcesRepository(listOf(TestData.altinIn, TestData.yapiKredi)),
         alarms,
         FakeIntervals(),
-        setOf(altinIn, truncgil),
+        setOf(altinIn, yapiKredi),
         FakeSettingsRepository(),
         backgroundScope,
     )
@@ -50,7 +50,7 @@ class PollingRatesRepositoryPollingTest {
     fun nothingPolls_untilAModeIsSet() = runTest {
         repository()
         advanceTimeBy(60_000)
-        assertEquals(0, altinIn.fetches + truncgil.fetches)
+        assertEquals(0, altinIn.fetches + yapiKredi.fetches)
     }
 
     @Test
@@ -63,8 +63,8 @@ class PollingRatesRepositoryPollingTest {
         runCurrent()
 
         assertEquals(1, altinIn.fetches)
-        assertEquals(1, truncgil.fetches)
-        assertEquals(setOf(SourceType.ALTININ, SourceType.TRUNCGIL), repository.latestRates.value.keys)
+        assertEquals(1, yapiKredi.fetches)
+        assertEquals(setOf(SourceType.ALTININ, SourceType.YAPIKREDI), repository.latestRates.value.keys)
         assertEquals(41f, repository.latestRates.value.getValue(SourceType.ALTININ).rates.single().value(ValueType.AVG))
         assertEquals(2, events.size)
 
@@ -75,14 +75,14 @@ class PollingRatesRepositoryPollingTest {
 
     @Test
     fun inTheBackground_onlySourcesWithAnAlarmPoll() = runTest {
-        alarms.alarms.value = listOf(alarm(1, SourceType.TRUNCGIL, RateType.USD, 41f, isAbove = true))
+        alarms.alarms.value = listOf(alarm(1, SourceType.YAPIKREDI, RateType.USD, 41f, isAbove = true))
         val repository = repository()
 
         repository.setPollingMode(PollingMode.AlarmsOnly)
         runCurrent()
 
         assertEquals(0, altinIn.fetches)
-        assertEquals(1, truncgil.fetches)
+        assertEquals(1, yapiKredi.fetches)
     }
 
     @Test
@@ -96,7 +96,7 @@ class PollingRatesRepositoryPollingTest {
         advanceTimeBy(60_000)
 
         assertEquals(1, altinIn.fetches)
-        assertEquals(1, truncgil.fetches)
+        assertEquals(1, yapiKredi.fetches)
     }
 
     @Test
@@ -109,6 +109,6 @@ class PollingRatesRepositoryPollingTest {
         runCurrent()
 
         assertEquals(2, altinIn.fetches)
-        assertEquals(2, truncgil.fetches)
+        assertEquals(2, yapiKredi.fetches)
     }
 }

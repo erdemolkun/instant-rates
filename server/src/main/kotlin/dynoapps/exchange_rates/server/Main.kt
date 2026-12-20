@@ -5,7 +5,6 @@ import dynoapps.exchange_rates.network.RateServiceFactory
 import dynoapps.exchange_rates.provider.BigparaRateSource
 import dynoapps.exchange_rates.provider.BloombergRateSource
 import dynoapps.exchange_rates.provider.TcmbRateSource
-import dynoapps.exchange_rates.provider.TruncgilRateSource
 import dynoapps.exchange_rates.provider.YapiKrediRateSource
 import dynoapps.exchange_rates.provider.YorumlarRateSource
 import io.ktor.server.engine.embeddedServer
@@ -42,7 +41,6 @@ fun main() {
         BigparaRateSource(services.bigpara()),
         YapiKrediRateSource(services.yapiKredi()),
         BloombergRateSource(services.bloomberg()),
-        TruncgilRateSource(services.truncgil()),
         TcmbRateSource(services.tcmb()),
     )
     val rates = RatesCache(

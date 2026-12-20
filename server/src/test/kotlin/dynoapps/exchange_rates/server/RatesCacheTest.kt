@@ -141,7 +141,7 @@ class RatesCacheTest {
     fun failingSources_neverFailTheOthers_evenWithAnError() = runTest {
         val working = FakeSource(SourceType.BIGPARA)
         val throwing = object : RateSource {
-            override val source = SourceType.TRUNCGIL
+            override val source = SourceType.BLOOMBERGHT
             override suspend fun fetch(): List<Rate> = throw IOException("cut off")
         }
         val crashing = object : RateSource {
@@ -155,7 +155,7 @@ class RatesCacheTest {
         val latest = cache.latest()
 
         assertEquals(setOf(SourceType.BIGPARA), latest.events.keys)
-        assertEquals(setOf(SourceType.TRUNCGIL, SourceType.YAPIKREDI), cache.failures.value.keys)
+        assertEquals(setOf(SourceType.BLOOMBERGHT, SourceType.YAPIKREDI), cache.failures.value.keys)
         // A later request works too: the crashed source's fetch was cleared, and it is retried.
         advanceTimeBy(20.seconds)
         assertEquals(setOf(SourceType.BIGPARA), cache.latest().events.keys)

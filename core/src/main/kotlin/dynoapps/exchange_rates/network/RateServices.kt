@@ -23,12 +23,6 @@ interface YapiKrediService {
     suspend fun rates(): List<Rate>
 }
 
-interface TruncgilService {
-    /** Currencies and gold prices, refreshed every few minutes. */
-    @GET("v4/today.json")
-    suspend fun rates(): List<Rate>
-}
-
 interface TcmbService {
     /** The Central Bank's indicative rates, published once each business day. */
     @GET("kurlar/today.xml")

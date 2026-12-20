@@ -11,7 +11,7 @@ import org.junit.Test
 class AlarmMappingTest {
 
     private val alarm = Alarm(
-        id = 7, value = 41.5f, isAbove = false, source = SourceType.TRUNCGIL,
+        id = 7, value = 41.5f, isAbove = false, source = SourceType.YAPIKREDI,
         rateType = RateType.EUR, valueType = ValueType.BUY, isEnabled = false,
     )
 
@@ -23,7 +23,7 @@ class AlarmMappingTest {
     @Test
     fun storesTheIds() {
         val entity = alarm.toEntity()
-        assertEquals(SourceType.TRUNCGIL.id, entity.sourceType)
+        assertEquals(SourceType.YAPIKREDI.id, entity.sourceType)
         assertEquals(RateType.EUR.id, entity.rateType)
         assertEquals(ValueType.BUY.id, entity.value_type)
     }
@@ -39,6 +39,8 @@ class AlarmMappingTest {
     fun alarmsOfRemovedSources_orWithoutValue_areLeftOut() {
         // 2 was Enpara, removed because its endpoint no longer exists.
         assertNull(alarm.toEntity().apply { sourceType = 2 }.toAlarm())
+        // 9 was Truncgil.
+        assertNull(alarm.toEntity().apply { sourceType = 9 }.toAlarm())
         assertNull(alarm.toEntity().apply { rateType = 0 }.toAlarm())
         assertNull(alarm.toEntity().apply { value = null }.toAlarm())
     }

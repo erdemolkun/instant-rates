@@ -17,7 +17,7 @@ class AddAlarmTest {
 
     private val repository = FakeAlarmsRepository(emptyList())
     private val viewModel = AddAlarmViewModel(
-        FakeSourcesRepository(listOf(TestData.altinIn, TestData.truncgil.copy(isEnabled = false))),
+        FakeSourcesRepository(listOf(TestData.altinIn, TestData.yapiKredi.copy(isEnabled = false))),
         repository,
         CoroutineScope(Dispatchers.Unconfined),
     )
@@ -47,7 +47,7 @@ class AddAlarmTest {
 
     @Test
     fun openDialog_survivesProcessDeath() {
-        val request = AddAlarmRequest(SourceType.TRUNCGIL, RateType.EUR, ValueType.SELL, defaultValue = 55.25f)
+        val request = AddAlarmRequest(SourceType.YAPIKREDI, RateType.EUR, ValueType.SELL, defaultValue = 55.25f)
         assertEquals(request, request.saveAndRestore())
         assertEquals(AddAlarmRequest(), AddAlarmRequest().saveAndRestore())
         assertNull((null as AddAlarmRequest?).saveAndRestore())

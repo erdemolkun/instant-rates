@@ -21,8 +21,8 @@ private val rows = listOf(
         RateType.USD, R.drawable.ic_dollar, insetIcon = true,
         cards = listOf(
             RateCardState(SourceType.ALTININ, ValueType.AVG, "Altın.in", "50,2553 TL"),
-            RateCardState(SourceType.TRUNCGIL, ValueType.BUY, "Truncgil Buy", "50,9806 TL"),
-            RateCardState(SourceType.TRUNCGIL, ValueType.SELL, "Truncgil Sell", "50,9868 TL"),
+            RateCardState(SourceType.YAPIKREDI, ValueType.BUY, "Yapı Kredi Buy", "50,9806 TL"),
+            RateCardState(SourceType.YAPIKREDI, ValueType.SELL, "Yapı Kredi Sell", "50,9868 TL"),
         ),
     ),
     RateRowState(
@@ -59,7 +59,7 @@ fun LandingScreenVariants() = Landing()
 
 private val alarms = listOf(
     AlarmItemState(1, isAbove = true, value = "51,0000 TL", rateIcon = R.drawable.ic_dollar, sourceName = "Altın.in", sourceColor = 0xFFE0A82E.toInt(), isEnabled = true),
-    AlarmItemState(2, isAbove = false, value = "54,5000 TL", rateIcon = R.drawable.ic_euro, sourceName = "Truncgil", sourceColor = 0xFF2E7DE0.toInt(), isEnabled = true),
+    AlarmItemState(2, isAbove = false, value = "54,5000 TL", rateIcon = R.drawable.ic_euro, sourceName = "Yapı Kredi", sourceColor = 0xFF2E7DE0.toInt(), isEnabled = true),
     // A disabled alarm is dimmed.
     AlarmItemState(3, isAbove = true, value = "3.900 $", rateIcon = R.drawable.ic_gold, sourceName = "Bloomberg HT", sourceColor = 0xFF8E44AD.toInt(), isEnabled = false),
 )

@@ -53,7 +53,7 @@ class AlarmCheckerTest {
         // Already above on the first fetch: no crossing seen.
         checker.check(event(SourceType.ALTININ, avgUsd(42f)))
         // A fetch from another source isn't a previous value for Altın.in.
-        checker.check(event(SourceType.TRUNCGIL, buySellUsd(40f, 40.1f)))
+        checker.check(event(SourceType.YAPIKREDI, buySellUsd(40f, 40.1f)))
         checker.check(event(SourceType.ALTININ, avgUsd(43f)))
 
         assertEquals(emptyList<TriggeredAlarm>(), triggered)
@@ -80,15 +80,15 @@ class AlarmCheckerTest {
     fun `compares buy or sell as the alarm asks, sell by default`() {
         val repository = FakeAlarmsRepository(
             listOf(
-                alarm(1, SourceType.TRUNCGIL, RateType.USD, 41f, isAbove = true),
-                alarm(2, SourceType.TRUNCGIL, RateType.USD, 41f, isAbove = true).copy(valueType = ValueType.BUY),
+                alarm(1, SourceType.YAPIKREDI, RateType.USD, 41f, isAbove = true),
+                alarm(2, SourceType.YAPIKREDI, RateType.USD, 41f, isAbove = true).copy(valueType = ValueType.BUY),
             )
         )
         val checker = checker(repository)
 
-        checker.check(event(SourceType.TRUNCGIL, buySellUsd(buy = 40.5f, sell = 40.9f)))
+        checker.check(event(SourceType.YAPIKREDI, buySellUsd(buy = 40.5f, sell = 40.9f)))
         // Sell crosses 41, buy doesn't.
-        checker.check(event(SourceType.TRUNCGIL, buySellUsd(buy = 40.8f, sell = 41.2f)))
+        checker.check(event(SourceType.YAPIKREDI, buySellUsd(buy = 40.8f, sell = 41.2f)))
 
         assertEquals(listOf(1L), triggered.map { it.alarm.id })
     }

@@ -27,10 +27,12 @@ class RateTypesTest {
         // Alarms and preferences store these ids; changing one would break saved data.
         assertEquals(listOf(1, 2, 3, 4, 5), listOf(RateType.USD, RateType.EUR, RateType.ONS, RateType.ONS_TRY, RateType.EUR_USD).map { it.id })
         assertEquals(listOf(1, 2, 3), listOf(ValueType.BUY, ValueType.SELL, ValueType.AVG).map { it.id })
-        assertEquals(listOf(1, 3, 5, 8, 9, 10), SourceType.entries.map { it.id })
+        assertEquals(listOf(1, 3, 5, 8, 10), SourceType.entries.map { it.id })
         assertNull(RateType.fromId(0))
         assertNull(ValueType.fromId(-1))
         assertNull(SourceType.fromId(2))
+        // 9 was Truncgil.
+        assertNull(SourceType.fromId(9))
     }
 
     @Test

@@ -4,7 +4,6 @@ import dynoapps.exchange_rates.converters.BigparaConverter
 import dynoapps.exchange_rates.converters.BloombergConverter
 import dynoapps.exchange_rates.converters.SingleConverterFactory
 import dynoapps.exchange_rates.converters.TcmbConverter
-import dynoapps.exchange_rates.converters.TruncgilConverter
 import dynoapps.exchange_rates.converters.YapiKrediConverter
 import dynoapps.exchange_rates.converters.YorumlarConverter
 import java.util.concurrent.TimeUnit
@@ -29,8 +28,6 @@ class RateServiceFactory(private val callFactory: Call.Factory) {
 
     fun yapiKredi(): YapiKrediService = create(YAPIKREDI_URL, YapiKrediConverter)
 
-    fun truncgil(): TruncgilService = create(TRUNCGIL_URL, TruncgilConverter)
-
     fun tcmb(): TcmbService = create(TCMB_URL, TcmbConverter)
 
     private inline fun <reified S> create(baseUrl: String, converter: Converter<ResponseBody, *>): S =
@@ -48,7 +45,6 @@ class RateServiceFactory(private val callFactory: Call.Factory) {
         const val BIGPARA_URL = "https://api-bigpara.hurriyet.com.tr/"
         const val BLOOMBERG_URL = "https://www.bloomberght.com/"
         const val YAPIKREDI_URL = "https://www.yapikredi.com.tr/"
-        const val TRUNCGIL_URL = "https://finans.truncgil.com/"
         const val TCMB_URL = "https://www.tcmb.gov.tr/"
 
         /** The HTTP client the rate sources need: short timeouts, since they're polled again soon. */
