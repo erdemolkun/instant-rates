@@ -61,11 +61,18 @@ jobs:
       - name: Assemble release APK
         run: ./gradlew assembleRelease
 
-      # The APK inside is named release-{versionName}-{versionCode}.apk.
+      # The APK is named release-{versionName}-{versionCode}.apk; the artifact
+      # release_outputs-{versionName}, e.g. release_outputs-0.5.
+      - name: Read the version name
+        run: |
+          apk=$(basename app/build/outputs/apk/release/*.apk .apk)
+          version=${apk#release-}
+          echo "VERSION_NAME=${version%-*}" >> "$GITHUB_ENV"
+
       - name: Upload release APK
         uses: actions/upload-artifact@v7
         with:
-          name: release_outputs
+          name: release_outputs-${{ env.VERSION_NAME }}
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
