@@ -45,7 +45,7 @@ class LandingViewModelTest {
     }
 
     private val rates = FakeRatesRepository()
-    private val sources = FakeSourcesRepository(listOf(TestData.altinIn, TestData.truncgil))
+    private val sources = FakeSourcesRepository(listOf(TestData.altinIn, TestData.yapiKredi))
     private val intervals = FakeIntervals()
 
     private fun TestScope.viewModel(): LandingViewModel {
@@ -61,7 +61,7 @@ class LandingViewModelTest {
     fun `shows a card per enabled source and value type, empty until rates arrive`() = runTest(dispatcher) {
         val cards = viewModel().usdCards()
 
-        assertEquals(listOf("Altın.in", "Truncgil Buy", "Truncgil Sell"), cards.map { it.title })
+        assertEquals(listOf("Altın.in", "Yapı Kredi Buy", "Yapı Kredi Sell"), cards.map { it.title })
         assertEquals(listOf(ValueType.AVG, ValueType.BUY, ValueType.SELL), cards.map { it.valueType })
         assertEquals(listOf("", "", ""), cards.map { it.value })
     }
@@ -72,7 +72,7 @@ class LandingViewModelTest {
 
         rates.latestRates.value = mapOf(
             SourceType.ALTININ to event(SourceType.ALTININ, avgUsd(41.5f)),
-            SourceType.TRUNCGIL to event(SourceType.TRUNCGIL, buySellUsd(buy = 41.2f, sell = 41.3f)),
+            SourceType.YAPIKREDI to event(SourceType.YAPIKREDI, buySellUsd(buy = 41.2f, sell = 41.3f)),
         )
         advanceUntilIdle()
 
@@ -87,7 +87,7 @@ class LandingViewModelTest {
         advanceUntilIdle()
 
         assertEquals(listOf("Altın.in"), viewModel.usdCards().map { it.title })
-        // Only Truncgil provides gram gold.
+        // Only Yapı Kredi provides gram gold.
         assertEquals(emptyList<Any>(), viewModel.uiState.value.rows.single { it.rateType == RateType.ONS_TRY }.cards)
     }
 

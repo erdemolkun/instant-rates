@@ -13,7 +13,7 @@ class RatesApiTest {
 
     private val events = listOf(
         RatesEvent(listOf(AvgRate(RateType.USD, 41.5f)), SourceType.ALTININ, 1_000L),
-        RatesEvent(listOf(BuySellRate(RateType.EUR, buy = 48.1f, sell = 48.3f)), SourceType.TRUNCGIL, 2_000L),
+        RatesEvent(listOf(BuySellRate(RateType.EUR, buy = 48.1f, sell = 48.3f)), SourceType.YAPIKREDI, 2_000L),
     )
 
     @Test

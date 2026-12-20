@@ -52,7 +52,7 @@ class RatesApiTest {
     /** A cache of two sources, which fetches them on the first request. */
     private fun rates(euroRate: Float = 48.1f): RatesCache = RatesCache(
         listOf(
-            StaticSource(SourceType.TRUNCGIL, BuySellRate(RateType.EUR, buy = euroRate, sell = euroRate + 0.2f)),
+            StaticSource(SourceType.YAPIKREDI, BuySellRate(RateType.EUR, buy = euroRate, sell = euroRate + 0.2f)),
             StaticSource(SourceType.ALTININ, AvgRate(RateType.USD, 41.5f)),
         ),
         freshFor = { 60.seconds },
@@ -68,7 +68,7 @@ class RatesApiTest {
         assertEquals(HttpStatusCode.OK, response.status)
         assertEquals("public, max-age=5", response.headers[HttpHeaders.CacheControl])
         val events = RatesJson.decodeFromString(RatesResponse.serializer(), response.bodyAsText()).sources.map { it.toEvent()!! }
-        assertEquals(listOf(SourceType.ALTININ, SourceType.TRUNCGIL), events.map { it.source })
+        assertEquals(listOf(SourceType.ALTININ, SourceType.YAPIKREDI), events.map { it.source })
         assertEquals(listOf(BuySellRate(RateType.EUR, buy = 48.1f, sell = 48.3f)), events[1].rates)
     }
 

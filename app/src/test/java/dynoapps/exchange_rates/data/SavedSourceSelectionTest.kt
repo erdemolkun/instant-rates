@@ -5,11 +5,11 @@ import dynoapps.exchange_rates.data.DefaultSourcesRepository.Companion.applySave
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** The source selection is saved as ids such as "1;9;". */
+/** The source selection is saved as ids such as "1;5;". */
 class SavedSourceSelectionTest {
 
-    // Altın.in enabled by default, Truncgil not.
-    private val defaults = listOf(TestData.altinIn, TestData.truncgil.copy(isEnabled = false))
+    // Altın.in enabled by default, Yapı Kredi not.
+    private val defaults = listOf(TestData.altinIn, TestData.yapiKredi.copy(isEnabled = false))
 
     private fun List<CurrencySource>.enabled() = filter { it.isEnabled }.map { it.type }
 
@@ -21,18 +21,19 @@ class SavedSourceSelectionTest {
 
     @Test
     fun savedIds_enableExactlyThoseSources() {
-        assertEquals(listOf(SourceType.TRUNCGIL), applySavedSelection(defaults, "9;").enabled())
-        assertEquals(listOf(SourceType.ALTININ, SourceType.TRUNCGIL), applySavedSelection(defaults, "1;9;").enabled())
+        assertEquals(listOf(SourceType.YAPIKREDI), applySavedSelection(defaults, "5;").enabled())
+        assertEquals(listOf(SourceType.ALTININ, SourceType.YAPIKREDI), applySavedSelection(defaults, "1;5;").enabled())
     }
 
     @Test
     fun removedSources_areIgnored() {
-        // 2 was Enpara.
-        assertEquals(listOf(SourceType.TRUNCGIL), applySavedSelection(defaults, "2;9;").enabled())
+        // 2 was Enpara, 9 Truncgil.
+        assertEquals(listOf(SourceType.YAPIKREDI), applySavedSelection(defaults, "2;5;9;").enabled())
     }
 
     @Test
     fun aSelectionOfOnlyRemovedSources_fallsBackToTheDefaults() {
         assertEquals(listOf(SourceType.ALTININ), applySavedSelection(defaults, "2;4;").enabled())
+        assertEquals(listOf(SourceType.ALTININ), applySavedSelection(defaults, "9;").enabled())
     }
 }

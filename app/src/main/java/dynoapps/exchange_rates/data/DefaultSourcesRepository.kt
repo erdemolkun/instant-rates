@@ -68,10 +68,6 @@ class DefaultSourcesRepository @Inject constructor(
                     listOf(RateType.USD, RateType.EUR, RateType.EUR_USD, RateType.ONS), isAverage = true,
                 ),
                 CurrencySource(
-                    "Truncgil", SourceType.TRUNCGIL, color(R.color.colorTruncgil), false,
-                    listOf(RateType.USD, RateType.EUR, RateType.ONS_TRY),
-                ),
-                CurrencySource(
                     "TCMB", SourceType.TCMB, color(R.color.colorTcmb), false,
                     listOf(RateType.USD, RateType.EUR, RateType.EUR_USD),
                 ),

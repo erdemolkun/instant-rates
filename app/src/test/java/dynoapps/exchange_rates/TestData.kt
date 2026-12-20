@@ -28,16 +28,16 @@ object TestData {
         supportedRates = listOf(RateType.USD, RateType.EUR, RateType.EUR_USD, RateType.ONS), isAverage = true,
     )
 
-    /** Truncgil: a buy/sell source for USD, EUR and gram gold. */
-    val truncgil = CurrencySource(
-        "Truncgil", SourceType.TRUNCGIL, 0, isEnabled = true,
+    /** Yapı Kredi: a buy/sell source for USD, EUR and gram gold. */
+    val yapiKredi = CurrencySource(
+        "Yapı Kredi", SourceType.YAPIKREDI, 0, isEnabled = true,
         supportedRates = listOf(RateType.USD, RateType.EUR, RateType.ONS_TRY),
     )
 
     /** An average USD/TRY rate, as Altın.in reports it. */
     fun avgUsd(value: Float) = AvgRate(RateType.USD, value)
 
-    /** A buy/sell USD/TRY rate, as Truncgil reports it. */
+    /** A buy/sell USD/TRY rate, as Yapı Kredi reports it. */
     fun buySellUsd(buy: Float, sell: Float) = BuySellRate(RateType.USD, buy = buy, sell = sell)
 
     fun event(source: SourceType, vararg rates: Rate, time: Long = 0L) = RatesEvent(rates.toList(), source, time)

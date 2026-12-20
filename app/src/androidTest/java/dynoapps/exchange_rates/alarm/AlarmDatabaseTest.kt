@@ -52,7 +52,7 @@ class AlarmDatabaseTest {
         database.close()
     }
 
-    private val alarm = Alarm(value = 41.5f, isAbove = true, source = SourceType.TRUNCGIL, rateType = RateType.USD, valueType = ValueType.SELL)
+    private val alarm = Alarm(value = 41.5f, isAbove = true, source = SourceType.YAPIKREDI, rateType = RateType.USD, valueType = ValueType.SELL)
 
     @Test
     fun dao_insertReadUpdateDelete() = runBlocking {
@@ -85,7 +85,7 @@ class AlarmDatabaseTest {
 
     private object Sources : SourcesRepository {
         override val sources = MutableStateFlow(
-            listOf(CurrencySource("Truncgil", SourceType.TRUNCGIL, 0, true, listOf(RateType.USD))),
+            listOf(CurrencySource("Yapı Kredi", SourceType.YAPIKREDI, 0, true, listOf(RateType.USD))),
         )
         override fun setEnabled(types: Set<SourceType>) = Unit
     }

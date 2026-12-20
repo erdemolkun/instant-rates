@@ -43,8 +43,8 @@ class ChartViewModelTest {
 
     private val rates = FakeRatesRepository()
 
-    // Altın.in takes chart line 0; Truncgil, a buy/sell source, lines 1 (sell) and 2 (buy).
-    private val sources = FakeSourcesRepository(listOf(TestData.altinIn, TestData.truncgil.copy(chartIndex = 1)))
+    // Altın.in takes chart line 0; Yapı Kredi, a buy/sell source, lines 1 (sell) and 2 (buy).
+    private val sources = FakeSourcesRepository(listOf(TestData.altinIn, TestData.yapiKredi.copy(chartIndex = 1)))
 
     private fun viewModel(rateType: RateType = RateType.USD) =
         ChartViewModel(rates, sources, FakeIntervals(), ValueLabels(sell = "Sell", buy = "Buy"), Chart(rateType))
@@ -54,7 +54,7 @@ class ChartViewModelTest {
 
     @Test
     fun linesPerSource_sellAndBuyForBuySellSources() {
-        assertEquals(listOf("Altın.in", "Truncgil Sell", "Truncgil Buy"), viewModel().chartState.value.series.map { it.name })
+        assertEquals(listOf("Altın.in", "Yapı Kredi Sell", "Yapı Kredi Buy"), viewModel().chartState.value.series.map { it.name })
     }
 
     @Test
@@ -64,13 +64,13 @@ class ChartViewModelTest {
         val viewModel = viewModel()
         assertEquals(listOf(41f), viewModel.values().getValue("Altın.in"))
 
-        rates.rateEvents.tryEmit(event(SourceType.TRUNCGIL, buySellUsd(buy = 40.5f, sell = 40.7f), time = now + 2_000))
+        rates.rateEvents.tryEmit(event(SourceType.YAPIKREDI, buySellUsd(buy = 40.5f, sell = 40.7f), time = now + 2_000))
         rates.rateEvents.tryEmit(event(SourceType.ALTININ, avgUsd(41.2f), time = now + 4_000))
 
         val values = viewModel.values()
         assertEquals(listOf(41f, 41.2f), values.getValue("Altın.in"))
-        assertEquals(listOf(40.7f), values.getValue("Truncgil Sell"))
-        assertEquals(listOf(40.5f), values.getValue("Truncgil Buy"))
+        assertEquals(listOf(40.7f), values.getValue("Yapı Kredi Sell"))
+        assertEquals(listOf(40.5f), values.getValue("Yapı Kredi Buy"))
     }
 
     @Test
