@@ -100,4 +100,20 @@ class RatesApiTest {
         application { ratesApi(RatesCache(emptyList(), freshFor = { 60.seconds }, scope = scope)) }
         assertEquals(HttpStatusCode.ServiceUnavailable, client.get("/health").status)
     }
+
+    @Test
+    fun eachAddress_isLimitedToItsRequestsPerMinute() = testApplication {
+        application { ratesApi(rates(), requestsPerMinute = 3) }
+        suspend fun from(forwardedFor: String) = client.get("/v1/rates") { header(HttpHeaders.XForwardedFor, forwardedFor) }
+
+        repeat(3) { assertEquals(HttpStatusCode.OK, from("203.0.113.7").status) }
+        val limited = from("203.0.113.7")
+        assertEquals(HttpStatusCode.TooManyRequests, limited.status)
+        assertTrue(limited.headers.names().toString(), limited.headers[HttpHeaders.RetryAfter] != null)
+
+        // Another address has its own allowance.
+        assertEquals(HttpStatusCode.OK, from("198.51.100.2").status)
+        // Cloud Run's front end appends the real address last, so a made-up first entry doesn't help.
+        assertEquals(HttpStatusCode.TooManyRequests, from("10.9.9.9, 203.0.113.7").status)
+    }
 }

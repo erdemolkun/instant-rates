@@ -23,6 +23,12 @@ rates it gets from the server and shows a local notification.
 | `GET /v1/rates` | The latest rates of every source, as JSON. Sends an `ETag`, which changes only when a rate changes; a request with that value in `If-None-Match` gets an empty `304`. `Cache-Control: public, max-age=5`. |
 | `GET /health` | Each source's age in seconds and last error. `200` while at least one source has rates, else `503`. It fetches the sources that are due, like `/v1/rates`. |
 
+Each client address may make 120 requests a minute; beyond that the server answers `429 Too Many
+Requests` with a `Retry-After` header. The app polls at most every 3 s, about 20 requests a
+minute, so this leaves room for several phones sharing an address on mobile data. It caps what one
+caller can cost; it doesn't stop others from reading the rates. Firebase App Check is planned for
+that.
+
 ## Run it on your computer
 
 ```
@@ -30,7 +36,8 @@ rates it gets from the server and shows a local notification.
 curl localhost:8080/v1/rates
 ```
 
-`PORT` changes the port and `FRESH_FOR_SECONDS` the 10 s, e.g. `PORT=9000 ./gradlew :server:run`.
+`PORT` changes the port, `FRESH_FOR_SECONDS` the 10 s and `REQUESTS_PER_MINUTE` the 120, e.g.
+`PORT=9000 ./gradlew :server:run`.
 
 The app uses the Cloud Run server below. To try a local server, open **Rates server** in a debug
 build's menu and enter `http://10.0.2.2:8080/`, which is this computer as the emulator sees it.
