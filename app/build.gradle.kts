@@ -271,6 +271,9 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
 
+    // Compose's test library brings Espresso 3.5, whose input injection looks up a hidden
+    // InputManager method that newer Android builds lack; 3.7 finds it either way.
+    androidTestImplementation(libs.androidx.test.espresso.core)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.androidx.test.ext.junit)
