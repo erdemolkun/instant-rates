@@ -1,0 +1,238 @@
+package dynoapps.exchange_rates.screenshots
+
+import android.app.Application
+import android.content.res.Configuration
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
+import com.github.takahirom.roborazzi.RoborazziComposeOptions
+import com.github.takahirom.roborazzi.background
+import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.fontScale
+import com.github.takahirom.roborazzi.size
+import com.github.takahirom.roborazzi.uiMode
+import dynoapps.exchange_rates.ChartScreen
+import dynoapps.exchange_rates.LandingScreen
+import dynoapps.exchange_rates.NavigationSheetContent
+import dynoapps.exchange_rates.R
+import dynoapps.exchange_rates.RateCardState
+import dynoapps.exchange_rates.RateRowState
+import dynoapps.exchange_rates.RatesServerDialog
+import dynoapps.exchange_rates.ThemeDialog
+import dynoapps.exchange_rates.alarm.AddAlarmDialog
+import dynoapps.exchange_rates.alarm.AlarmItemState
+import dynoapps.exchange_rates.alarm.AlarmsScreen
+import dynoapps.exchange_rates.data.CurrencySource
+import dynoapps.exchange_rates.data.SourceType
+import dynoapps.exchange_rates.model.rates.RateType
+import dynoapps.exchange_rates.model.rates.ValueType
+import dynoapps.exchange_rates.settings.ThemeMode
+import dynoapps.exchange_rates.ui.compose.IntervalDialog
+import dynoapps.exchange_rates.ui.compose.RatesTheme
+import dynoapps.exchange_rates.ui.compose.SourcesDialog
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.ParameterizedRobolectricTestRunner.Parameters
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * Screenshots of every Compose screen and dialog, rendered on Robolectric by Roborazzi and compared
+ * with the images in src/test/screenshots. Screens are captured at nine window sizes (400, 610 and
+ * 900 dp wide by 400, 500 and 1000 dp tall), in the dark theme and at 1.5× font; dialogs and the
+ * navigation sheet in the light and dark themes and at 1.5× font. Behaviour is covered by the unit
+ * and device tests, not here.
+ *
+ * Each case is its own test, so one capture's configuration never carries over to the next. A plain
+ * test run skips the captures; see app/build.gradle.kts for recording and verifying.
+ */
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+// A plain Application: the screens get their state as parameters, so Hilt isn't needed. Rendered at
+// 2x (xhdpi), so text stays readable in diffs.
+@Config(application = Application::class, sdk = [36], qualifiers = "xhdpi")
+class ScreenshotTest(private val case: Case) {
+
+    /** One screenshot: a [name] for its file, the [variant] to render it in, and its [content]. */
+    class Case(val name: String, val variant: Variant, val content: @Composable () -> Unit) {
+        override fun toString() = "${name}_${variant.name}"
+    }
+
+    /** A window size, theme or font scale. */
+    class Variant(
+        val name: String,
+        val widthDp: Int = 0,
+        val heightDp: Int = 0,
+        val dark: Boolean = false,
+        val fontScale: Float = 1f,
+    )
+
+    @OptIn(ExperimentalRoborazziApi::class)
+    @Test
+    fun capture() {
+        val variant = case.variant
+        captureRoboImage(
+            filePath = "src/test/screenshots/$case.png",
+            roborazziComposeOptions = RoborazziComposeOptions {
+                if (variant.widthDp > 0) size(widthDp = variant.widthDp, heightDp = variant.heightDp)
+                background(showBackground = true)
+                if (variant.dark) uiMode(Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL)
+                if (variant.fontScale != 1f) fontScale(variant.fontScale)
+            },
+        ) {
+            RatesTheme(darkTheme = variant.dark) { case.content() }
+        }
+    }
+
+    companion object {
+        private val sizes = listOf(400, 610, 900).flatMap { w ->
+            listOf(400, 500, 1000).map { h -> Variant("w$w-h$h", widthDp = w, heightDp = h) }
+        }
+
+        /** A phone-sized screen in the dark theme and with a large font. */
+        private val screenVariants = listOf(
+            Variant("dark", widthDp = 400, heightDp = 500, dark = true),
+            Variant("font150", widthDp = 400, heightDp = 500, fontScale = 1.5f),
+        )
+
+        /** A dialog or sheet in the light and dark themes and with a large font. */
+        private val componentVariants = listOf(
+            Variant("light"),
+            Variant("dark", dark = true),
+            Variant("font150", fontScale = 1.5f),
+        )
+
+        private fun screen(name: String, content: @Composable () -> Unit) =
+            (sizes + screenVariants).map { Case(name, it, content) }
+
+        private fun screenStates(name: String, content: @Composable () -> Unit) =
+            screenVariants.map { Case(name, it, content) }
+
+        private fun component(name: String, content: @Composable () -> Unit) =
+            componentVariants.map { Case(name, it, content) }
+
+        /** Like [component], in a window tall enough for the whole navigation sheet. */
+        private fun tallComponent(name: String, content: @Composable () -> Unit) =
+            componentVariants.map { Case(name, Variant(it.name, widthDp = 400, heightDp = 700, dark = it.dark, fontScale = it.fontScale), content) }
+
+        @JvmStatic
+        @Parameters(name = "{0}")
+        fun cases(): List<Case> =
+            screen("LandingScreen") { Landing() } +
+                screen("ChartScreen") { Chart() } +
+                screen("AlarmsScreen") { Alarms() } +
+                screenStates("AlarmsScreenEmpty") { Alarms(items = emptyList()) } +
+                screenStates("AlarmsScreenSwitchedOff") { Alarms(enabled = false) } +
+                screenStates("AlarmsScreenNotificationsOff") { Alarms(notificationsOff = true) } +
+                tallComponent("NavigationSheet") { NavigationSheet() } +
+                component("AddAlarmDialog") { AddAlarm() } +
+                component("SourcesDialog") { SourcesDialog(sources, onApply = {}, onDismiss = {}) } +
+                component("IntervalDialog") { Interval() } +
+                component("ThemeDialog") { ThemeDialog(selected = ThemeMode.SYSTEM, onSelect = {}, onDismiss = {}) } +
+                component("RatesServerDialog") {
+                    RatesServerDialog("http://10.0.2.2:8080/", onSave = {}, onDismiss = {}, defaultUrl = DEFAULT_SERVER)
+                } +
+                component("RatesServerDialogInvalid") {
+                    RatesServerDialog("rates.example.com", onSave = {}, onDismiss = {}, defaultUrl = DEFAULT_SERVER)
+                }
+
+        private const val DEFAULT_SERVER = "https://rates.example.com/"
+    }
+}
+
+private val sources = listOf(
+    CurrencySource("Altın.in", SourceType.ALTININ, 0xFFE0A82E.toInt(), true, listOf(RateType.USD, RateType.EUR), isAverage = true),
+    CurrencySource("Bigpara", SourceType.BIGPARA, 0xFF2EA043.toInt(), false, listOf(RateType.USD)),
+    CurrencySource("Yapı Kredi", SourceType.YAPIKREDI, 0xFF2E7DE0.toInt(), true, listOf(RateType.USD, RateType.EUR, RateType.ONS_TRY)),
+    CurrencySource("Bloomberg HT", SourceType.BLOOMBERGHT, 0xFF8E44AD.toInt(), true, listOf(RateType.USD), isAverage = true),
+    CurrencySource("TCMB", SourceType.TCMB, 0xFF607D8B.toInt(), false, listOf(RateType.USD, RateType.EUR)),
+)
+
+private val rows = listOf(
+    RateRowState(
+        RateType.USD, R.drawable.ic_dollar, insetIcon = true,
+        cards = listOf(
+            RateCardState(SourceType.ALTININ, ValueType.AVG, "Altın.in", "50,2553 TL"),
+            RateCardState(SourceType.YAPIKREDI, ValueType.BUY, "Yapı Kredi Buy", "50,9806 TL"),
+            RateCardState(SourceType.YAPIKREDI, ValueType.SELL, "Yapı Kredi Sell", "50,9868 TL"),
+        ),
+    ),
+    RateRowState(
+        RateType.EUR, R.drawable.ic_euro, insetIcon = true,
+        cards = listOf(RateCardState(SourceType.ALTININ, ValueType.AVG, "Altın.in", "55,7324 TL")),
+    ),
+    // No enabled source provides gram gold: the row explains how to enable one.
+    RateRowState(RateType.ONS_TRY, R.drawable.ic_gold, insetIcon = false, cards = emptyList()),
+    RateRowState(
+        RateType.EUR_USD, R.drawable.ic_exchange_eur_usd, insetIcon = false,
+        // A source whose first result hasn't arrived yet shows no value.
+        cards = listOf(RateCardState(SourceType.ALTININ, ValueType.AVG, "Altın.in", "")),
+    ),
+    RateRowState(
+        RateType.ONS, R.drawable.ic_gold, insetIcon = false,
+        cards = listOf(RateCardState(SourceType.ALTININ, ValueType.AVG, "Altın.in", "3.947,89 $")),
+    ),
+)
+
+@Composable
+private fun Landing() = LandingScreen(rows, "10 secs", {}, { _, _ -> }, {}, {}, {}, {})
+
+private val alarms = listOf(
+    AlarmItemState(1, isAbove = true, value = "51,0000 TL", rateIcon = R.drawable.ic_dollar, sourceName = "Altın.in", sourceColor = 0xFFE0A82E.toInt(), isEnabled = true),
+    AlarmItemState(2, isAbove = false, value = "54,5000 TL", rateIcon = R.drawable.ic_euro, sourceName = "Yapı Kredi", sourceColor = 0xFF2E7DE0.toInt(), isEnabled = true),
+    // A disabled alarm is dimmed.
+    AlarmItemState(3, isAbove = true, value = "3.900 $", rateIcon = R.drawable.ic_gold, sourceName = "Bloomberg HT", sourceColor = 0xFF8E44AD.toInt(), isEnabled = false),
+)
+
+@Composable
+private fun Alarms(items: List<AlarmItemState> = alarms, enabled: Boolean = true, notificationsOff: Boolean = false) =
+    AlarmsScreen(items, enabled, {}, { _, _ -> }, {}, {}, {}, notificationsOff = notificationsOff)
+
+@Composable
+private fun Chart() = ChartScreen(
+    title = "Dollar / TL Graph",
+    isRefreshing = false,
+    onRefresh = {},
+    onBack = {},
+    onIntervalClick = {},
+    onSourcesClick = {},
+    // The live chart needs its view model; a placeholder keeps the screen's layout in the picture.
+    chart = { modifier -> Box(modifier, contentAlignment = Alignment.Center) { Text("Chart") } },
+)
+
+// On a surface, as in the bottom sheet, which sets its background and content colours.
+@Composable
+private fun NavigationSheet() = Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+    NavigationSheetContent(
+        version = "0.5",
+        onChartSelected = {},
+        onAlarmsSelected = {},
+        onThemeSelected = {},
+        onRatesServerSelected = {},
+    )
+}
+
+@Composable
+private fun AddAlarm() = AddAlarmDialog(
+    sources = sources.filter { it.isEnabled && it.isAverage },
+    initialSource = SourceType.ALTININ,
+    initialRateType = RateType.EUR,
+    initialValue = "55.5",
+    onAdd = { _, _, _, _ -> },
+    onDismiss = {},
+)
+
+@Composable
+private fun Interval() = IntervalDialog(
+    options = listOf("3 secs", "5 secs", "10 secs", "15 secs", "20 secs", "30 secs", "1 min"),
+    selectedIndex = 2,
+    onApply = {},
+    onDismiss = {},
+)
