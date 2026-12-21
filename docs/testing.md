@@ -60,7 +60,11 @@ The unit tests need Java 21: Robolectric runs Android 16 only on Java 21 or late
 
 After a deliberate UI change, re-record the screenshots and review the changed images in the diff
 before committing them. A failing screenshot test writes the expected, actual and difference
-images to `app/build/outputs/roborazzi`, which CI uploads in the `reports` artifact.
+images to `app/build/outputs/roborazzi`.
+
+CI uploads a `screenshots` artifact on every run: the verified images from `app/src/test/screenshots`
+(what the screens look like when the step passes), Roborazzi's HTML report and results, and on a
+difference the expected, actual and difference images.
 
 ## Screenshots
 

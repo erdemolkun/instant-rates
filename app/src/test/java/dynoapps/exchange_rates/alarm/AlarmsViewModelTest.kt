@@ -1,5 +1,6 @@
 package dynoapps.exchange_rates.alarm
 
+import androidx.lifecycle.viewModelScope
 import dynoapps.exchange_rates.TestData.FakeAlarmsRepository
 import dynoapps.exchange_rates.TestData.alarm
 import dynoapps.exchange_rates.data.CurrencySource
@@ -8,6 +9,7 @@ import dynoapps.exchange_rates.data.SourcesRepository
 import dynoapps.exchange_rates.model.rates.RateType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -36,8 +38,13 @@ class AlarmsViewModelTest {
         Dispatchers.setMain(dispatcher)
     }
 
+    private val viewModels = mutableListOf<AlarmsViewModel>()
+
     @After
     fun tearDown() {
+        // Like a cleared view model: otherwise a state update could resume on Dispatchers.Main after
+        // resetMain and fail whichever test runs next.
+        viewModels.forEach { it.viewModelScope.cancel() }
         Dispatchers.resetMain()
     }
 
@@ -54,7 +61,7 @@ class AlarmsViewModelTest {
             CoroutineScope(UnconfinedTestDispatcher(testScheduler)),
             formatter = { value, _ -> value.toString() },
             notificationAccess = { true },
-        )
+        ).also { viewModels += it }
         // A screen collecting the state keeps it updated.
         viewModel.uiState.launchIn(backgroundScope)
         return viewModel

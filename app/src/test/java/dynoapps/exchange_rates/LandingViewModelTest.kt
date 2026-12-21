@@ -1,5 +1,6 @@
 package dynoapps.exchange_rates
 
+import androidx.lifecycle.viewModelScope
 import dynoapps.exchange_rates.TestData.FakeIntervals
 import dynoapps.exchange_rates.TestData.FakeRatesRepository
 import dynoapps.exchange_rates.TestData.FakeSourcesRepository
@@ -12,6 +13,7 @@ import dynoapps.exchange_rates.event.RatesEvent
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.model.rates.ValueType
 import dynoapps.exchange_rates.time.PollingIntervals
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -38,8 +40,13 @@ class LandingViewModelTest {
         Dispatchers.setMain(dispatcher)
     }
 
+    private val viewModels = mutableListOf<LandingViewModel>()
+
     @After
     fun tearDown() {
+        // Like a cleared view model: otherwise a state update could resume on Dispatchers.Main after
+        // resetMain and fail whichever test runs next.
+        viewModels.forEach { it.viewModelScope.cancel() }
         Dispatchers.resetMain()
     }
 
@@ -49,6 +56,7 @@ class LandingViewModelTest {
 
     private fun TestScope.viewModel(): LandingViewModel {
         val viewModel = LandingViewModel(rates, sources, intervals, ValueLabels("Sell", "Buy"), { value, _ -> "$value" })
+            .also { viewModels += it }
         // A screen collecting the state keeps it updated.
         viewModel.uiState.launchIn(backgroundScope)
         return viewModel

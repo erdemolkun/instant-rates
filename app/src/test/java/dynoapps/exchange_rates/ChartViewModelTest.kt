@@ -14,6 +14,9 @@ import dynoapps.exchange_rates.navigation.Chart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.job
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -35,9 +38,11 @@ class ChartViewModelTest {
 
     @After
     fun tearDown() {
-        // Like a cleared view model: otherwise a chart model update could resume on Dispatchers.Main
-        // after resetMain and fail whichever test runs next.
+        // Like a cleared view model. Vico runs a chart model update on Dispatchers.Default, and it
+        // resumes on Dispatchers.Main when it ends even once cancelled, so wait for it while the test
+        // dispatcher is still Main: otherwise it fails whichever runTest comes next.
         viewModels.forEach { it.viewModelScope.cancel() }
+        runBlocking { withTimeout(5_000) { viewModels.forEach { it.viewModelScope.coroutineContext.job.join() } } }
         Dispatchers.resetMain()
     }
 
