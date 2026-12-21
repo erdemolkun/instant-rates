@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
     alias(libs.plugins.baselineprofile)
+    alias(libs.plugins.roborazzi)
 }
 
 // Set when running on a build server.
@@ -177,19 +178,17 @@ android {
     testOptions {
         unitTests.isReturnDefaultValues = true
 
-        // Renders the @PreviewTest previews in src/screenshotTest on the JVM (Layoutlib) and compares
-        // them with the reference images in src/screenshotTestDefaultDebug/reference.
-        //   ./gradlew updateScreenshotTestDefaultDebugTestSuite   records the reference images
-        //   ./gradlew testScreenshotTestDefaultDebugTestSuite     checks against them (CI)
-        screenshotTests.create("screenshotTest") {
-            engineVersion = libs.versions.screenshot.get()
-            targetVariants.add("debug")
-            dependencies {
-                implementation(libs.androidx.compose.ui.tooling)
-                implementation(libs.screenshot.validation.api)
-            }
-        }
+        // Roborazzi screenshot tests run on Robolectric, which needs the app's resources.
+        unitTests.isIncludeAndroidResources = true
     }
+}
+
+// Screenshot tests (src/test/.../screenshots), compared with the images in src/test/screenshots:
+//   ./gradlew recordRoborazziDebug   records the reference images after a deliberate UI change
+//   ./gradlew verifyRoborazziDebug   checks against them (CI passes -Proborazzi.test.verify=true)
+// A plain test run skips the captures.
+roborazzi {
+    outputDir.set(file("src/test/screenshots"))
 }
 
 baselineProfile {
@@ -268,6 +267,9 @@ dependencies {
 
     debugImplementation(libs.leakcanary)
 
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
 

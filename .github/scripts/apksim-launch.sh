@@ -7,7 +7,7 @@
 # apksim exits 124 when the time runs out with the app still running, which is the pass. It exits
 # 1 when the app crashed and 3 on an ANR, which fail this script. apksim is experimental and
 # undocumented, and the CLI has no version pin, so a problem with the tool itself (no download, or
-# exit 2, "could not start") only warns. The emulator job runs the full device tests.
+# exit 2, "could not start") only warns. apksim-device-tests.sh runs the device tests.
 set -uo pipefail
 
 OUT=${APKSIM_OUTPUT:-apksim-output}

@@ -26,8 +26,11 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v5
 
-      - name: Unit tests with coverage, core and server tests
-        run: ./gradlew createDebugUnitTestCoverageReport :core:test :server:test
+      # The unit tests include the Roborazzi screenshot tests, which the property switches to
+      # comparing with src/test/screenshots. On a difference, the diff images are in the "reports"
+      # artifact.
+      - name: Unit and screenshot tests with coverage, core and server tests
+        run: ./gradlew createDebugUnitTestCoverageReport :core:test :server:test -Proborazzi.test.verify=true
 
       - name: Coverage summary
         if: always()
@@ -43,11 +46,6 @@ jobs:
               covered, missed = int(c.get("covered")), int(c.get("missed"))
               print(f"Unit test {kind.lower()} coverage: {100 * covered / (covered + missed):.0f}% ({covered}/{covered + missed})")
           PY
-
-      # Renders the @PreviewTest previews and compares them with src/screenshotTestDefaultDebug/reference.
-      # On a difference, the HTML report with the diff is in the "reports" artifact.
-      - name: Screenshot tests
-        run: ./gradlew testDebugScreenshotTestDefaultTestSuite
 
       - name: Lint
         # Fails the build on lint errors; warnings are reported but don't block.
@@ -106,14 +104,16 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: reports
-          path: app/build/reports/
+          path: |
+            app/build/reports/
+            app/build/outputs/roborazzi/
           if-no-files-found: ignore
 
   apksim:
-    # A fast check, next to the build, that the debug and minified release builds start and keep
-    # running: apksim runs APKs without an emulator or KVM. It can't run the device tests (Compose
-    # UI tests can't tap in it), so the emulator job still does.
-    name: apksim launch check
+    # Runs the app without an emulator or KVM, next to the build: apksim, the Android CLI's
+    # experimental runner, launches the debug and minified release builds, then runs the device
+    # tests.
+    name: apksim launch check and device tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -129,8 +129,8 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v5
 
-      - name: Build the debug and release APKs
-        run: ./gradlew assembleDebug assembleRelease
+      - name: Build the app and test APKs
+        run: ./gradlew assembleDebug assembleDebugAndroidTest assembleRelease
 
       # apksim downloads a ~320 MB runtime pack on first use; keep it between runs.
       - name: Cache the apksim pack
@@ -142,55 +142,13 @@ jobs:
       - name: Launch both builds in apksim
         run: bash .github/scripts/apksim-launch.sh app/build/outputs/apk/debug/*.apk app/build/outputs/apk/release/*.apk
 
+      - name: Run the device tests in apksim
+        run: bash .github/scripts/apksim-device-tests.sh app/build/outputs/apk/debug/*.apk app/build/outputs/apk/androidTest/debug/*.apk
+
       - name: Upload apksim logs
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: apksim-output
           path: apksim-output/
-          if-no-files-found: ignore
-
-  emulator:
-    name: Emulator smoke tests
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v6
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v5
-
-      - name: Enable KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-
-      - name: Build app and test APKs
-        run: ./gradlew assembleDebug assembleDebugAndroidTest assembleRelease
-
-      - name: Run smoke tests on an Android 15 emulator (debug and minified builds)
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash .github/scripts/emulator-smoke.sh
-
-      - name: Upload screenshots and logs
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: emulator-output
-          path: emulator-output/
           if-no-files-found: ignore

@@ -8,62 +8,70 @@ How the app is tested, checked against Google's
 | What | Where | Runs on | In CI |
 |---|---|---|---|
 | Unit tests: view models, repositories, converters, polling, settings, formatting | `app/src/test` | JVM | build job |
+| Polling only while the app is on screen: stops on pause, keeps going through a configuration change | `ResumedPollingTrackerTest` | JVM (Robolectric) | build job |
+| Screenshot tests (Roborazzi) of every Compose screen and dialog | `app/src/test/.../screenshots`, references in `app/src/test/screenshots` | JVM (Robolectric) | build job |
 | Unit test coverage (JaCoCo, built into AGP) | `createDebugUnitTestCoverageReport` | JVM | build job, summary in the job page |
-| Screenshot tests (Compose Preview Screenshot Testing, as an AGP test suite) | `app/src/screenshotTest`, references in `app/src/screenshotTestDefaultDebug/reference` | JVM (Layoutlib) | build job |
-| Compose UI behaviour tests: landing, alarms, theme dialog | `app/src/androidTest` | device | emulator job |
-| Room tests on an in-memory database | `app/src/androidTest/.../alarm/AlarmDatabaseTest.kt` | device | emulator job |
-| Settings migration from SharedPreferences | `app/src/androidTest/.../settings` | device | emulator job |
-| End to end: screens through the menu, back, the alarm notification intent, polling only while the app is on screen | `ScreensSmokeTest`, `PollingDeviceTest` | device | emulator job |
-| Live rate sources report through the rates server (never fails) | `SourcesProbeTest` | device | emulator job, printed in the log |
-| Release build check: the minified APK shows as many rates as the debug build | `.github/scripts/emulator-smoke.sh` | device | emulator job |
-| Launch check: the debug and minified release APKs start and run 20 s without crashing or an ANR | `.github/scripts/apksim-launch.sh` | apksim, no emulator | apksim job, next to the build |
-| Startup benchmark and baseline profile | `baselineprofile/` | device | on request (`baseline-profile` label) |
+| Launch check: the debug and minified release APKs start and run 20 s without crashing or an ANR | `.github/scripts/apksim-launch.sh` | apksim | apksim job |
+| Compose UI behaviour tests: landing, alarms, theme dialog | `app/src/androidTest` | apksim | apksim job |
+| Room tests on an in-memory database | `app/src/androidTest/.../alarm/AlarmDatabaseTest.kt` | apksim | apksim job |
+| Settings migration from SharedPreferences | `app/src/androidTest/.../settings` | apksim | apksim job |
+| End to end: screens through the menu, back, the alarm notification intent | `ScreensSmokeTest` | apksim | apksim job |
+| Live rate sources report through the rates server (never fails) | `SourcesProbeTest` | apksim | apksim job |
+| Startup benchmark and baseline profile | `baselineprofile/` | emulator | on request (`baseline-profile` label) |
 
-Frameworks: JUnit 4, kotlinx-coroutines-test, the Compose testing APIs and AndroidX Test. There is
-no mocking library: tests use fakes (`app/src/test/.../TestData.kt`) for the repositories and
-settings, which are all interfaces bound with Hilt. Dependency injection is Hilt; device tests
-reach the real graph through `AppEntryPoint`.
+Frameworks: JUnit 4, kotlinx-coroutines-test, Robolectric, Roborazzi, the Compose testing APIs and
+AndroidX Test. There is no mocking library: tests use fakes (`app/src/test/.../TestData.kt`) for
+the repositories and settings, which are all interfaces bound with Hilt. Dependency injection is
+Hilt; device tests reach the real graph through `AppEntryPoint`.
 
 ## apksim
 
-The apksim job runs the APKs with apksim, the Android CLI's experimental runner, which starts an
-app in about a second without an emulator or KVM. It gives a launch result in a few minutes, before
-the emulator job finishes.
+There is no emulator in CI. The apksim job runs the app with apksim, the Android CLI's experimental
+runner, which starts an app in about a second without an emulator or KVM: it launches the debug
+and minified release builds (`apksim-launch.sh`), then runs the device tests in apksim's adb mode
+(`apksim-device-tests.sh`). A crash, an ANR or a failing test fails the job. A problem with the
+tool itself (no download, or apksim unable to start) only warns, since the CLI can't be pinned to a
+version.
 
-It can't replace the emulator job yet. Tried in December 2026 (Android CLI 1.1.17205650, apksim on
-Android 17), 6 of the 21 device tests passed: the Room, settings, notification channel and sources
-report tests. Every Compose UI test failed with `NoSuchMethodException:
-android.hardware.input.InputManager.getInstance`, since AndroidX Test injects taps through that
-hidden method, and a test of the (since removed) background polling service failed. A tool problem (no download, or
-apksim unable to start the app) only warns, since the CLI can't be pinned to a version; a crash or
-ANR fails the job.
+Two things to know, from trying it in December 2026 (Android CLI 1.1.17205650, apksim on Android
+17):
+
+- **Espresso 3.7 is required.** Compose's test library brings Espresso 3.5, whose idling setup
+  looks up `android.hardware.input.InputManager.getInstance`, which apksim lacks; every Compose UI
+  test then fails before its first step. `app/build.gradle.kts` forces 3.7.
+- **App lifecycle isn't reliable.** Pressing Home doesn't pause the app, so tests of what happens
+  when the app is left belong on Robolectric, like `ResumedPollingTrackerTest`.
+
+Not covered any more since the emulator job was removed: comparing how many rates the debug and
+minified builds show (it read the screen with `uiautomator`, which apksim lacks). The launch check
+still catches the minified build crashing.
 
 ## Running them
 
 ```
-./gradlew testDebugUnitTest                          # unit tests
+./gradlew testDebugUnitTest                          # unit tests (skips the screenshot captures)
 ./gradlew createDebugUnitTestCoverageReport          # unit tests + coverage: app/build/reports/coverage/test/debug
-./gradlew testDebugScreenshotTestDefaultTestSuite    # screenshot tests
-./gradlew updateDebugScreenshotTestDefaultTestSuite  # re-record the screenshot references after a UI change
+./gradlew verifyRoborazziDebug                       # screenshot tests, compared with src/test/screenshots
+./gradlew recordRoborazziDebug                       # re-record the screenshots after a UI change
 ./gradlew connectedDebugAndroidTest                  # device tests, with a device or emulator attached
 ```
 
-After a deliberate UI change, re-record the screenshot references and review the changed images in
-the diff before committing them. A failing screenshot test writes an HTML report with the
-difference to `app/build/reports/tests/testDebugScreenshotTestDefaultTestSuite`, which CI uploads in
-the `reports` artifact.
+After a deliberate UI change, re-record the screenshots and review the changed images in the diff
+before committing them. A failing screenshot test writes the expected, actual and difference
+images to `app/build/outputs/roborazzi`, which CI uploads in the `reports` artifact.
 
 ## Screenshots
 
-Following the skill, each screen (landing, chart, alarms) is captured at nine window sizes, widths
+`ScreenshotTest` renders each case on Robolectric (native graphics, Android 16) with Roborazzi's
+Compose options. The screens (landing, chart, alarms) are captured at nine window sizes, widths
 400, 610 and 900 dp by heights 400, 500 and 1000 dp, and at a phone size in the dark theme and at
-1.5× font scale. The dialogs are captured as components in both themes and at 1.5× font scale. The
-size and variant sets are the `@ScreenSizes`, `@ScreenVariants` and `@ComponentVariants`
-annotations in `app/src/screenshotTest`. Preview names must not contain a dot: the engine keeps
-only what follows it.
+1.5× font scale; the alarms screen's empty, switched-off and notifications-off states in the dark
+theme and at 1.5× font. The navigation sheet and every dialog (add alarm, sources, interval,
+theme, rates server) are captured in the light and dark themes and at 1.5× font. Each case is its
+own test, so one capture's configuration never carries over to the next.
 
 The chart is a placeholder in screenshots, since the live chart needs its view model; the device
-tests and the CI emulator screenshots cover it.
+tests cover it.
 
 ## Not done yet
 
@@ -73,7 +81,8 @@ how tests run:
 - **Hilt test runner and fakes in device tests.** A `HiltTestRunner` with `@HiltAndroidTest` would
   let device tests replace the rates server with a fake, so they don't depend on it and the rate
   sites being up. Today the device tests use the deployed server on purpose, as a live check.
-- **Robolectric.** Running the Compose UI tests on the JVM would make them part of the build job.
+- **Compose UI tests on Robolectric.** Robolectric is set up now; moving the behaviour tests to
+  the JVM would make them part of the build job.
 - **Window-size behaviour tests** with `DeviceConfigurationOverride`, once the UI adapts to large
   screens.
 - **Device screenshot tests** (Dropshots) for what only a device shows: edge-to-edge system bars and
