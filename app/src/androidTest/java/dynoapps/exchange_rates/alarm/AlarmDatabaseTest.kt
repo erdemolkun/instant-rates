@@ -5,9 +5,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dynoapps.exchange_rates.AppDatabase
-import dynoapps.exchange_rates.data.CurrencySource
 import dynoapps.exchange_rates.data.SourceType
-import dynoapps.exchange_rates.data.SourcesRepository
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.model.rates.ValueType
 import dynoapps.exchange_rates.settings.SettingsRepository
@@ -70,7 +68,7 @@ class AlarmDatabaseTest {
 
     @Test
     fun repository_followsTheTable_andLeavesOutRemovedSources() = runBlocking {
-        val repository = RoomAlarmsRepository(dao, Sources, Settings, scope)
+        val repository = RoomAlarmsRepository(dao, Settings, scope)
         val added = repository.add(alarm)
         // An alarm stored by an older version for Enpara (2), a source that no longer exists.
         dao.insert(alarm.toEntity().apply { sourceType = 2 })
@@ -80,15 +78,9 @@ class AlarmDatabaseTest {
 
         repository.setEnabled(added.id, false)
         withTimeout(5_000) { repository.alarms.first { list -> list.none { it.isEnabled } } }
-        assertFalse(repository.hasAnyActive())
+        Unit
     }
 
-    private object Sources : SourcesRepository {
-        override val sources = MutableStateFlow(
-            listOf(CurrencySource("Yapı Kredi", SourceType.YAPIKREDI, 0, true, listOf(RateType.USD))),
-        )
-        override fun setEnabled(types: Set<SourceType>) = Unit
-    }
 
     private object Settings : SettingsRepository {
         override val isLoaded = true

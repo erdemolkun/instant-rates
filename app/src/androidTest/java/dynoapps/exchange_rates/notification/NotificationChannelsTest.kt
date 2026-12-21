@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -21,7 +22,7 @@ class NotificationChannelsTest {
         NotificationChannels.create(context)
         NotificationChannels.create(context)
 
-        assertNotNull(manager.getNotificationChannel(NotificationChannels.CONNECTION))
+        assertNull(manager.getNotificationChannel(NotificationChannels.REMOVED_CONNECTION))
         val alarm = manager.getNotificationChannel(NotificationChannels.ALARM)
         assertNotNull(alarm)
         assertNotNull("The alarm channel's group exists", manager.getNotificationChannelGroup(alarm.group))

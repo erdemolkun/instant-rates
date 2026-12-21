@@ -1,6 +1,5 @@
 package dynoapps.exchange_rates.alarm
 
-import dynoapps.exchange_rates.data.SourcesRepository
 import dynoapps.exchange_rates.di.ApplicationScope
 import dynoapps.exchange_rates.settings.SettingsRepository
 import javax.inject.Inject
@@ -21,7 +20,6 @@ import timber.log.Timber
 @Singleton
 class RoomAlarmsRepository @Inject constructor(
     private val dao: AlarmDao,
-    private val sourcesRepository: SourcesRepository,
     private val settings: SettingsRepository,
     @ApplicationScope scope: CoroutineScope,
 ) : AlarmsRepository {
@@ -49,12 +47,6 @@ class RoomAlarmsRepository @Inject constructor(
 
     override fun setAlarmsEnabled(enabled: Boolean) {
         settings.setAlarmsEnabled(enabled)
-    }
-
-    override fun hasAnyActive(): Boolean {
-        if (!alarmsEnabled.value) return false
-        val enabledSources = sourcesRepository.sources.value.filter { it.isEnabled }.map { it.type }.toSet()
-        return alarms.value.any { it.isEnabled && it.source in enabledSources }
     }
 
     private companion object {

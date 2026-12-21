@@ -13,7 +13,7 @@ How the app is tested, checked against Google's
 | Compose UI behaviour tests: landing, alarms, theme dialog | `app/src/androidTest` | device | emulator job |
 | Room tests on an in-memory database | `app/src/androidTest/.../alarm/AlarmDatabaseTest.kt` | device | emulator job |
 | Settings migration from SharedPreferences | `app/src/androidTest/.../settings` | device | emulator job |
-| End to end: screens through the menu, back, the alarm notification intent, background polling service | `ScreensSmokeTest`, `AlarmsDeviceTest` | device | emulator job |
+| End to end: screens through the menu, back, the alarm notification intent, polling only while the app is on screen | `ScreensSmokeTest`, `PollingDeviceTest` | device | emulator job |
 | Live rate sources report through the rates server (never fails) | `SourcesProbeTest` | device | emulator job, printed in the log |
 | Release build check: the minified APK shows as many rates as the debug build | `.github/scripts/emulator-smoke.sh` | device | emulator job |
 | Launch check: the debug and minified release APKs start and run 20 s without crashing or an ANR | `.github/scripts/apksim-launch.sh` | apksim, no emulator | apksim job, next to the build |
@@ -34,7 +34,7 @@ It can't replace the emulator job yet. Tried in December 2026 (Android CLI 1.1.1
 Android 17), 6 of the 21 device tests passed: the Room, settings, notification channel and sources
 report tests. Every Compose UI test failed with `NoSuchMethodException:
 android.hardware.input.InputManager.getInstance`, since AndroidX Test injects taps through that
-hidden method, and the background polling service never started. A tool problem (no download, or
+hidden method, and a test of the (since removed) background polling service failed. A tool problem (no download, or
 apksim unable to start the app) only warns, since the CLI can't be pinned to a version; a crash or
 ANR fails the job.
 

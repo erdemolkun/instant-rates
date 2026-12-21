@@ -6,6 +6,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import dynoapps.exchange_rates.alarm.AlarmsRepository
+import dynoapps.exchange_rates.data.RatesRepository
 import dynoapps.exchange_rates.data.SourcesRepository
 import dynoapps.exchange_rates.provider.RateSource
 
@@ -19,6 +20,8 @@ interface AppEntryPoint {
     fun alarmsRepository(): AlarmsRepository
 
     fun sourcesRepository(): SourcesRepository
+
+    fun ratesRepository(): RatesRepository
 
     fun rateSources(): Set<@JvmSuppressWildcards RateSource>
 

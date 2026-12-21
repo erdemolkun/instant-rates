@@ -41,24 +41,4 @@ class PollingIntervalManagerTest {
         assertEquals(5, intervals.selectedIndex.value)
         assertEquals(30_000L, intervals.getPollingInterval())
     }
-
-    @Test
-    fun alarmMode_pollsAtLeastEvery20Seconds_andRestoresTheChoiceAfter() {
-        val intervals = manager(savedMillis = 3_000)
-
-        intervals.setAlarmMode(true)
-        assertEquals(20_000L, intervals.getPollingInterval())
-        assertEquals(4, intervals.selectedIndex.value)
-
-        intervals.setAlarmMode(false)
-        assertEquals(3_000L, intervals.getPollingInterval())
-        assertEquals(0, intervals.selectedIndex.value)
-    }
-
-    @Test
-    fun alarmMode_keepsASlowerChoice() {
-        val intervals = manager(savedMillis = 60_000)
-        intervals.setAlarmMode(true)
-        assertEquals(60_000L, intervals.getPollingInterval())
-    }
 }

@@ -19,7 +19,4 @@ interface AlarmsRepository {
     suspend fun setEnabled(id: Long, enabled: Boolean)
 
     fun setAlarmsEnabled(enabled: Boolean)
-
-    /** True if alarms are on and any enabled alarm belongs to an enabled source. */
-    fun hasAnyActive(): Boolean
 }
