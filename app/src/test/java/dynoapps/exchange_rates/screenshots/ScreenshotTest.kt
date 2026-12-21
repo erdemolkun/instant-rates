@@ -3,9 +3,13 @@ package dynoapps.exchange_rates.screenshots
 import android.app.Application
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziComposeOptions
 import com.github.takahirom.roborazzi.background
@@ -51,8 +55,9 @@ import org.robolectric.annotation.GraphicsMode
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-// A plain Application: the screens get their state as parameters, so Hilt isn't needed.
-@Config(application = Application::class, sdk = [36])
+// A plain Application: the screens get their state as parameters, so Hilt isn't needed. Rendered at
+// 2x (xhdpi), so text stays readable in diffs.
+@Config(application = Application::class, sdk = [36], qualifiers = "xhdpi")
 class ScreenshotTest(private val case: Case) {
 
     /** One screenshot: a [name] for its file, the [variant] to render it in, and its [content]. */
@@ -113,6 +118,10 @@ class ScreenshotTest(private val case: Case) {
         private fun component(name: String, content: @Composable () -> Unit) =
             componentVariants.map { Case(name, it, content) }
 
+        /** Like [component], in a window tall enough for the whole navigation sheet. */
+        private fun tallComponent(name: String, content: @Composable () -> Unit) =
+            componentVariants.map { Case(name, Variant(it.name, widthDp = 400, heightDp = 700, dark = it.dark, fontScale = it.fontScale), content) }
+
         @JvmStatic
         @Parameters(name = "{0}")
         fun cases(): List<Case> =
@@ -122,7 +131,7 @@ class ScreenshotTest(private val case: Case) {
                 screenStates("AlarmsScreenEmpty") { Alarms(items = emptyList()) } +
                 screenStates("AlarmsScreenSwitchedOff") { Alarms(enabled = false) } +
                 screenStates("AlarmsScreenNotificationsOff") { Alarms(notificationsOff = true) } +
-                component("NavigationSheet") { NavigationSheet() } +
+                tallComponent("NavigationSheet") { NavigationSheet() } +
                 component("AddAlarmDialog") { AddAlarm() } +
                 component("SourcesDialog") { SourcesDialog(sources, onApply = {}, onDismiss = {}) } +
                 component("IntervalDialog") { Interval() } +
@@ -198,14 +207,17 @@ private fun Chart() = ChartScreen(
     chart = { modifier -> Box(modifier, contentAlignment = Alignment.Center) { Text("Chart") } },
 )
 
+// On a surface, as in the bottom sheet, which sets its background and content colours.
 @Composable
-private fun NavigationSheet() = NavigationSheetContent(
-    version = "0.5",
-    onChartSelected = {},
-    onAlarmsSelected = {},
-    onThemeSelected = {},
-    onRatesServerSelected = {},
-)
+private fun NavigationSheet() = Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+    NavigationSheetContent(
+        version = "0.5",
+        onChartSelected = {},
+        onAlarmsSelected = {},
+        onThemeSelected = {},
+        onRatesServerSelected = {},
+    )
+}
 
 @Composable
 private fun AddAlarm() = AddAlarmDialog(
