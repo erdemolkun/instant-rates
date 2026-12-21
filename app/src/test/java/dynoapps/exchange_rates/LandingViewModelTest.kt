@@ -6,7 +6,6 @@ import dynoapps.exchange_rates.TestData.FakeSourcesRepository
 import dynoapps.exchange_rates.TestData.avgUsd
 import dynoapps.exchange_rates.TestData.buySellUsd
 import dynoapps.exchange_rates.TestData.event
-import dynoapps.exchange_rates.data.PollingMode
 import dynoapps.exchange_rates.data.RatesRepository
 import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.event.RatesEvent

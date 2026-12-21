@@ -1,14 +1,11 @@
 package dynoapps.exchange_rates.data
 
 import dynoapps.exchange_rates.TestData
-import dynoapps.exchange_rates.TestData.FakeAlarmsRepository
 import dynoapps.exchange_rates.TestData.FakeIntervals
 import dynoapps.exchange_rates.TestData.FakeSettingsRepository
 import dynoapps.exchange_rates.TestData.FakeSourcesRepository
-import dynoapps.exchange_rates.TestData.alarm
 import dynoapps.exchange_rates.event.RatesEvent
 import dynoapps.exchange_rates.model.rates.Rate
-import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.model.rates.ValueType
 import dynoapps.exchange_rates.provider.RateSource
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -35,11 +32,9 @@ class PollingRatesRepositoryPollingTest {
 
     private val altinIn = FakeSource(SourceType.ALTININ, TestData.avgUsd(41f))
     private val yapiKredi = FakeSource(SourceType.YAPIKREDI, TestData.buySellUsd(buy = 40.5f, sell = 40.7f))
-    private val alarms = FakeAlarmsRepository(emptyList())
 
     private fun TestScope.repository() = PollingRatesRepository(
         FakeSourcesRepository(listOf(TestData.altinIn, TestData.yapiKredi)),
-        alarms,
         FakeIntervals(),
         setOf(altinIn, yapiKredi),
         FakeSettingsRepository(),
@@ -47,19 +42,19 @@ class PollingRatesRepositoryPollingTest {
     )
 
     @Test
-    fun nothingPolls_untilAModeIsSet() = runTest {
+    fun nothingPolls_untilPollingIsOn() = runTest {
         repository()
         advanceTimeBy(60_000)
         assertEquals(0, altinIn.fetches + yapiKredi.fetches)
     }
 
     @Test
-    fun inTheForeground_everyEnabledSourcePolls_andItsRatesArePublished() = runTest {
+    fun whilePolling_everyEnabledSourcePolls_andItsRatesArePublished() = runTest {
         val repository = repository()
         val events = mutableListOf<RatesEvent>()
         repository.rateEvents.onEach { events += it }.launchIn(backgroundScope)
 
-        repository.setPollingMode(PollingMode.Foreground)
+        repository.setPolling(true)
         runCurrent()
 
         assertEquals(1, altinIn.fetches)
@@ -73,25 +68,14 @@ class PollingRatesRepositoryPollingTest {
         assertEquals(2, altinIn.fetches)
     }
 
-    @Test
-    fun inTheBackground_onlySourcesWithAnAlarmPoll() = runTest {
-        alarms.alarms.value = listOf(alarm(1, SourceType.YAPIKREDI, RateType.USD, 41f, isAbove = true))
-        val repository = repository()
-
-        repository.setPollingMode(PollingMode.AlarmsOnly)
-        runCurrent()
-
-        assertEquals(0, altinIn.fetches)
-        assertEquals(1, yapiKredi.fetches)
-    }
 
     @Test
-    fun stopping_endsAllPolling() = runTest {
+    fun turningPollingOff_endsAllPolling() = runTest {
         val repository = repository()
-        repository.setPollingMode(PollingMode.Foreground)
+        repository.setPolling(true)
         runCurrent()
 
-        repository.setPollingMode(PollingMode.Stopped)
+        repository.setPolling(false)
         runCurrent()
         advanceTimeBy(60_000)
 
@@ -102,7 +86,7 @@ class PollingRatesRepositoryPollingTest {
     @Test
     fun refresh_fetchesThePollingSourcesNow() = runTest {
         val repository = repository()
-        repository.setPollingMode(PollingMode.Foreground)
+        repository.setPolling(true)
         runCurrent()
 
         repository.refresh()

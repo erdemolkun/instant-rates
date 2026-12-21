@@ -17,9 +17,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /**
- * The polling interval: the one the user picked while the UI is visible, and a slower one (at
- * least [INTERVAL_SERVICE_INDEX]) in alarm mode while the app is in the background. The user's
- * choice is saved in [settings].
+ * The polling interval the user picked, saved in [settings]. The app only polls while it is on
+ * screen.
  */
 @Singleton
 class PollingIntervalManager internal constructor(
@@ -37,8 +36,6 @@ class PollingIntervalManager internal constructor(
 
     /** The index in [intervals] the user picked, or -1 if they never picked one. */
     private var userIndex: Int = savedIndex()
-
-    private var isAlarmMode = false
 
     override val options: List<String> = intervals.map(label)
 
@@ -69,13 +66,6 @@ class PollingIntervalManager internal constructor(
         ?.let { saved -> intervals.indexOfFirst { it.to(TimeUnit.MILLISECONDS) == saved } }
         ?: -1
 
-    /** Switches to the slower background interval while [enabled], and re-applies the interval. */
-    fun setAlarmMode(enabled: Boolean) {
-        isAlarmMode = enabled
-        publishSelection()
-        _intervalUpdates.tryEmit(true)
-    }
-
     override fun select(index: Int) {
         if (index == effectiveIndex()) return
         userIndex = index.coerceIn(0, intervals.lastIndex)
@@ -93,14 +83,12 @@ class PollingIntervalManager internal constructor(
     }
 
     private fun effectiveIndex(): Int = when {
-        isAlarmMode -> maxOf(userIndex, INTERVAL_SERVICE_INDEX)
         userIndex < 0 -> DEFAULT_INTERVAL_INDEX
         else -> userIndex
     }
 
     private companion object {
         const val DEFAULT_INTERVAL_INDEX = 2
-        const val INTERVAL_SERVICE_INDEX = 4
 
         val intervals = listOf(
             TimeInterval(3, TimeUnit.SECONDS),

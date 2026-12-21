@@ -38,10 +38,7 @@
     <string name="have_no_alarms">Kayıtlı Alarmınız bulunmamaktadır</string>
     <string name="ons_dollar_grapsh">Ons / Dolar Grafiği</string>
     <string name="rate_types">Tipler</string>
-    <string name="connection">Bağlantı</string>
-    <string name="background_working">Kurlar Güncelleniyor</string>
     <string name="alarm_notifications">Alarm Bildirimleri</string>
-    <string name="notification_stop_action">Durdur</string>
 
     <string name="notification_permission_title">Alarm bildirimlerine izin verin</string>
     <string name="notification_permission_rationale">Alarmlarınız, bir kur belirlediğiniz değeri geçtiğinde size bildirim gönderir. Bildirim izni olmadan sizi uyaramazlar.</string>
@@ -49,7 +46,7 @@
     <string name="continue_text">Devam</string>
     <string name="open_settings">Ayarları aç</string>
     <string name="not_now">Şimdi değil</string>
-    <string name="alarm_notifications_off">Bu uygulama için bildirimler kapalı; alarmlarınız sizi uyaramaz ve kurlar arka planda kontrol edilmez.</string>
+    <string name="alarm_notifications_off">Bu uygulama için bildirimler kapalı; alarmlarınız sizi uyaramaz.</string>
     <string name="turn_on">Aç</string>
     <string name="rates_server">Kur sunucusu</string>
     <string name="rates_server_summary">Uygulama tüm kurları kaynakları çeken bu sunucudan alır. Emülatör: http://10.0.2.2:8080/ bu bilgisayardaki sunucuya ulaşır.</string>

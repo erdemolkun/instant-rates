@@ -16,7 +16,7 @@ class App : Application() {
 
     @Inject lateinit var ratesRepository: RatesRepository
 
-    @Inject lateinit var visibilityTracker: AppVisibilityTracker
+    @Inject lateinit var pollingTracker: ResumedPollingTracker
 
     override fun onCreate() {
         if (BuildConfig.DEBUG) {
@@ -28,11 +28,8 @@ class App : Application() {
         }
         super.onCreate()
         NotificationChannels.create(this)
-        // Injecting the checker also creates the alarms repository, which starts observing the
-        // alarms now, so their list is current before the app can first go to the background and
-        // decide whether to start the polling service. The checker must see every fetch, so it
-        // starts before any screen can start polling.
+        // The checker must see every fetch, so it starts before any screen can start polling.
         alarmChecker.start(ratesRepository.rateEvents)
-        registerActivityLifecycleCallbacks(visibilityTracker)
+        registerActivityLifecycleCallbacks(pollingTracker)
     }
 }

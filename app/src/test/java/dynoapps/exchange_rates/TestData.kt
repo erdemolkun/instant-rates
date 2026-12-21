@@ -3,7 +3,6 @@ package dynoapps.exchange_rates
 import dynoapps.exchange_rates.alarm.Alarm
 import dynoapps.exchange_rates.alarm.AlarmsRepository
 import dynoapps.exchange_rates.data.CurrencySource
-import dynoapps.exchange_rates.data.PollingMode
 import dynoapps.exchange_rates.data.RatesRepository
 import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.data.SourcesRepository
@@ -79,19 +78,17 @@ object TestData {
         override fun setAlarmsEnabled(enabled: Boolean) {
             alarmsEnabled.value = enabled
         }
-
-        override fun hasAnyActive(): Boolean = alarmsEnabled.value && alarms.value.any { it.isEnabled }
     }
 
     /** [RatesRepository] whose rates and events the test sets. */
     class FakeRatesRepository : RatesRepository {
         override val latestRates = MutableStateFlow<Map<SourceType, RatesEvent>>(emptyMap())
         override val rateEvents = MutableSharedFlow<RatesEvent>(extraBufferCapacity = 16)
-        override val pollingMode = MutableStateFlow(PollingMode.Foreground)
+        override val isPolling = MutableStateFlow(true)
         var refreshes = 0
 
-        override fun setPollingMode(mode: PollingMode) {
-            pollingMode.value = mode
+        override fun setPolling(polling: Boolean) {
+            isPolling.value = polling
         }
 
         override fun refresh() {

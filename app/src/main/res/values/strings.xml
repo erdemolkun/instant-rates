@@ -40,10 +40,7 @@
     <string name="have_no_alarms">You have no alarms set.</string>
     <string name="ons_dollar_grapsh">Ons / Dollar Graph</string>
     <string name="rate_types">Types</string>
-    <string name="connection">Connection</string>
-    <string name="background_working">Updating Rates</string>
     <string name="alarm_notifications">Alarm Notifications</string>
-    <string name="notification_stop_action">Stop</string>
 
     <string name="notification_permission_title">Allow alarm notifications</string>
     <string name="notification_permission_rationale">Your alarms tell you when a rate crosses the value you set, with a notification. Without the notification permission they can\'t alert you.</string>
@@ -51,7 +48,7 @@
     <string name="continue_text">Continue</string>
     <string name="open_settings">Open settings</string>
     <string name="not_now">Not now</string>
-    <string name="alarm_notifications_off">Notifications are off for this app, so your alarms can\'t alert you and rates aren\'t checked in the background.</string>
+    <string name="alarm_notifications_off">Notifications are off for this app, so your alarms can\'t alert you.</string>
     <string name="turn_on">Turn on</string>
     <string name="rates_server">Rates server</string>
     <string name="rates_server_summary">The app gets all its rates from this server, which fetches the sources. Emulator: http://10.0.2.2:8080/ reaches a server on this computer.</string>

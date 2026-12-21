@@ -11,8 +11,8 @@ import dynoapps.exchange_rates.R
 
 /** The app's notification channels. [create] makes sure they exist; the app calls it at start. */
 object NotificationChannels {
-    /** The ongoing notification of the background polling service. */
-    const val CONNECTION = "connection"
+    /** The removed background polling service's channel, deleted on phones that still have it. */
+    internal const val REMOVED_CONNECTION = "connection"
 
     /** Alarms that fired. */
     const val ALARM = "alarm"
@@ -24,17 +24,8 @@ object NotificationChannels {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         // Creating an existing group or channel only updates its name and description.
         manager.createNotificationChannelGroup(NotificationChannelGroup(ALARM_GROUP, context.getString(R.string.alarms)))
-        manager.createNotificationChannels(listOf(connectionChannel(context), alarmChannel(context)))
-    }
-
-    private fun connectionChannel(context: Context) = NotificationChannel(
-        CONNECTION,
-        context.getString(R.string.connection),
-        NotificationManager.IMPORTANCE_LOW,
-    ).apply {
-        description = context.getString(R.string.connection)
-        setShowBadge(false)
-        enableVibration(false)
+        manager.createNotificationChannel(alarmChannel(context))
+        manager.deleteNotificationChannel(REMOVED_CONNECTION)
     }
 
     private fun alarmChannel(context: Context) = NotificationChannel(
