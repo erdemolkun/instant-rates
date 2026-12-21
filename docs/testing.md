@@ -16,12 +16,27 @@ How the app is tested, checked against Google's
 | End to end: screens through the menu, back, the alarm notification intent, background polling service | `ScreensSmokeTest`, `AlarmsDeviceTest` | device | emulator job |
 | Live rate sources report through the rates server (never fails) | `SourcesProbeTest` | device | emulator job, printed in the log |
 | Release build check: the minified APK shows as many rates as the debug build | `.github/scripts/emulator-smoke.sh` | device | emulator job |
+| Launch check: the debug and minified release APKs start and run 20 s without crashing or an ANR | `.github/scripts/apksim-launch.sh` | apksim, no emulator | apksim job, next to the build |
 | Startup benchmark and baseline profile | `baselineprofile/` | device | on request (`baseline-profile` label) |
 
 Frameworks: JUnit 4, kotlinx-coroutines-test, the Compose testing APIs and AndroidX Test. There is
 no mocking library: tests use fakes (`app/src/test/.../TestData.kt`) for the repositories and
 settings, which are all interfaces bound with Hilt. Dependency injection is Hilt; device tests
 reach the real graph through `AppEntryPoint`.
+
+## apksim
+
+The apksim job runs the APKs with apksim, the Android CLI's experimental runner, which starts an
+app in about a second without an emulator or KVM. It gives a launch result in a few minutes, before
+the emulator job finishes.
+
+It can't replace the emulator job yet. Tried in December 2026 (Android CLI 1.1.17205650, apksim on
+Android 17), 6 of the 21 device tests passed: the Room, settings, notification channel and sources
+report tests. Every Compose UI test failed with `NoSuchMethodException:
+android.hardware.input.InputManager.getInstance`, since AndroidX Test injects taps through that
+hidden method, and the background polling service never started. A tool problem (no download, or
+apksim unable to start the app) only warns, since the CLI can't be pinned to a version; a crash or
+ANR fails the job.
 
 ## Running them
 
