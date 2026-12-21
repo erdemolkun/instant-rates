@@ -48,6 +48,8 @@ still catches the minified build crashing.
 
 ## Running them
 
+The unit tests need Java 21: Robolectric runs Android 16 only on Java 21 or later.
+
 ```
 ./gradlew testDebugUnitTest                          # unit tests (skips the screenshot captures)
 ./gradlew createDebugUnitTestCoverageReport          # unit tests + coverage: app/build/reports/coverage/test/debug
