@@ -2,6 +2,7 @@ package dynoapps.exchange_rates.screenshots
 
 import android.app.Application
 import android.content.res.Configuration
+import androidx.annotation.ColorRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -9,6 +10,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziComposeOptions
 import com.github.takahirom.roborazzi.background
@@ -165,12 +167,15 @@ class ScreenshotTest(private val case: Case) {
     }
 }
 
+/** The app's own source colours, so the pictures show them. */
+private fun color(@ColorRes id: Int): Int = ApplicationProvider.getApplicationContext<Application>().getColor(id)
+
 private val sources = listOf(
-    CurrencySource("Altın.in", SourceType.ALTININ, 0xFFE0A82E.toInt(), true, listOf(RateType.USD, RateType.EUR), isAverage = true),
-    CurrencySource("Bigpara", SourceType.BIGPARA, 0xFF2EA043.toInt(), false, listOf(RateType.USD)),
-    CurrencySource("Yapı Kredi", SourceType.YAPIKREDI, 0xFF2E7DE0.toInt(), true, listOf(RateType.USD, RateType.EUR, RateType.ONS_TRY)),
-    CurrencySource("Bloomberg HT", SourceType.BLOOMBERGHT, 0xFF8E44AD.toInt(), true, listOf(RateType.USD), isAverage = true),
-    CurrencySource("TCMB", SourceType.TCMB, 0xFF607D8B.toInt(), false, listOf(RateType.USD, RateType.EUR)),
+    CurrencySource("Altın.in", SourceType.ALTININ, color(R.color.colorYorumlar), true, listOf(RateType.USD, RateType.EUR), isAverage = true),
+    CurrencySource("Bigpara", SourceType.BIGPARA, color(R.color.colorBigPara), false, listOf(RateType.USD)),
+    CurrencySource("Yapı Kredi", SourceType.YAPIKREDI, color(R.color.colorYapiKredi), true, listOf(RateType.USD, RateType.EUR, RateType.ONS_TRY)),
+    CurrencySource("Bloomberg HT", SourceType.BLOOMBERGHT, color(R.color.colorBloomberg), true, listOf(RateType.USD), isAverage = true),
+    CurrencySource("TCMB", SourceType.TCMB, color(R.color.colorTcmb), false, listOf(RateType.USD, RateType.EUR)),
 )
 
 private val rows = listOf(
@@ -203,10 +208,10 @@ private val rows = listOf(
 private fun Landing() = LandingScreen(rows, "10 secs", {}, { _, _ -> }, {}, {}, {}, {})
 
 private val alarms = listOf(
-    AlarmItemState(1, isAbove = true, value = "51,0000 TL", rateIcon = R.drawable.ic_dollar, sourceName = "Altın.in", sourceColor = 0xFFE0A82E.toInt(), isEnabled = true),
-    AlarmItemState(2, isAbove = false, value = "54,5000 TL", rateIcon = R.drawable.ic_euro, sourceName = "Yapı Kredi", sourceColor = 0xFF2E7DE0.toInt(), isEnabled = true),
+    AlarmItemState(1, isAbove = true, value = "51,0000 TL", rateIcon = R.drawable.ic_dollar, sourceName = "Altın.in", sourceColor = color(R.color.colorYorumlar), isEnabled = true),
+    AlarmItemState(2, isAbove = false, value = "54,5000 TL", rateIcon = R.drawable.ic_euro, sourceName = "Yapı Kredi", sourceColor = color(R.color.colorYapiKredi), isEnabled = true),
     // A disabled alarm is dimmed.
-    AlarmItemState(3, isAbove = true, value = "3.900 $", rateIcon = R.drawable.ic_gold, sourceName = "Bloomberg HT", sourceColor = 0xFF8E44AD.toInt(), isEnabled = false),
+    AlarmItemState(3, isAbove = true, value = "3.900 $", rateIcon = R.drawable.ic_gold, sourceName = "Bloomberg HT", sourceColor = color(R.color.colorBloomberg), isEnabled = false),
 )
 
 @Composable
@@ -225,10 +230,10 @@ private val chartState = ChartUiState(
     windowSeconds = 200,
     endSeconds = 200,
     series = listOf(
-        chartLine("Altın.in", 0xFFE0A82E.toInt(), 51.02f, phase = 0),
-        chartLine("Bloomberg HT", 0xFF8E44AD.toInt(), 51.05f, phase = 3),
-        chartLine("Yapı Kredi Sell", 0xFF2E7DE0.toInt(), 51.16f, phase = 6),
-        chartLine("Yapı Kredi Buy", 0xFF2E7DE0.toInt(), 50.90f, phase = 6),
+        chartLine("Altın.in", color(R.color.colorYorumlar), 51.02f, phase = 0),
+        chartLine("Bloomberg HT", color(R.color.colorBloomberg), 51.05f, phase = 3),
+        chartLine("Yapı Kredi Sell", color(R.color.colorYapiKredi), 51.16f, phase = 6),
+        chartLine("Yapı Kredi Buy", color(R.color.colorYapiKredi), 50.90f, phase = 6),
     ),
 )
 
