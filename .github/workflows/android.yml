@@ -28,7 +28,8 @@ jobs:
         uses: gradle/actions/setup-gradle@v5
 
       # The unit tests include the Roborazzi screenshot tests, which the property switches to
-      # comparing with src/test/screenshots. Their output is in the "screenshots" artifact.
+      # comparing with src/test/screenshots. The pictures are in the
+      # "screenshots" artifact, and any differences in "screenshot-diffs".
       - name: Unit and screenshot tests with coverage, core and server tests
         run: ./gradlew createDebugUnitTestCoverageReport :core:test :server:test -Proborazzi.test.verify=true
 
@@ -99,19 +100,23 @@ jobs:
           path: app/build/outputs/bundle/production/*.aab
           if-no-files-found: error
 
-      # The screenshots as verified: the references in src/test/screenshots, which the rendered
-      # screens match when the step passes, Roborazzi's HTML report and results, and on a
-      # difference the expected, actual and comparison images (build/outputs/roborazzi).
+      # Only the pictures: the references, which the rendered screens match when the tests pass.
+      # Roborazzi's HTML report is in "reports".
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: screenshots
-          path: |
-            app/src/test/screenshots/
-            app/build/outputs/roborazzi/
-            app/build/reports/roborazzi/
-            app/build/test-results/roborazzi/
+          path: app/src/test/screenshots/*.png
+          if-no-files-found: ignore
+
+      # Only there when a screenshot differs: the actual and comparison images.
+      - name: Upload screenshot differences
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshot-diffs
+          path: app/build/outputs/roborazzi/*.png
           if-no-files-found: ignore
 
       - name: Upload test and lint reports
