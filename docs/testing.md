@@ -12,7 +12,7 @@ How the app is tested, checked against Google's
 | Screenshot tests (Roborazzi) of every Compose screen, and every dialog open over its screen | `app/src/test/.../screenshots`, references in `app/src/test/screenshots` | JVM (Robolectric) | build job |
 | Unit test coverage (JaCoCo, built into AGP) | `createDebugUnitTestCoverageReport` | JVM | build job, summary in the job page |
 | Launch check: the debug and minified release APKs start and run 20 s without crashing or an ANR | `.github/scripts/apksim-launch.sh` | apksim | apksim job |
-| Smoke test: taps through every screen and dialog of the debug and minified release APKs, and Back returns | `.github/scripts/apksim-smoke.sh` | apksim | apksim job |
+| Smoke test: taps through every screen and dialog (except the notification permission one) of the debug and minified release APKs, and back | `.github/scripts/apksim-smoke.sh` | apksim | apksim job |
 | Compose UI behaviour tests: landing, alarms, theme dialog | `app/src/androidTest` | apksim | apksim job |
 | Room tests on an in-memory database | `app/src/androidTest/.../alarm/AlarmDatabaseTest.kt` | apksim | apksim job |
 | Settings migration from SharedPreferences | `app/src/androidTest/.../settings` | apksim | apksim job |
@@ -32,7 +32,8 @@ runner, which starts an app in about a second without an emulator or KVM: it lau
 and minified release builds (`apksim-launch.sh`), taps through their screens with apksim's own
 `input` and view dump (`apksim-smoke.sh`), then runs the device tests in apksim's adb mode
 (`apksim-device-tests.sh`). A crash, an ANR or a failing test fails the job. A problem with the
-tool itself (no download, or apksim unable to start) only warns, since the CLI can't be pinned to a
+tool itself (no download, apksim unable to start, or its view dump or input failing in the smoke
+test) only warns, since the CLI can't be pinned to a
 version.
 
 Two things to know, from trying it in December 2026 (Android CLI 1.1.17205650, apksim on Android
