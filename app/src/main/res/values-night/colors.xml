@@ -7,7 +7,7 @@
     <!-- Lighter than by day, to be readable on the dark cards. -->
     <color name="colorYapiKredi">#A2AEF2</color>
     <color name="colorBloomberg">#F19AA4</color>
-    <color name="colorTcmb">#c62828</color>
+    <color name="colorTcmb">#80CBC4</color>
 
     <color name="card_background">#5f5f5f</color>
     <color name="window_background">#121212</color>

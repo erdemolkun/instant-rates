@@ -55,11 +55,16 @@ class ChartViewModelTest {
         ChartViewModel(rates, sources, FakeIntervals(), ValueLabels(sell = "Sell", buy = "Buy"), Chart(rateType))
             .also { viewModels += it }
 
-    private fun ChartViewModel.values() = chartState.value.series.associate { it.name to it.points.map { p -> p.value } }
+    private fun ChartViewModel.values() = chartState.value.series.associate { it.line.name to it.points.map { p -> p.value } }
 
     @Test
     fun linesPerSource_sellAndBuyForBuySellSources() {
-        assertEquals(listOf("Altın.in", "Yapı Kredi Sell", "Yapı Kredi Buy"), viewModel().chartState.value.series.map { it.name })
+        assertEquals(listOf("Altın.in", "Yapı Kredi Sell", "Yapı Kredi Buy"), viewModel().chartState.value.series.map { it.line.name })
+    }
+
+    @Test
+    fun onlyYapiKredisSellLineIsDashed() {
+        assertEquals(listOf("Yapı Kredi Sell"), viewModel().chartState.value.series.filter { it.line.dashed }.map { it.line.name })
     }
 
     @Test

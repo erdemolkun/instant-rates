@@ -6,7 +6,7 @@ import androidx.annotation.ColorRes
 data class ChartPoint(val seconds: Long, val value: Float)
 
 /** One chart line, such as "Bloomberg HT Sell", with its points from oldest to newest. */
-data class ChartSeries(val name: String, @ColorRes val colorRes: Int, val points: List<ChartPoint>)
+data class ChartSeries(val line: ChartData.Line, val points: List<ChartPoint>)
 
 /**
  * What the chart shows: the lines with their points in the [windowSeconds] up to [endSeconds],
@@ -32,8 +32,8 @@ class ChartData(
     /** Chart times are seconds since this; rates fetched earlier are left out. */
     val startMillis: Long,
 ) {
-    /** A line's name and colour. */
-    data class Line(val name: String, @ColorRes val colorRes: Int)
+    /** A line's name and look: [dashed] tells two lines of one colour apart. */
+    data class Line(val name: String, @ColorRes val colorRes: Int, val dashed: Boolean = false)
 
     private val points: List<ArrayDeque<ChartPoint>> = lines.map { ArrayDeque() }
     private var endSeconds = 0L
@@ -62,7 +62,7 @@ class ChartData(
         windowSeconds = windowSeconds,
         endSeconds = endSeconds,
         series = lines.mapIndexed { index, line ->
-            ChartSeries(line.name, line.colorRes, points[index].filter { it.seconds >= endSeconds - windowSeconds })
+            ChartSeries(line, points[index].filter { it.seconds >= endSeconds - windowSeconds })
         },
     )
 

@@ -25,7 +25,7 @@ class ChartDataTest {
         assertEquals(listOf(10L to 41.5f), state.points(0))
         assertEquals(listOf(12L to 41.7f), state.points(1))
         assertEquals(12L, state.endSeconds)
-        assertEquals("TCMB Sell", state.series[1].name)
+        assertEquals("TCMB Sell", state.series[1].line.name)
     }
 
     @Test

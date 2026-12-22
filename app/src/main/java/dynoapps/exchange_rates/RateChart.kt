@@ -59,7 +59,7 @@ suspend fun CartesianChartModelProducer.show(state: ChartUiState) {
     runTransaction {
         lineModel { shown.forEach { line -> series(x = line.points.map { it.seconds }, y = line.points.map { it.value }) } }
         extras {
-            it[LinesKey] = shown.map { line -> ChartData.Line(line.name, line.colorRes) }
+            it[LinesKey] = shown.map { it.line }
             it[WindowKey] = (state.endSeconds - state.windowSeconds)..state.endSeconds
         }
     }
@@ -133,7 +133,7 @@ fun RateChart(
                         extras.getOrNull(LinesKey).orEmpty().forEach { line ->
                             add(
                                 legendItems.getOrPut(line) {
-                                    LegendItem(ShapeComponent(Fill(color(line.colorRes)), CircleShape), legendLabel, line.name)
+                                    LegendItem(dot(color(line.colorRes), hollow = line.dashed), legendLabel, line.name)
                                 },
                             )
                         }
@@ -165,17 +165,25 @@ private fun ExtraStore.window(): LongRange = getOrNull(WindowKey) ?: 0L..1L
 
 private const val TIME_LABELS = 4
 
-/** One line style per colour, matched to the model's lines through [LinesKey]. */
+/** A dot in [color]; a ring for dashed lines, so the legend tells them from solid ones. */
+private fun dot(color: Color, hollow: Boolean) =
+    if (hollow) ShapeComponent(Fill.Transparent, CircleShape, strokeFill = Fill(color), strokeThickness = 1.5.dp)
+    else ShapeComponent(Fill(color), CircleShape)
+
+/** One line style per look, matched to the model's lines through [LinesKey]. */
 private class LineCache(private val lookup: (Int) -> Color) : LineCartesianLayer.LineProvider {
-    private val byColor = HashMap<Color, LineCartesianLayer.Line>()
+    private val byLook = HashMap<Pair<Color, Boolean>, LineCartesianLayer.Line>()
 
     override fun getLine(seriesKey: Any, seriesIndex: Int, extraStore: ExtraStore): LineCartesianLayer.Line {
-        val color = extraStore.getOrNull(LinesKey)?.getOrNull(seriesIndex)?.let { lookup(it.colorRes) } ?: Color.Gray
-        return byColor.getOrPut(color) {
+        val line = extraStore.getOrNull(LinesKey)?.getOrNull(seriesIndex)
+        val color = line?.let { lookup(it.colorRes) } ?: Color.Gray
+        val dashed = line?.dashed == true
+        return byLook.getOrPut(color to dashed) {
             LineCartesianLayer.Line(
                 fill = LineCartesianLayer.LineFill.single(Fill(color)),
+                stroke = if (dashed) LineCartesianLayer.LineStroke.Dashed(dashLength = 5.dp, gapLength = 3.dp) else LineCartesianLayer.LineStroke.Continuous(),
                 pointProvider = LineCartesianLayer.PointProvider.single(
-                    LineCartesianLayer.Point(ShapeComponent(Fill(color), CircleShape), size = 5.dp),
+                    LineCartesianLayer.Point(dot(color, hollow = dashed), size = 5.dp),
                 ),
             )
         }
