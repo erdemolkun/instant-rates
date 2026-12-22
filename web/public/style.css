@@ -1,0 +1,266 @@
+/* Colours follow the app's: res/values/colors.xml, res/values-night/colors.xml and RatesTheme.kt. */
+:root {
+  --bar: #607d8b;
+  --background: #fff;
+  --text: #1c1c1c;
+  --muted: #546e7a;
+  --card: #f3f3f3;
+  --card-title: #546e7a;
+  /* The app's accent is hard to read as text on the light cards, so text uses a darker one. */
+  --accent: #ffb300;
+  --accent-text: #8f5a00;
+  --surface: #fff;
+  --outline: #bdbdbd;
+  --error: #b3261e;
+  --source-altinin: #d4af37;
+  --source-bigpara: #f57c00;
+  --source-yapikredi: #3f51b5;
+  --source-bloomberg: #bd1b2d;
+  --source-tcmb: #00796b;
+  color-scheme: light;
+}
+
+/* The dark colours twice: for the device's theme and for the theme chosen on the page. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bar: #222;
+    --background: #121212;
+    --text: #e6e6e6;
+    --muted: #bdbdbd;
+    --card: #2c2c2c;
+    --card-title: #e6e6e6;
+    --accent-text: #ffb300;
+    --surface: #2c2c2c;
+    --outline: #424242;
+    --error: #f2b8b5;
+    --source-yapikredi: #a2aef2;
+    --source-bloomberg: #f19aa4;
+    --source-tcmb: #80cbc4;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bar: #222;
+  --background: #121212;
+  --text: #e6e6e6;
+  --muted: #bdbdbd;
+  --card: #2c2c2c;
+  --card-title: #e6e6e6;
+  --accent-text: #ffb300;
+  --surface: #2c2c2c;
+  --outline: #424242;
+  --error: #f2b8b5;
+  --source-yapikredi: #a2aef2;
+  --source-bloomberg: #f19aa4;
+  --source-tcmb: #80cbc4;
+  color-scheme: dark;
+}
+
+.source-altinin { --color: var(--source-altinin); }
+.source-bigpara { --color: var(--source-bigpara); }
+.source-yapikredi { --color: var(--source-yapikredi); }
+.source-bloomberg { --color: var(--source-bloomberg); }
+.source-tcmb { --color: var(--source-tcmb); }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: 16px/1.4 Roboto, system-ui, sans-serif;
+}
+
+.icon { width: 24px; height: 24px; fill: currentColor; flex: none; }
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 56px;
+  padding: 4px max(12px, calc((100vw - 1280px) / 2));
+  background: var(--bar);
+  color: #fff;
+}
+
+h1 { flex: 1; min-width: 0; margin: 0 4px; overflow: hidden; font-size: clamp(16px, 4.6vw, 20px); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+
+header button,
+header a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+header button:hover,
+header a:hover { background: rgb(255 255 255 / 0.12); }
+header button:active,
+header a:active { background: rgb(255 255 255 / 0.24); }
+header button span { display: none; }
+
+#status {
+  margin: 0 auto;
+  padding: 16px 16px 4px;
+  max-width: 1280px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+}
+#status.error { color: var(--error); }
+noscript p { padding: 0 16px; }
+
+main { max-width: 1280px; margin: 0 auto; padding: 0 0 32px; }
+
+/* --- The list --- */
+
+.row { padding: 10px 0; }
+
+.row h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0 16px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+}
+.row h2 .icon { width: 26px; height: 26px; }
+
+.cards { display: flex; gap: 8px; padding: 8px 16px; overflow-x: auto; }
+
+.card {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 112px;
+  min-height: 72px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--card);
+  color: inherit;
+  text-decoration: none;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+}
+.card:hover { box-shadow: 0 2px 8px rgb(0 0 0 / 0.35); }
+.card .title { color: var(--card-title); font-size: 15px; }
+.card .value { color: var(--accent-text); font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.empty { margin: 0; padding: 12px 16px; }
+
+.link {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 500;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* --- The chart --- */
+
+#chart-panel { padding: 12px 8px; }
+#chart-title { margin: 0 0 12px; color: var(--muted); font-size: 16px; font-weight: 500; text-align: center; }
+#chart { position: relative; min-height: 300px; }
+#chart svg { display: block; touch-action: pan-y; }
+#no-data { padding: 48px 16px; color: var(--muted); text-align: center; }
+
+.grid { stroke: var(--outline); stroke-dasharray: 5 4; }
+.axis { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.cursor { stroke: var(--muted); }
+.pointed { fill: var(--color); }
+.line polyline { fill: none; stroke: var(--color); stroke-width: 2; stroke-linejoin: round; }
+.line circle { fill: var(--color); stroke: var(--color); stroke-width: 1.5; }
+.line.dashed polyline { stroke-dasharray: 6 4; }
+.line.dashed circle { fill: var(--background); }
+
+.tooltip {
+  position: absolute;
+  top: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--text);
+  color: var(--background);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+#legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 12px 0 0; padding: 0 8px; font-size: 14px; list-style: none; }
+.dot { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border: 2px solid var(--color); border-radius: 50%; background: var(--color); }
+.dot.dashed { background: none; }
+
+/* --- Dialogs --- */
+
+dialog {
+  width: min(320px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 28px;
+  background: var(--surface);
+  color: var(--text);
+}
+dialog::backdrop { background: rgb(0 0 0 / 0.5); }
+dialog form { padding: 24px; }
+dialog h2 { margin: 0 0 12px; font-size: 22px; font-weight: 400; }
+dialog label { display: flex; align-items: center; gap: 16px; min-height: 44px; cursor: pointer; }
+dialog input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+dialog .error { min-height: 1.4em; margin: 4px 0; color: var(--error); font-size: 14px; }
+.buttons { display: flex; justify-content: flex-end; gap: 8px; }
+.buttons button {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.buttons button:hover { background: rgb(128 128 128 / 0.15); }
+
+/* --- One screen at a time on a phone, side by side on a wide window --- */
+
+@media (max-width: 899px) {
+  body:not(.on-chart) :is(#chart-panel, #back),
+  body.on-chart #list { display: none; }
+}
+
+@media (min-width: 900px) {
+  header button span { display: inline; }
+  #back { display: none; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  #chart-panel { position: sticky; top: 64px; padding: 16px; }
+  .cards { flex-wrap: wrap; }
+  .row { border-left: 4px solid transparent; }
+  .row.selected { border-left-color: var(--accent); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card { transition: box-shadow 0.15s; }
+}

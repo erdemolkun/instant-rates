@@ -11,6 +11,9 @@ live USD, EUR, EUR/USD and gold (ONS) rates from Turkish sources, with charts an
   (`api/RatesServerClient.kt`), alarms logic.
 - `server/`: the rates server (Kotlin, JVM). It fetches the sources' sites; the app only talks to
   this server. See `docs/server.md`.
+- `web/`: the website the rates server serves at `/`: plain JavaScript modules with no build step or
+  dependencies. It has the app's rates, chart, sources, interval and theme, but no alarms. Its
+  sources, colours and texts are copies of the app's: change both. See `docs/web.md`.
 - `baselineprofile/`: startup benchmark and baseline profile generation.
 - `docs/`: `testing.md` (what is tested where, how to run it), `server.md`; `docs/plans/` holds
   past design plans, kept as history.
@@ -28,6 +31,7 @@ Use Java 21; Robolectric needs it for the unit tests.
 ./gradlew testDebugUnitTest                     # unit tests
 ./gradlew verifyRoborazziDebug                  # unit tests + screenshot comparison
 ./gradlew :core:test :server:test               # JVM modules
+(cd web && node --test)                         # website
 ./gradlew lintDebug                             # lint, as CI runs it
 ./gradlew :server:run                           # local rates server on :8080
 ```

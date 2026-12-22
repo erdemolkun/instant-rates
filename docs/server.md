@@ -21,6 +21,7 @@ rates it gets from the server and shows a local notification.
 | Request | Answer |
 |---|---|
 | `GET /v1/rates` | The latest rates of every source, as JSON. Sends an `ETag`, a hash of the response, which changes only when a rate changes; a request with that value in `If-None-Match` gets an empty `304`. `Cache-Control: public, max-age=5`. |
+| `GET /` | The website, from `web/public` (`docs/web.md`). |
 | `GET /health` | Each source's age in seconds and last error, and the App Check counts (below). `200` while at least one source has rates, else `503`. It fetches the sources that are due, like `/v1/rates`. |
 
 Each client address may make 120 requests a minute; beyond that the server answers `429 Too Many
@@ -39,7 +40,8 @@ server checks it according to `APP_CHECK`:
 
 The deploy sets the mode from the `APP_CHECK_MODE` repository variable (Settings → Secrets and
 variables → Actions → Variables), `monitor` when it isn't set. To enforce, set it to `enforce`
-and run the Deploy server workflow.
+and run the Deploy server workflow. The website sends no token, so it would stop working; see
+`docs/web.md`.
 
 ## Run it on your computer
 
@@ -62,7 +64,7 @@ to go back to Cloud Run. Release builds only allow `https`.
 
 The **Deploy server** workflow (`.github/workflows/server-deploy.yml`) runs the server's tests,
 builds its image, pushes it to Artifact Registry and deploys it to Cloud Run in `europe-west1`
-(Belgium). It runs when server or core code reaches `develop`, or from the Actions tab. It is skipped until
+(Belgium). It runs when server, core or website code reaches `develop`, or from the Actions tab. It is skipped until
 the setup below is done.
 
 ### One-time setup (about 10 minutes)

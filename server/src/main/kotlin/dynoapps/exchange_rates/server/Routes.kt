@@ -51,7 +51,7 @@ fun ApplicationCall.clientAddress(): String =
 /**
  * The HTTP API over [rates]. [clock] gives the time for the health check's ages. Each client
  * address may make [requestsPerMinute] requests a minute; beyond that it gets 429 Too Many
- * Requests with a Retry-After header. [appCheck] decides which `/v1/rates` requests to answer.
+ * Requests with a Retry-After header. The website is served at `/`. [appCheck] decides which `/v1/rates` requests to answer.
  */
 fun Application.ratesApi(
     rates: RatesCache,
@@ -71,6 +71,8 @@ fun Application.ratesApi(
     }
 
     routing {
+        website()
+
         // The latest rates of every source, refreshing the ones that are due. Clients send back
         // the ETag in If-None-Match and get a body-less 304 while nothing changed; Cache-Control
         // lets a CDN serve it for a few seconds.
