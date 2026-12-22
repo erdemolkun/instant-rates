@@ -9,7 +9,7 @@ How the app is tested, checked against Google's
 |---|---|---|---|
 | Unit tests: view models, repositories, converters, polling, settings, formatting | `app/src/test` | JVM | build job |
 | Polling only while the app is on screen: stops on pause, keeps going through a configuration change | `ResumedPollingTrackerTest` | JVM (Robolectric) | build job |
-| Screenshot tests (Roborazzi) of every Compose screen and dialog | `app/src/test/.../screenshots`, references in `app/src/test/screenshots` | JVM (Robolectric) | build job |
+| Screenshot tests (Roborazzi) of every Compose screen, and every dialog open over its screen | `app/src/test/.../screenshots`, references in `app/src/test/screenshots` | JVM (Robolectric) | build job |
 | Unit test coverage (JaCoCo, built into AGP) | `createDebugUnitTestCoverageReport` | JVM | build job, summary in the job page |
 | Launch check: the debug and minified release APKs start and run 20 s without crashing or an ANR | `.github/scripts/apksim-launch.sh` | apksim | apksim job |
 | Compose UI behaviour tests: landing, alarms, theme dialog | `app/src/androidTest` | apksim | apksim job |
@@ -73,19 +73,17 @@ HTML report is in `reports`.
 Compose options. The screens (landing, chart, alarms) are captured at nine window sizes, widths
 400, 610 and 900 dp by heights 400, 500 and 1000 dp, and at a phone size in the dark theme and at
 1.5× font scale; the alarms screen's empty, switched-off and notifications-off states in the dark
-theme and at 1.5× font. The navigation sheet and every dialog (add alarm, sources, interval,
-theme, rates server) are captured in the light and dark themes and at 1.5× font. Each case is its
-own test, so one capture's configuration never carries over to the next.
+theme and at 1.5× font. Each case is its own test, so one capture's configuration never carries
+over to the next.
 
-Each dialog and the navigation sheet is also captured open in the app (`InApp_*`), as the user
-sees it: over the screen it's opened from, dimmed, at phone size (400 × 800 dp) in the light and
-dark themes and at 1.5× font. Roborazzi captures all of the app's windows together, so the screen
-and the dialog's own window are in one image. The menu sheet, theme, rates server, sources,
-interval and add-alarm dialogs are shown over the landing screen, and the add-alarm dialog also
-over the alarms screen.
+Every picture shows the whole app window. Dialogs and the navigation sheet are captured open over
+their screen, as the user sees them, at phone size (400 × 800 dp) in the light and dark themes and
+at 1.5× font: `LandingScreen_<dialog>_*` for the navigation sheet and the theme, rates server,
+sources, interval and add-alarm dialogs, and `AlarmsScreen_AddAlarmDialog_*`. Roborazzi captures
+all of the app's windows together, so the dimmed screen and the dialog's own window are in one
+image.
 
-The chart is a placeholder in screenshots, since the live chart needs its view model; the device
-tests cover it.
+The chart is the app's own `RateChart`, filled with fixed sample rates instead of live ones.
 
 ## Not done yet
 
