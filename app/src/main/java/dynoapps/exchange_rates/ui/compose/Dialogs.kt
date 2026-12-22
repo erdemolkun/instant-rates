@@ -30,7 +30,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
-/** A dialog with a checkbox per item. [onConfirm] gets the checked state of every item. */
+/**
+ * A dialog with a checkbox per item, or [emptyText] when there are none. [onConfirm] gets the
+ * checked state of every item.
+ */
 @Composable
 fun MultiChoiceDialog(
     title: String,
@@ -40,13 +43,16 @@ fun MultiChoiceDialog(
     dismissText: String,
     onConfirm: (checked: List<Boolean>) -> Unit,
     onDismiss: () -> Unit,
+    emptyText: String = "",
 ) {
-    val checked = remember { initialChecked.toMutableStateList() }
+    // Starts over if the items change while the dialog is open.
+    val checked = remember(items) { initialChecked.toMutableStateList() }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
+                if (items.isEmpty()) Text(emptyText)
                 items.forEachIndexed { index, item ->
                     ChoiceRow(
                         text = item,
@@ -159,7 +165,7 @@ private fun ChoiceRow(text: String, modifier: Modifier, control: @Composable () 
 private fun MultiChoiceDialogPreview() = RatesTheme {
     MultiChoiceDialog(
         title = "Select sources",
-        items = listOf("Altın.in", "Bigpara", "Yapı Kredi", "Bloomberg HT"),
+        items = listOf("Source A", "Source B", "Source C", "Source D"),
         initialChecked = listOf(true, false, false, true),
         confirmText = "Apply",
         dismissText = "Dismiss",

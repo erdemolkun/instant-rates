@@ -41,7 +41,7 @@ class PollingProvider(
     private var errorCount = 0
     private var successCount = 0
 
-    /** Log tag: the source's name, such as "BIGPARA". */
+    /** Log tag: the source's name, such as "BANK". */
     private val tag: String = rateSource.source.name
 
     override fun start() {

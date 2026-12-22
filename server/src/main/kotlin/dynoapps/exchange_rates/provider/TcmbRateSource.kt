@@ -3,17 +3,17 @@ package dynoapps.exchange_rates.provider
 import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.model.rates.Rate
 import dynoapps.exchange_rates.network.TcmbService
-import javax.inject.Inject
+import dynoapps.exchange_rates.server.Sources
 
 /**
  * The Central Bank publishes its rates once per business day, so a downloaded bulletin is reused
  * for [MAX_AGE_MILLIS] instead of fetching the same file at the polling interval.
  */
-class TcmbRateSource @Inject constructor(
+class TcmbRateSource(
     private val service: TcmbService,
 ) : RateSource {
 
-    override val source: SourceType = SourceType.TCMB
+    override val source: SourceType = Sources.TCMB
 
     private var cached: List<Rate>? = null
     private var cachedAtMillis = 0L

@@ -54,12 +54,12 @@ class AlarmEntity {
 }
 
 
-/** The alarm, or null if it has no value or refers to a removed source or rate type. */
+/** The alarm, or null if it has no value or an unknown rate type. Its source may no longer exist. */
 fun AlarmEntity.toAlarm(): Alarm? = Alarm(
     id = id,
     value = value ?: return null,
     isAbove = isAbove,
-    source = SourceType.fromId(sourceType) ?: return null,
+    source = SourceType(sourceType),
     rateType = RateType.fromId(rateType) ?: return null,
     valueType = ValueType.fromId(value_type),
     isEnabled = isEnabled,

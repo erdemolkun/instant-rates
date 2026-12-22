@@ -8,14 +8,13 @@ import dynoapps.exchange_rates.TestData.avgUsd
 import dynoapps.exchange_rates.TestData.buySellUsd
 import dynoapps.exchange_rates.TestData.event
 import dynoapps.exchange_rates.data.RatesRepository
-import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.event.RatesEvent
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.model.rates.ValueType
 import dynoapps.exchange_rates.time.PollingIntervals
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.launchIn
@@ -78,8 +77,8 @@ class LandingViewModelTest {
         val viewModel = viewModel()
 
         rates.latestRates.value = mapOf(
-            SourceType.ALTININ to event(SourceType.ALTININ, avgUsd(41.5f)),
-            SourceType.YAPIKREDI to event(SourceType.YAPIKREDI, buySellUsd(buy = 41.2f, sell = 41.3f)),
+            TestSources.ALTININ to event(TestSources.ALTININ, avgUsd(41.5f)),
+            TestSources.YAPIKREDI to event(TestSources.YAPIKREDI, buySellUsd(buy = 41.2f, sell = 41.3f)),
         )
         advanceUntilIdle()
 
@@ -90,7 +89,7 @@ class LandingViewModelTest {
     fun `disabling a source removes its cards, and rate rows without a source are empty`() = runTest(dispatcher) {
         val viewModel = viewModel()
 
-        viewModel.setEnabledSources(setOf(SourceType.ALTININ))
+        viewModel.setEnabledSources(setOf(TestSources.ALTININ))
         advanceUntilIdle()
 
         assertEquals(listOf("Altın.in"), viewModel.usdCards().map { it.title })
@@ -108,5 +107,22 @@ class LandingViewModelTest {
 
         assertEquals("5 secs", viewModel.uiState.value.intervalSelection)
         assertEquals(0, viewModel.uiState.value.selectedIntervalIndex)
+    }
+
+    @Test
+    fun `says whether the sources are loading, can't be loaded or are there`() = runTest(dispatcher) {
+        val listed = sources.sources.value
+        sources.sources.value = emptyList()
+        val viewModel = viewModel()
+        assertEquals(SourcesStatus.LOADING, viewModel.uiState.value.sourcesStatus)
+
+        sources.loadFailed.value = true
+        advanceUntilIdle()
+        assertEquals(SourcesStatus.FAILED, viewModel.uiState.value.sourcesStatus)
+
+        // A later failure doesn't hide the sources the app already has.
+        sources.sources.value = listed
+        advanceUntilIdle()
+        assertEquals(SourcesStatus.READY, viewModel.uiState.value.sourcesStatus)
     }
 }

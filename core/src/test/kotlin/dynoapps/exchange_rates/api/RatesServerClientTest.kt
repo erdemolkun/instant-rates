@@ -28,6 +28,7 @@ class RatesServerClientTest {
     private inner class FakeServer : Interceptor {
         val requests = mutableListOf<Request>()
         var status = 200
+        var answer = body
         var etag = "\"7\""
 
         override fun intercept(chain: Interceptor.Chain): Response {
@@ -37,7 +38,7 @@ class RatesServerClientTest {
             val code = if (notModified) 304 else status
             return Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(code).message("")
                 .header("ETag", etag)
-                .body((if (code == 200) body else "").toResponseBody())
+                .body((if (code == 200) answer else "").toResponseBody())
                 .build()
         }
     }
@@ -48,8 +49,8 @@ class RatesServerClientTest {
 
     @Test
     fun ratesOfEachSource_comeFromOneResponse() = runTest {
-        assertEquals(listOf(AvgRate(RateType.USD, 41.5f)), client.rates("http://10.0.2.2:8080", SourceType.ALTININ))
-        assertEquals(listOf(BuySellRate(RateType.EUR, 48.1f, 48.3f)), client.rates("http://10.0.2.2:8080", SourceType.TCMB))
+        assertEquals(listOf(AvgRate(RateType.USD, 41.5f)), client.rates("http://10.0.2.2:8080", SourceType(1, "ALTININ")))
+        assertEquals(listOf(BuySellRate(RateType.EUR, 48.1f, 48.3f)), client.rates("http://10.0.2.2:8080", SourceType(10, "TCMB")))
         assertEquals(1, server.requests.size)
         assertEquals("http://10.0.2.2:8080/v1/rates", server.requests[0].url.toString())
     }
@@ -68,10 +69,25 @@ class RatesServerClientTest {
 
     @Test
     fun aSourceTheServerDoesNotHave_orAnError_throws() = runTest {
-        assertTrue(runCatching { client.rates("http://host", SourceType.BIGPARA) }.exceptionOrNull() is IOException)
+        assertTrue(runCatching { client.rates("http://host", SourceType(3, "BIGPARA")) }.exceptionOrNull() is IOException)
         server.status = 503
         now = 5_000
         assertTrue(runCatching { client.latest("http://host") }.exceptionOrNull() is IOException)
+    }
+
+    @Test
+    fun sources_areTheServersList() = runTest {
+        server.answer = """{"sources":[{"id":7,"source":"BANK","name":"Bank","average":true,"enabledByDefault":true,
+            "rates":["USD"],"color":{"light":"#112233","dark":"#AABBCC"}}]}"""
+        assertEquals(listOf("Bank"), client.sources("http://host").sources.map { it.name })
+        assertEquals("http://host/v1/sources", server.requests.single().url.toString())
+
+        // An older server without the list, or an answer that isn't one.
+        server.status = 404
+        assertTrue(runCatching { client.sources("http://host") }.exceptionOrNull() is IOException)
+        server.status = 200
+        server.answer = "<html>"
+        assertTrue(runCatching { client.sources("http://host") }.isFailure)
     }
 
     @Test

@@ -1,13 +1,14 @@
 package dynoapps.exchange_rates.alarm
 
-import dynoapps.exchange_rates.model.rates.icon
-import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dynoapps.exchange_rates.data.CurrencySource
+import dynoapps.exchange_rates.data.SourceColor
 import dynoapps.exchange_rates.data.SourcesRepository
 import dynoapps.exchange_rates.di.ApplicationScope
+import dynoapps.exchange_rates.model.rates.icon
 import dynoapps.exchange_rates.util.RateFormatter
 import dynoapps.exchange_rates.util.launchLogging
 import javax.inject.Inject
@@ -24,7 +25,7 @@ data class AlarmItemState(
     val value: String,
     @DrawableRes val rateIcon: Int?,
     val sourceName: String?,
-    @ColorRes val sourceColor: Int?,
+    val sourceColor: SourceColor?,
     val isEnabled: Boolean,
 )
 
@@ -55,11 +56,11 @@ class AlarmsViewModel @Inject constructor(
     fun canNotify(): Boolean = notificationAccess.canNotify()
 
     val uiState: StateFlow<AlarmsUiState> =
-        combine(repository.alarms, repository.alarmsEnabled, ::toUiState)
+        combine(repository.alarms, repository.alarmsEnabled, sourcesRepository.sources, ::toUiState)
             .stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
-                toUiState(repository.alarms.value, repository.alarmsEnabled.value),
+                toUiState(repository.alarms.value, repository.alarmsEnabled.value, sourcesRepository.sources.value),
             )
 
     fun setAlarmsEnabled(enabled: Boolean) {
@@ -74,23 +75,23 @@ class AlarmsViewModel @Inject constructor(
         applicationScope.launchLogging(TAG, "Deleting alarm failed") { repository.delete(id) }
     }
 
-    private fun toUiState(alarms: List<Alarm>, alarmsEnabled: Boolean) = AlarmsUiState(
-        items = alarms.sortedWith(Alarm.COMPARATOR).map(::toItemState),
+    private fun toUiState(alarms: List<Alarm>, alarmsEnabled: Boolean, sources: List<CurrencySource>) = AlarmsUiState(
+        // Alarms of removed sources can never fire, so they are left out once the list is known.
+        items = alarms.filter { alarm -> sources.isEmpty() || sources.any { it.type == alarm.source } }
+            .sortedWith(Alarm.COMPARATOR)
+            .map { alarm -> toItemState(alarm, sources.firstOrNull { it.type == alarm.source }) },
         alarmsEnabled = alarmsEnabled,
     )
 
-    private fun toItemState(alarm: Alarm): AlarmItemState {
-        val source = sourcesRepository.source(alarm.source)
-        return AlarmItemState(
-            id = alarm.id,
-            isAbove = alarm.isAbove,
-            value = formatter.format(alarm.value, alarm.rateType),
-            rateIcon = alarm.rateType.icon,
-            sourceName = source?.name,
-            sourceColor = source?.colorRes,
-            isEnabled = alarm.isEnabled,
-        )
-    }
+    private fun toItemState(alarm: Alarm, source: CurrencySource?) = AlarmItemState(
+        id = alarm.id,
+        isAbove = alarm.isAbove,
+        value = formatter.format(alarm.value, alarm.rateType),
+        rateIcon = alarm.rateType.icon,
+        sourceName = source?.name,
+        sourceColor = source?.color,
+        isEnabled = alarm.isEnabled,
+    )
 
     private companion object {
         const val TAG = "AlarmsViewModel"

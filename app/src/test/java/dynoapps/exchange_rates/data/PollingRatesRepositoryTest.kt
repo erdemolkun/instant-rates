@@ -1,13 +1,14 @@
 package dynoapps.exchange_rates.data
 
 import dynoapps.exchange_rates.TestData
+import dynoapps.exchange_rates.TestSources
 import dynoapps.exchange_rates.data.PollingRatesRepository.Companion.activeSourceTypes
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class PollingRatesRepositoryTest {
 
-    private val sources = listOf(TestData.altinIn, TestData.yapiKredi, TestData.yapiKredi.copy(type = SourceType.TCMB, isEnabled = false))
+    private val sources = listOf(TestData.altinIn, TestData.yapiKredi, TestData.yapiKredi.copy(type = TestSources.TCMB, isEnabled = false))
 
     @Test
     fun `nothing polls while polling is off`() {
@@ -16,6 +17,6 @@ class PollingRatesRepositoryTest {
 
     @Test
     fun `every enabled source polls while polling is on`() {
-        assertEquals(setOf(SourceType.ALTININ, SourceType.YAPIKREDI), activeSourceTypes(polling = true, sources))
+        assertEquals(setOf(TestSources.ALTININ, TestSources.YAPIKREDI), activeSourceTypes(polling = true, sources))
     }
 }

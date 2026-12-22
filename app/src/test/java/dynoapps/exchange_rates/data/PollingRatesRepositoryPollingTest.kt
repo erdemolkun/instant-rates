@@ -4,6 +4,7 @@ import dynoapps.exchange_rates.TestData
 import dynoapps.exchange_rates.TestData.FakeIntervals
 import dynoapps.exchange_rates.TestData.FakeSettingsRepository
 import dynoapps.exchange_rates.TestData.FakeSourcesRepository
+import dynoapps.exchange_rates.TestSources
 import dynoapps.exchange_rates.event.RatesEvent
 import dynoapps.exchange_rates.model.rates.Rate
 import dynoapps.exchange_rates.model.rates.ValueType
@@ -30,13 +31,15 @@ class PollingRatesRepositoryPollingTest {
         }
     }
 
-    private val altinIn = FakeSource(SourceType.ALTININ, TestData.avgUsd(41f))
-    private val yapiKredi = FakeSource(SourceType.YAPIKREDI, TestData.buySellUsd(buy = 40.5f, sell = 40.7f))
+    private val altinIn = FakeSource(TestSources.ALTININ, TestData.avgUsd(41f))
+    private val yapiKredi = FakeSource(TestSources.YAPIKREDI, TestData.buySellUsd(buy = 40.5f, sell = 40.7f))
+
+    private val sources = FakeSourcesRepository(listOf(TestData.altinIn, TestData.yapiKredi))
 
     private fun TestScope.repository() = PollingRatesRepository(
-        FakeSourcesRepository(listOf(TestData.altinIn, TestData.yapiKredi)),
+        sources,
         FakeIntervals(),
-        setOf(altinIn, yapiKredi),
+        { type -> listOf(altinIn, yapiKredi).single { it.source == type } },
         FakeSettingsRepository(),
         backgroundScope,
     )
@@ -59,8 +62,8 @@ class PollingRatesRepositoryPollingTest {
 
         assertEquals(1, altinIn.fetches)
         assertEquals(1, yapiKredi.fetches)
-        assertEquals(setOf(SourceType.ALTININ, SourceType.YAPIKREDI), repository.latestRates.value.keys)
-        assertEquals(41f, repository.latestRates.value.getValue(SourceType.ALTININ).rates.single().value(ValueType.AVG))
+        assertEquals(setOf(TestSources.ALTININ, TestSources.YAPIKREDI), repository.latestRates.value.keys)
+        assertEquals(41f, repository.latestRates.value.getValue(TestSources.ALTININ).rates.single().value(ValueType.AVG))
         assertEquals(2, events.size)
 
         // Then again every polling interval (10 seconds).
@@ -94,5 +97,19 @@ class PollingRatesRepositoryPollingTest {
 
         assertEquals(2, altinIn.fetches)
         assertEquals(2, yapiKredi.fetches)
+    }
+
+    @Test
+    fun sourcesTheServerListsLater_startPollingThen() = runTest {
+        sources.sources.value = emptyList()
+        val repository = repository()
+        repository.setPolling(true)
+        advanceTimeBy(60_000)
+        assertEquals(0, altinIn.fetches + yapiKredi.fetches)
+
+        sources.sources.value = listOf(TestData.altinIn)
+        runCurrent()
+        assertEquals(1, altinIn.fetches)
+        assertEquals(0, yapiKredi.fetches)
     }
 }

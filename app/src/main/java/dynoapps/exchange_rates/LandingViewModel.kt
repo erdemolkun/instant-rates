@@ -39,8 +39,12 @@ data class RateRowState(
     val cards: List<RateCardState>,
 )
 
+/** Whether the main screen has sources to show; the server lists them. */
+enum class SourcesStatus { LOADING, FAILED, READY }
+
 /** Everything the main screen shows, including what its pickers need. */
 data class LandingUiState(
+    val sourcesStatus: SourcesStatus,
     val rows: List<RateRowState>,
     /** The polling interval, such as "10 secs". */
     val intervalSelection: String,
@@ -70,6 +74,7 @@ class LandingViewModel @Inject constructor(
         ratesRepository.latestRates,
         intervals.selection,
         intervals.selectedIndex,
+        sourcesRepository.loadFailed,
         ::toUiState,
     ).stateIn(
         viewModelScope,
@@ -79,6 +84,7 @@ class LandingViewModel @Inject constructor(
             ratesRepository.latestRates.value,
             intervals.selection.value,
             intervals.selectedIndex.value,
+            sourcesRepository.loadFailed.value,
         ),
     )
 
@@ -102,7 +108,13 @@ class LandingViewModel @Inject constructor(
         latestRates: Map<SourceType, RatesEvent>,
         intervalSelection: String,
         selectedIntervalIndex: Int,
+        loadFailed: Boolean,
     ) = LandingUiState(
+        sourcesStatus = when {
+            sources.isNotEmpty() -> SourcesStatus.READY
+            loadFailed -> SourcesStatus.FAILED
+            else -> SourcesStatus.LOADING
+        },
         rows = buildRows(sources, latestRates),
         intervalSelection = intervalSelection,
         sources = sources,

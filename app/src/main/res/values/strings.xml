@@ -4,6 +4,8 @@
     <string name="apply">Apply</string>
     <string name="select_sources">Select Sources</string>
     <string name="sources">Sources</string>
+    <string name="sources_loading">Loading the sources…</string>
+    <string name="sources_failed">The rates server can\'t be reached. Trying again soon.</string>
     <string name="dollar_tl_graph">Dollar / TL Graph</string>
     <string name="euro_tl_graph">Euro / TL Graph</string>
     <string name="euro_usd_graph">Euro / Dollar Graph</string>

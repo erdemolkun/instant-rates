@@ -1,9 +1,9 @@
 package dynoapps.exchange_rates.server
 
-import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.network.RateServiceFactory
 import dynoapps.exchange_rates.provider.BigparaRateSource
 import dynoapps.exchange_rates.provider.BloombergRateSource
+import dynoapps.exchange_rates.provider.RateSource
 import dynoapps.exchange_rates.provider.TcmbRateSource
 import dynoapps.exchange_rates.provider.YapiKrediRateSource
 import dynoapps.exchange_rates.provider.YorumlarRateSource
@@ -35,21 +35,25 @@ fun main() {
     val requestsPerMinute = System.getenv("REQUESTS_PER_MINUTE")?.toIntOrNull() ?: DEFAULT_REQUESTS_PER_MINUTE
     val appCheck = appCheckFromEnvironment()
 
+    val rates = RatesCache(
+        rateSources(),
+        freshFor = { if (it == Sources.TCMB) 15.minutes else marketFreshFor },
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+    )
+
+    embeddedServer(Netty, port = port) { ratesApi(rates, requestsPerMinute = requestsPerMinute, appCheck = appCheck) }.start(wait = true)
+}
+
+/** Every source, each fetching its site when asked. Clients see the ones [SOURCE_CATALOG] describes. */
+internal fun rateSources(): List<RateSource> {
     val services = RateServiceFactory(RateServiceFactory.httpClient())
-    val sources = listOf(
+    return listOf(
         YorumlarRateSource(services.yorumlar()),
         BigparaRateSource(services.bigpara()),
         YapiKrediRateSource(services.yapiKredi()),
         BloombergRateSource(services.bloomberg()),
         TcmbRateSource(services.tcmb()),
     )
-    val rates = RatesCache(
-        sources,
-        freshFor = { if (it == SourceType.TCMB) 15.minutes else marketFreshFor },
-        scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
-    )
-
-    embeddedServer(Netty, port = port) { ratesApi(rates, requestsPerMinute = requestsPerMinute, appCheck = appCheck) }.start(wait = true)
 }
 
 /** The App Check policy from `APP_CHECK` and `FIREBASE_PROJECT_NUMBER`; off if either is missing. */

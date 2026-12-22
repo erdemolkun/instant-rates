@@ -40,6 +40,7 @@ import com.patrykandpatrick.vico.compose.common.component.rememberTextComponent
 import com.patrykandpatrick.vico.compose.common.data.ExtraStore
 import com.patrykandpatrick.vico.compose.common.rememberHorizontalLegend
 import com.patrykandpatrick.vico.compose.m3.common.rememberM3VicoTheme
+import dynoapps.exchange_rates.data.SourceColor
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.ui.compose.RatesTheme
 import dynoapps.exchange_rates.util.RateValueFormat
@@ -91,7 +92,7 @@ fun RateChart(
             background = rememberShapeComponent(Fill(MaterialTheme.colorScheme.inverseSurface), RoundedCornerShape(4.dp)),
         )
         // Looked up here, so the lines change with the theme.
-        val color = RatesTheme.colorLookup
+        val color = RatesTheme.sourceColors
         val lines = remember(color) { LineCache(color) }
         val legendItems = remember(legendLabel, color) { HashMap<ChartData.Line, LegendItem>() }
         val timeFormat = remember(startMillis) { TimeLabels(startMillis) }
@@ -133,7 +134,7 @@ fun RateChart(
                         extras.getOrNull(LinesKey).orEmpty().forEach { line ->
                             add(
                                 legendItems.getOrPut(line) {
-                                    LegendItem(dot(color(line.colorRes), hollow = line.dashed), legendLabel, line.name)
+                                    LegendItem(dot(color(line.color), hollow = line.dashed), legendLabel, line.name)
                                 },
                             )
                         }
@@ -171,12 +172,12 @@ private fun dot(color: Color, hollow: Boolean) =
     else ShapeComponent(Fill(color), CircleShape)
 
 /** One line style per look, matched to the model's lines through [LinesKey]. */
-private class LineCache(private val lookup: (Int) -> Color) : LineCartesianLayer.LineProvider {
+private class LineCache(private val lookup: (SourceColor) -> Color) : LineCartesianLayer.LineProvider {
     private val byLook = HashMap<Pair<Color, Boolean>, LineCartesianLayer.Line>()
 
     override fun getLine(seriesKey: Any, seriesIndex: Int, extraStore: ExtraStore): LineCartesianLayer.Line {
         val line = extraStore.getOrNull(LinesKey)?.getOrNull(seriesIndex)
-        val color = line?.let { lookup(it.colorRes) } ?: Color.Gray
+        val color = line?.let { lookup(it.color) } ?: Color.Gray
         val dashed = line?.dashed == true
         return byLook.getOrPut(color to dashed) {
             LineCartesianLayer.Line(

@@ -45,7 +45,7 @@ class RatesCacheTest {
 
     @Test
     fun nothingIsFetched_untilAClientAsks() = runTest {
-        val source = FakeSource(SourceType.ALTININ)
+        val source = FakeSource(Sources.ALTININ)
         cache(source)
         advanceTimeBy(1.minutes)
         assertEquals(0, source.fetches)
@@ -53,9 +53,9 @@ class RatesCacheTest {
 
     @Test
     fun aRequest_fetchesTheSourcesThatAreDue_eachOnItsOwnFreshness() = runTest {
-        val altin = FakeSource(SourceType.ALTININ)
-        val tcmb = FakeSource(SourceType.TCMB, value = 50f)
-        val cache = cache(altin, tcmb, freshFor = { if (it == SourceType.TCMB) 15.minutes else 10.seconds })
+        val altin = FakeSource(Sources.ALTININ)
+        val tcmb = FakeSource(Sources.TCMB, value = 50f)
+        val cache = cache(altin, tcmb, freshFor = { if (it == Sources.TCMB) 15.minutes else 10.seconds })
 
         assertEquals(2, cache.latest().events.size)
         advanceTimeBy(5.seconds)
@@ -66,12 +66,12 @@ class RatesCacheTest {
         cache.latest()
         assertEquals(2, altin.fetches)
         assertEquals(1, tcmb.fetches)
-        assertEquals(42f, cache.usd(SourceType.ALTININ))
+        assertEquals(42f, cache.usd(Sources.ALTININ))
     }
 
     @Test
     fun requestsArrivingTogether_shareOneFetch() = runTest {
-        val source = FakeSource(SourceType.ALTININ).apply { takes = 1.seconds }
+        val source = FakeSource(Sources.ALTININ).apply { takes = 1.seconds }
         val cache = cache(source)
 
         val requests = List(5) { async { cache.latest() } }
@@ -81,7 +81,7 @@ class RatesCacheTest {
 
     @Test
     fun aSlowSource_answersWithItsPreviousRates_andCatchesUpForALaterRequest() = runTest {
-        val slow = FakeSource(SourceType.BIGPARA)
+        val slow = FakeSource(Sources.BIGPARA)
         val cache = cache(slow)
         cache.latest()
 
@@ -90,25 +90,25 @@ class RatesCacheTest {
         val start = testScheduler.currentTime
         cache.latest()
         assertEquals(4_000L, testScheduler.currentTime - start)
-        assertEquals(41f, cache.usd(SourceType.BIGPARA))
+        assertEquals(41f, cache.usd(Sources.BIGPARA))
 
         advanceTimeBy(3.seconds)
         runCurrent()
-        assertEquals(42f, cache.latest().let { cache.usd(SourceType.BIGPARA) })
+        assertEquals(42f, cache.latest().let { cache.usd(Sources.BIGPARA) })
         assertEquals(2, slow.fetches)
     }
 
     @Test
     fun aFailingSource_keepsItsRates_recordsTheError_andBacksOff() = runTest {
-        val source = FakeSource(SourceType.ALTININ)
+        val source = FakeSource(Sources.ALTININ)
         val cache = cache(source)
         cache.latest()
 
         source.failing = true
         advanceTimeBy(10.seconds)
         cache.latest()
-        assertEquals(41f, cache.usd(SourceType.ALTININ))
-        assertTrue(cache.failures.value.getValue(SourceType.ALTININ).message.contains("offline"))
+        assertEquals(41f, cache.usd(Sources.ALTININ))
+        assertTrue(cache.failures.value.getValue(Sources.ALTININ).message.contains("offline"))
 
         // The next try is 20 s after the failure, not 10.
         advanceTimeBy(10.seconds)
@@ -118,19 +118,19 @@ class RatesCacheTest {
         source.failing = false
         cache.latest()
         assertEquals(3, source.fetches)
-        assertNull(cache.failures.value[SourceType.ALTININ])
+        assertNull(cache.failures.value[Sources.ALTININ])
     }
 
     @Test
     fun unchangedRates_keepTheVersion_butCountAsASuccess() = runTest {
-        val source = FakeSource(SourceType.ALTININ).apply { frozen = true }
+        val source = FakeSource(Sources.ALTININ).apply { frozen = true }
         val cache = cache(source)
         val first = cache.latest()
 
         advanceTimeBy(30.seconds)
         assertEquals(first, cache.latest())
         assertEquals(2, source.fetches)
-        assertEquals(30_000L, cache.lastSuccess.value[SourceType.ALTININ])
+        assertEquals(30_000L, cache.lastSuccess.value[Sources.ALTININ])
 
         source.value = 42f
         advanceTimeBy(10.seconds)
@@ -139,13 +139,13 @@ class RatesCacheTest {
 
     @Test
     fun failingSources_neverFailTheOthers_evenWithAnError() = runTest {
-        val working = FakeSource(SourceType.BIGPARA)
+        val working = FakeSource(Sources.BIGPARA)
         val throwing = object : RateSource {
-            override val source = SourceType.BLOOMBERGHT
+            override val source = Sources.BLOOMBERGHT
             override suspend fun fetch(): List<Rate> = throw IOException("cut off")
         }
         val crashing = object : RateSource {
-            override val source = SourceType.YAPIKREDI
+            override val source = Sources.YAPIKREDI
             override suspend fun fetch(): List<Rate> = throw NoClassDefFoundError("org/json/JSONObject")
         }
         val cache = RatesCache(listOf(throwing, crashing, working), { 10.seconds }, scope = backgroundScope) {
@@ -154,11 +154,11 @@ class RatesCacheTest {
 
         val latest = cache.latest()
 
-        assertEquals(setOf(SourceType.BIGPARA), latest.events.keys)
-        assertEquals(setOf(SourceType.BLOOMBERGHT, SourceType.YAPIKREDI), cache.failures.value.keys)
+        assertEquals(setOf(Sources.BIGPARA), latest.events.keys)
+        assertEquals(setOf(Sources.BLOOMBERGHT, Sources.YAPIKREDI), cache.failures.value.keys)
         // A later request works too: the crashed source's fetch was cleared, and it is retried.
         advanceTimeBy(20.seconds)
-        assertEquals(setOf(SourceType.BIGPARA), cache.latest().events.keys)
+        assertEquals(setOf(Sources.BIGPARA), cache.latest().events.keys)
         assertEquals(2, working.fetches)
     }
 }

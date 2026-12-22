@@ -36,7 +36,7 @@ data class AddAlarmRequest(
                     null
                 } else {
                     AddAlarmRequest(
-                        source = SourceType.fromId(saved[0] as Int),
+                        source = (saved[0] as Int).takeIf { it >= 0 }?.let { SourceType(it) },
                         rateType = RateType.fromId(saved[1] as Int),
                         valueType = ValueType.fromId(saved[2] as Int),
                         defaultValue = (saved[3] as Float).takeUnless { it.isNaN() },
@@ -80,7 +80,7 @@ fun AddAlarmHost(
     onAdded: () -> Unit,
     viewModel: AddAlarmViewModel = hiltViewModel(),
 ) {
-    // The sources can't change while the dialog is open, so read them once.
+    // Read once: a list arriving from the server shouldn't change the dialog under the user.
     val sources = remember(viewModel) { viewModel.enabledSources() }
     AddAlarmDialog(
         sources = sources,

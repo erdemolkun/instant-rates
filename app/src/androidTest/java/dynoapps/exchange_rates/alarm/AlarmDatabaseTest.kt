@@ -50,7 +50,7 @@ class AlarmDatabaseTest {
         database.close()
     }
 
-    private val alarm = Alarm(value = 41.5f, isAbove = true, source = SourceType.YAPIKREDI, rateType = RateType.USD, valueType = ValueType.SELL)
+    private val alarm = Alarm(value = 41.5f, isAbove = true, source = SourceType(5, "YAPIKREDI"), rateType = RateType.USD, valueType = ValueType.SELL)
 
     @Test
     fun dao_insertReadUpdateDelete() = runBlocking {
@@ -67,11 +67,10 @@ class AlarmDatabaseTest {
     }
 
     @Test
-    fun repository_followsTheTable_andLeavesOutRemovedSources() = runBlocking {
+    fun repository_followsTheTable_andLeavesOutUnknownRateTypes() = runBlocking {
         val repository = RoomAlarmsRepository(dao, Settings, scope)
         val added = repository.add(alarm)
-        // An alarm stored by an older version for Enpara (2), a source that no longer exists.
-        dao.insert(alarm.toEntity().apply { sourceType = 2 })
+        dao.insert(alarm.toEntity().apply { rateType = 0 })
 
         val alarms = withTimeout(5_000) { repository.alarms.first { it.isNotEmpty() } }
         assertEquals(listOf(added), alarms)
@@ -86,10 +85,12 @@ class AlarmDatabaseTest {
         override val isLoaded = true
         override suspend fun awaitLoaded() = Unit
         override val sources = MutableStateFlow<String?>(null)
+        override val sourceList = MutableStateFlow<String?>(null)
         override val pollingIntervalMillis = MutableStateFlow<Long?>(null)
         override val alarmsEnabled = MutableStateFlow(true)
         override val themeMode = MutableStateFlow(ThemeMode.SYSTEM)
         override fun setSources(sources: String) = Unit
+        override fun setSourceList(json: String) = Unit
         override fun setPollingIntervalMillis(millis: Long) = Unit
         override fun setAlarmsEnabled(enabled: Boolean) = Unit
         override fun setThemeMode(mode: ThemeMode) = Unit

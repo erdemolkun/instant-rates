@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.data.CurrencySource
+import dynoapps.exchange_rates.data.SourceColor
 import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.ui.compose.RatesTheme
@@ -241,10 +242,10 @@ private fun <T> DropdownField(
 private fun AddAlarmDialogPreview() = RatesTheme {
     AddAlarmDialog(
         sources = listOf(
-            CurrencySource("Altın.in", SourceType.ALTININ, 0, true, listOf(RateType.USD, RateType.EUR), isAverage = true),
-            CurrencySource("Bloomberg HT", SourceType.BLOOMBERGHT, 0, true, listOf(RateType.USD), isAverage = true),
+            CurrencySource("Source A", SourceType(1), SourceColor(0, 0), true, listOf(RateType.USD, RateType.EUR), isAverage = true),
+            CurrencySource("Source B", SourceType(2), SourceColor(0, 0), true, listOf(RateType.USD), isAverage = true),
         ),
-        initialSource = SourceType.ALTININ,
+        initialSource = SourceType(1),
         initialRateType = RateType.EUR,
         initialValue = "38.1234",
         onAdd = { _, _, _, _ -> },

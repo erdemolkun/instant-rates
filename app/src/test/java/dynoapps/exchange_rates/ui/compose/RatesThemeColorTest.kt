@@ -9,7 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.graphics.Color
-import dynoapps.exchange_rates.R
+import dynoapps.exchange_rates.data.SourceColor
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,7 +31,7 @@ class RatesThemeColorTest {
         var dark by mutableStateOf(true)
         var shown = Color.Unspecified
         Robolectric.buildActivity(ComponentActivity::class.java).setup().get().setContent {
-            RatesTheme(darkTheme = dark) { shown = RatesTheme.color(R.color.colorBloomberg) }
+            RatesTheme(darkTheme = dark) { shown = RatesTheme.color(SourceColor(light = 0xFFBD1B2D.toInt(), dark = 0xFFF19AA4.toInt())) }
         }
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(night, shown)

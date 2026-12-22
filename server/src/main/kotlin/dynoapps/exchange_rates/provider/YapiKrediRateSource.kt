@@ -3,13 +3,13 @@ package dynoapps.exchange_rates.provider
 import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.model.rates.Rate
 import dynoapps.exchange_rates.network.YapiKrediService
-import javax.inject.Inject
+import dynoapps.exchange_rates.server.Sources
 
-class YapiKrediRateSource @Inject constructor(
+class YapiKrediRateSource(
     private val service: YapiKrediService,
 ) : RateSource {
 
-    override val source: SourceType = SourceType.YAPIKREDI
+    override val source: SourceType = Sources.YAPIKREDI
 
     override suspend fun fetch(): List<Rate> = service.rates()
 }

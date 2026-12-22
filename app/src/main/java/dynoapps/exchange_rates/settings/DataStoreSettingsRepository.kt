@@ -37,6 +37,9 @@ class DataStoreSettingsRepository @Inject constructor(
     private val _sources = MutableStateFlow<String?>(null)
     override val sources: StateFlow<String?> = _sources.asStateFlow()
 
+    private val _sourceList = MutableStateFlow<String?>(null)
+    override val sourceList: StateFlow<String?> = _sourceList.asStateFlow()
+
     private val _pollingIntervalMillis = MutableStateFlow<Long?>(null)
     override val pollingIntervalMillis: StateFlow<Long?> = _pollingIntervalMillis.asStateFlow()
 
@@ -61,6 +64,7 @@ class DataStoreSettingsRepository @Inject constructor(
             }
             // A setter called before the values loaded wins over the saved value.
             _sources.compareAndSet(null, saved[SOURCES])
+            _sourceList.compareAndSet(null, saved[SOURCE_LIST])
             _pollingIntervalMillis.compareAndSet(null, saved[INTERVAL]?.takeIf { it > 0 })
             _alarmsEnabled.compareAndSet(DEFAULT_ALARMS_ENABLED, saved[ALARMS_ENABLED] ?: DEFAULT_ALARMS_ENABLED)
             _themeMode.compareAndSet(
@@ -78,6 +82,12 @@ class DataStoreSettingsRepository @Inject constructor(
     override fun setSources(sources: String) {
         _sources.value = sources
         save(SOURCES, sources)
+    }
+
+    override fun setSourceList(json: String) {
+        if (json == _sourceList.value) return
+        _sourceList.value = json
+        save(SOURCE_LIST, json)
     }
 
     override fun setPollingIntervalMillis(millis: Long) {
@@ -117,5 +127,7 @@ class DataStoreSettingsRepository @Inject constructor(
         val INTERVAL = longPreferencesKey("INTERVAL")
         val ALARMS_ENABLED = booleanPreferencesKey("ALARM_ENABLED")
         val THEME_MODE = stringPreferencesKey("THEME_MODE")
+
+        val SOURCE_LIST = stringPreferencesKey("SOURCE_LIST")
     }
 }

@@ -2,7 +2,6 @@ package dynoapps.exchange_rates.screenshots
 
 import android.app.Application
 import android.content.res.Configuration
-import androidx.annotation.ColorRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -18,9 +17,9 @@ import com.github.takahirom.roborazzi.fontScale
 import com.github.takahirom.roborazzi.size
 import com.github.takahirom.roborazzi.uiMode
 import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartModelProducer
+import dynoapps.exchange_rates.ChartData
 import dynoapps.exchange_rates.ChartPoint
 import dynoapps.exchange_rates.ChartScreen
-import dynoapps.exchange_rates.ChartData
 import dynoapps.exchange_rates.ChartSeries
 import dynoapps.exchange_rates.ChartUiState
 import dynoapps.exchange_rates.LandingScreen
@@ -29,12 +28,14 @@ import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.RateCardState
 import dynoapps.exchange_rates.RateChart
 import dynoapps.exchange_rates.RateRowState
+import dynoapps.exchange_rates.SourcesStatus
+import dynoapps.exchange_rates.TestSources
 import dynoapps.exchange_rates.ThemeDialog
 import dynoapps.exchange_rates.alarm.AddAlarmDialog
 import dynoapps.exchange_rates.alarm.AlarmItemState
 import dynoapps.exchange_rates.alarm.AlarmsScreen
 import dynoapps.exchange_rates.data.CurrencySource
-import dynoapps.exchange_rates.data.SourceType
+import dynoapps.exchange_rates.data.SourceColor
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.model.rates.ValueType
 import dynoapps.exchange_rates.settings.ThemeMode
@@ -142,6 +143,8 @@ class ScreenshotTest(private val case: Case) {
         @Parameters(name = "{0}")
         fun cases(): List<Case> =
             screen("LandingScreen") { Landing() } +
+                screenStates("LandingScreenLoading") { Landing(SourcesStatus.LOADING) } +
+                screenStates("LandingScreenFailed") { Landing(SourcesStatus.FAILED) } +
                 screen("ChartScreen") { Chart() } +
                 screen("AlarmsScreen") { Alarms() } +
                 screenStates("AlarmsScreenEmpty") { Alarms(items = emptyList()) } +
@@ -158,48 +161,55 @@ class ScreenshotTest(private val case: Case) {
     }
 }
 
+// The sources' colours, as the server sends them.
+private val altinInColor = SourceColor(0xFFD4AF37.toInt(), 0xFFD4AF37.toInt())
+private val bigparaColor = SourceColor(0xFFF57C00.toInt(), 0xFFF57C00.toInt())
+private val yapiKrediColor = SourceColor(0xFF3F51B5.toInt(), 0xFFA2AEF2.toInt())
+private val bloombergColor = SourceColor(0xFFBD1B2D.toInt(), 0xFFF19AA4.toInt())
+private val tcmbColor = SourceColor(0xFF00796B.toInt(), 0xFF80CBC4.toInt())
+
 private val sources = listOf(
-    CurrencySource("Altın.in", SourceType.ALTININ, R.color.colorYorumlar, true, listOf(RateType.USD, RateType.EUR), isAverage = true),
-    CurrencySource("Bigpara", SourceType.BIGPARA, R.color.colorBigPara, false, listOf(RateType.USD)),
-    CurrencySource("Yapı Kredi", SourceType.YAPIKREDI, R.color.colorYapiKredi, true, listOf(RateType.USD, RateType.EUR, RateType.ONS_TRY)),
-    CurrencySource("Bloomberg HT", SourceType.BLOOMBERGHT, R.color.colorBloomberg, true, listOf(RateType.USD), isAverage = true),
-    CurrencySource("TCMB", SourceType.TCMB, R.color.colorTcmb, false, listOf(RateType.USD, RateType.EUR)),
+    CurrencySource("Altın.in", TestSources.ALTININ, altinInColor, true, listOf(RateType.USD, RateType.EUR), isAverage = true),
+    CurrencySource("Bigpara", TestSources.BIGPARA, bigparaColor, false, listOf(RateType.USD)),
+    CurrencySource("Yapı Kredi", TestSources.YAPIKREDI, yapiKrediColor, true, listOf(RateType.USD, RateType.EUR, RateType.ONS_TRY)),
+    CurrencySource("Bloomberg HT", TestSources.BLOOMBERGHT, bloombergColor, true, listOf(RateType.USD), isAverage = true),
+    CurrencySource("TCMB", TestSources.TCMB, tcmbColor, false, listOf(RateType.USD, RateType.EUR)),
 )
 
 private val rows = listOf(
     RateRowState(
         RateType.USD, R.drawable.ic_dollar, insetIcon = true,
         cards = listOf(
-            RateCardState(SourceType.ALTININ, ValueType.AVG, "Altın.in", "50,2553 TL"),
-            RateCardState(SourceType.YAPIKREDI, ValueType.BUY, "Yapı Kredi Buy", "50,9806 TL"),
-            RateCardState(SourceType.YAPIKREDI, ValueType.SELL, "Yapı Kredi Sell", "50,9868 TL"),
+            RateCardState(TestSources.ALTININ, ValueType.AVG, "Altın.in", "50,2553 TL"),
+            RateCardState(TestSources.YAPIKREDI, ValueType.BUY, "Yapı Kredi Buy", "50,9806 TL"),
+            RateCardState(TestSources.YAPIKREDI, ValueType.SELL, "Yapı Kredi Sell", "50,9868 TL"),
         ),
     ),
     RateRowState(
         RateType.EUR, R.drawable.ic_euro, insetIcon = true,
-        cards = listOf(RateCardState(SourceType.ALTININ, ValueType.AVG, "Altın.in", "55,7324 TL")),
+        cards = listOf(RateCardState(TestSources.ALTININ, ValueType.AVG, "Altın.in", "55,7324 TL")),
     ),
     // No enabled source provides gram gold: the row explains how to enable one.
     RateRowState(RateType.ONS_TRY, R.drawable.ic_gold, insetIcon = false, cards = emptyList()),
     RateRowState(
         RateType.EUR_USD, R.drawable.ic_exchange_eur_usd, insetIcon = false,
         // A source whose first result hasn't arrived yet shows no value.
-        cards = listOf(RateCardState(SourceType.ALTININ, ValueType.AVG, "Altın.in", "")),
+        cards = listOf(RateCardState(TestSources.ALTININ, ValueType.AVG, "Altın.in", "")),
     ),
     RateRowState(
         RateType.ONS, R.drawable.ic_gold, insetIcon = false,
-        cards = listOf(RateCardState(SourceType.ALTININ, ValueType.AVG, "Altın.in", "3.947,89 $")),
+        cards = listOf(RateCardState(TestSources.ALTININ, ValueType.AVG, "Altın.in", "3.947,89 $")),
     ),
 )
 
 @Composable
-private fun Landing() = LandingScreen(rows, "10 secs", {}, { _, _ -> }, {}, {}, {}, {})
+private fun Landing(status: SourcesStatus = SourcesStatus.READY) = LandingScreen(status, rows, "10 secs", {}, { _, _ -> }, {}, {}, {}, {})
 
 private val alarms = listOf(
-    AlarmItemState(1, isAbove = true, value = "51,0000 TL", rateIcon = R.drawable.ic_dollar, sourceName = "Altın.in", sourceColor = R.color.colorYorumlar, isEnabled = true),
-    AlarmItemState(2, isAbove = false, value = "54,5000 TL", rateIcon = R.drawable.ic_euro, sourceName = "Yapı Kredi", sourceColor = R.color.colorYapiKredi, isEnabled = true),
+    AlarmItemState(1, isAbove = true, value = "51,0000 TL", rateIcon = R.drawable.ic_dollar, sourceName = "Altın.in", sourceColor = altinInColor, isEnabled = true),
+    AlarmItemState(2, isAbove = false, value = "54,5000 TL", rateIcon = R.drawable.ic_euro, sourceName = "Yapı Kredi", sourceColor = yapiKrediColor, isEnabled = true),
     // A disabled alarm is dimmed.
-    AlarmItemState(3, isAbove = true, value = "3.900 $", rateIcon = R.drawable.ic_gold, sourceName = "Bloomberg HT", sourceColor = R.color.colorBloomberg, isEnabled = false),
+    AlarmItemState(3, isAbove = true, value = "3.900 $", rateIcon = R.drawable.ic_gold, sourceName = "Bloomberg HT", sourceColor = bloombergColor, isEnabled = false),
 )
 
 @Composable
@@ -218,17 +228,17 @@ private val chartState = ChartUiState(
     windowSeconds = 200,
     endSeconds = 200,
     series = listOf(
-        chartLine("Altın.in", R.color.colorYorumlar, 51.02f, phase = 0),
-        chartLine("Bloomberg HT", R.color.colorBloomberg, 51.05f, phase = 3),
-        chartLine("Yapı Kredi Sell", R.color.colorYapiKredi, 51.16f, phase = 6, dashed = true),
-        chartLine("Yapı Kredi Buy", R.color.colorYapiKredi, 50.90f, phase = 6),
+        chartLine("Altın.in", altinInColor, 51.02f, phase = 0),
+        chartLine("Bloomberg HT", bloombergColor, 51.05f, phase = 3),
+        chartLine("Yapı Kredi Sell", yapiKrediColor, 51.16f, phase = 6, dashed = true),
+        chartLine("Yapı Kredi Buy", yapiKrediColor, 50.90f, phase = 6),
     ),
 )
 
 /** A line that wanders around [base] and rises a little; the same on every run. */
-private fun chartLine(name: String, @ColorRes colorRes: Int, base: Float, phase: Int, dashed: Boolean = false): ChartSeries {
+private fun chartLine(name: String, color: SourceColor, base: Float, phase: Int, dashed: Boolean = false): ChartSeries {
     val steps = listOf(0, 1, 1, 2, 1, 3, 4, 3, 2, 3, 5, 4, 4, 6, 5, 7, 6, 6, 8, 7)
-    return ChartSeries(ChartData.Line(name, colorRes, dashed), steps.indices.map { i ->
+    return ChartSeries(ChartData.Line(name, color, dashed), steps.indices.map { i ->
         ChartPoint(seconds = (i + 1) * 10L, value = base + (steps[(i + phase) % steps.size] + i / 2) * 0.005f)
     })
 }
@@ -265,7 +275,7 @@ private fun MenuSheet() = NavigationBottomSheet(
 @Composable
 private fun AddAlarm() = AddAlarmDialog(
     sources = sources.filter { it.isEnabled && it.isAverage },
-    initialSource = SourceType.ALTININ,
+    initialSource = TestSources.ALTININ,
     initialRateType = RateType.EUR,
     initialValue = "55.5",
     onAdd = { _, _, _, _ -> },

@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dynoapps.exchange_rates.R
+import dynoapps.exchange_rates.data.SourceColor
 import dynoapps.exchange_rates.ui.compose.RatesTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -30,7 +31,7 @@ class AlarmsScreenTest {
         value = "50.30 TL",
         rateIcon = R.drawable.ic_dollar,
         sourceName = "Altın.in",
-        sourceColor = R.color.colorYorumlar,
+        sourceColor = SourceColor(0xFFD4AF37.toInt(), 0xFFD4AF37.toInt()),
         isEnabled = enabled,
     )
 

@@ -1,6 +1,5 @@
 package dynoapps.exchange_rates.api
 
-import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.event.RatesEvent
 import dynoapps.exchange_rates.model.rates.AvgRate
 import dynoapps.exchange_rates.model.rates.BuySellRate
@@ -10,8 +9,8 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 // The JSON the server sends from `GET /v1/rates`, shared so the app can read it.
-// Enums are sent by name, such as "USD" or "ALTININ"; unknown names are skipped when reading, so an
-// older app keeps working when the server adds a source or rate type.
+// Sources and rate types are sent by name. Unknown rate types are skipped when reading, so an older
+// app keeps working when the server adds one.
 
 /** The latest rates of every source the server polls, with when each was fetched. */
 @Serializable
@@ -50,11 +49,8 @@ fun Rate.toDto() = when (this) {
     is BuySellRate -> RateDto(type.name, buy = buy, sell = sell)
 }
 
-/** The event, or null for a source this version doesn't know. Unknown rate types are skipped. */
-fun SourceRates.toEvent(): RatesEvent? {
-    val source = SourceType.entries.firstOrNull { it.name == source } ?: return null
-    return RatesEvent(rates.mapNotNull { it.toRate() }, source, fetchedAt)
-}
+/** The rates this version knows; unknown rate types are skipped. */
+fun SourceRates.toRates(): List<Rate> = rates.mapNotNull { it.toRate() }
 
 /** The rate, or null for an unknown rate type or a malformed entry. */
 fun RateDto.toRate(): Rate? {

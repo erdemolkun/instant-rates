@@ -11,7 +11,6 @@ import com.nimbusds.jose.jwk.source.ImmutableJWKSet
 import com.nimbusds.jose.proc.SecurityContext
 import com.nimbusds.jwt.JWTClaimsSet
 import com.nimbusds.jwt.SignedJWT
-import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.model.rates.AvgRate
 import dynoapps.exchange_rates.model.rates.Rate
 import dynoapps.exchange_rates.model.rates.RateType
@@ -99,7 +98,7 @@ class AppCheckTest {
     }
 
     private class StaticSource : RateSource {
-        override val source = SourceType.ALTININ
+        override val source = Sources.ALTININ
         override suspend fun fetch(): List<Rate> = listOf(AvgRate(RateType.USD, 41.5f))
     }
 

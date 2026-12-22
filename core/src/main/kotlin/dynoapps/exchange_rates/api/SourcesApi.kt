@@ -7,13 +7,22 @@ import kotlinx.serialization.Serializable
 
 /** The sources the server has rates for, in display order. */
 @Serializable
-data class SourcesResponse(val sources: List<SourceInfo>)
+data class SourcesResponse(val sources: List<SourceInfo>) {
+
+    /** The list as text, for the app to keep between runs. */
+    fun toJson(): String = RatesJson.encodeToString(serializer(), this)
+
+    companion object {
+        /** Reads what [toJson] or the server wrote. Throws [IllegalArgumentException] if it can't. */
+        fun fromJson(json: String): SourcesResponse = RatesJson.decodeFromString(serializer(), json)
+    }
+}
 
 @Serializable
 data class SourceInfo(
     /** Never changes and is never reused: the app stores it in alarms and settings. */
     val id: Int,
-    /** The name `GET /v1/rates` uses for this source, such as "ALTININ". */
+    /** The name `GET /v1/rates` uses for this source, such as "BANK". */
     val source: String,
     /** The name to show. */
     val name: String,

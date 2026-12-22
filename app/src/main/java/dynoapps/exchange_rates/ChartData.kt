@@ -1,11 +1,11 @@
 package dynoapps.exchange_rates
 
-import androidx.annotation.ColorRes
+import dynoapps.exchange_rates.data.SourceColor
 
 /** A chart value: [seconds] since the chart's start, and the rate. */
 data class ChartPoint(val seconds: Long, val value: Float)
 
-/** One chart line, such as "Bloomberg HT Sell", with its points from oldest to newest. */
+/** One chart line, such as "Bank Sell", with its points from oldest to newest. */
 data class ChartSeries(val line: ChartData.Line, val points: List<ChartPoint>)
 
 /**
@@ -33,7 +33,7 @@ class ChartData(
     val startMillis: Long,
 ) {
     /** A line's name and look: [dashed] tells two lines of one colour apart. */
-    data class Line(val name: String, @ColorRes val colorRes: Int, val dashed: Boolean = false)
+    data class Line(val name: String, val color: SourceColor, val dashed: Boolean = false)
 
     private val points: List<ArrayDeque<ChartPoint>> = lines.map { ArrayDeque() }
     private var endSeconds = 0L

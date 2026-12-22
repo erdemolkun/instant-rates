@@ -1,5 +1,6 @@
 package dynoapps.exchange_rates
 
+import dynoapps.exchange_rates.data.SourceColor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -9,7 +10,7 @@ class ChartDataTest {
 
     private val start = 1_000_000L
     private val window = 200L
-    private fun data() = ChartData(listOf(ChartData.Line("Altın.in", 1), ChartData.Line("TCMB Sell", 2)), start)
+    private fun data() = ChartData(listOf(ChartData.Line("Altın.in", SourceColor(1, 1)), ChartData.Line("TCMB Sell", SourceColor(2, 2))), start)
     private fun ChartData.addAt(line: Int, seconds: Long, value: Float = 41f) =
         add(line, value, start + seconds * 1000, window)
 

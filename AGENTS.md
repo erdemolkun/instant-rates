@@ -7,10 +7,11 @@ live USD, EUR, EUR/USD and gold (ONS) rates from Turkish sources, with charts an
 
 - `app/`: the Android app, Kotlin, Jetpack Compose, Navigation 3 (routes in
   `navigation/Routes.kt`), Hilt, Room for alarms and DataStore for settings.
-- `core/`: plain Kotlin (JVM) shared by the app and the server: models, the rates server client
-  (`api/RatesServerClient.kt`), alarms logic.
+- `core/`: plain Kotlin (JVM) shared by the app and the server: models, the rates server's API and
+  client (`api/`), alarms logic.
 - `server/`: the rates server (Kotlin, JVM). It fetches the sources' sites; the app only talks to
-  this server. See `docs/server.md`.
+  this server. Only the server knows the sources (`SourceCatalog.kt`): never hard-code one in the app,
+  `core/` or `web/`; clients get them from `/v1/sources`. See `docs/server.md`.
 - `web/`: the website the rates server serves at `/`: plain JavaScript modules with no build step or
   dependencies. It has the app's rates, chart, sources, interval and theme, but no alarms. Its
   texts and theme colours are copies of the app's: change both. It gets the sources from the server. See `docs/web.md`.

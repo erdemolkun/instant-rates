@@ -13,7 +13,7 @@ import org.junit.Test
 class AlarmCrossingTest {
 
     private fun alarm(isAbove: Boolean, valueType: ValueType? = null) =
-        Alarm(value = 41f, isAbove = isAbove, source = SourceType.ALTININ, rateType = RateType.USD, valueType = valueType)
+        Alarm(value = 41f, isAbove = isAbove, source = SourceType(1), rateType = RateType.USD, valueType = valueType)
 
     private fun avg(value: Float) = AvgRate(RateType.USD, value)
 

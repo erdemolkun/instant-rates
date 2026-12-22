@@ -30,7 +30,8 @@ class ResumedPollingTrackerTest {
     }
 
     private val rates = Recording()
-    private val tracker = ResumedPollingTracker(rates)
+    private val sources = TestData.FakeSourcesRepository(emptyList())
+    private val tracker = ResumedPollingTracker(rates, sources)
     private val app: Application = ApplicationProvider.getApplicationContext()
 
     @Before
@@ -52,6 +53,8 @@ class ResumedPollingTrackerTest {
 
         activity.pause().stop().destroy()
         assertEquals(listOf(true, false, true, false), rates.switches)
+        // The list of sources is kept up to date at the same times.
+        assertEquals(rates.switches, sources.updating)
     }
 
     @Test
