@@ -63,7 +63,7 @@ class ChartViewModelTest {
     }
 
     @Test
-    fun onlyYapiKredisSellLineIsDashed() {
+    fun onlySellLinesAreDashed() {
         assertEquals(listOf("Yapı Kredi Sell"), viewModel().chartState.value.series.filter { it.line.dashed }.map { it.line.name })
     }
 
