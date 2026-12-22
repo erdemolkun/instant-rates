@@ -98,6 +98,7 @@ private fun LandingRoute(
     }
 
     LandingScreen(
+        sourcesStatus = state.sourcesStatus,
         rows = state.rows,
         intervalSelection = state.intervalSelection,
         onCardClick = openChart,

@@ -23,7 +23,7 @@ class LandingScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private val altinUsd = RateCardState(source = SourceType.ALTININ, valueType = ValueType.AVG, title = "Altın.in", value = "50.2553 TL")
+    private val altinUsd = RateCardState(source = SourceType(1, "ALTININ"), valueType = ValueType.AVG, title = "Altın.in", value = "50.2553 TL")
 
     private val rows = listOf(
         RateRowState(RateType.USD, R.drawable.ic_dollar, insetIcon = true, cards = listOf(altinUsd)),
@@ -38,6 +38,7 @@ class LandingScreenTest {
         composeRule.setContent {
             RatesTheme {
                 LandingScreen(
+                    sourcesStatus = SourcesStatus.READY,
                     rows = rows,
                     intervalSelection = "10 secs",
                     onCardClick = { clickedRate = it },

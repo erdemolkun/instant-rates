@@ -2,7 +2,7 @@ package dynoapps.exchange_rates.server
 
 import dynoapps.exchange_rates.api.RatesJson
 import dynoapps.exchange_rates.api.RatesResponse
-import dynoapps.exchange_rates.api.toEvent
+import dynoapps.exchange_rates.api.toRates
 import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.model.rates.AvgRate
 import dynoapps.exchange_rates.model.rates.BuySellRate
@@ -52,8 +52,8 @@ class RatesApiTest {
     /** A cache of two sources, which fetches them on the first request. */
     private fun rates(euroRate: Float = 48.1f): RatesCache = RatesCache(
         listOf(
-            StaticSource(SourceType.YAPIKREDI, BuySellRate(RateType.EUR, buy = euroRate, sell = euroRate + 0.2f)),
-            StaticSource(SourceType.ALTININ, AvgRate(RateType.USD, 41.5f)),
+            StaticSource(Sources.YAPIKREDI, BuySellRate(RateType.EUR, buy = euroRate, sell = euroRate + 0.2f)),
+            StaticSource(Sources.ALTININ, AvgRate(RateType.USD, 41.5f)),
         ),
         freshFor = { 60.seconds },
         scope = scope,
@@ -67,9 +67,9 @@ class RatesApiTest {
 
         assertEquals(HttpStatusCode.OK, response.status)
         assertEquals("public, max-age=5", response.headers[HttpHeaders.CacheControl])
-        val events = RatesJson.decodeFromString(RatesResponse.serializer(), response.bodyAsText()).sources.map { it.toEvent()!! }
-        assertEquals(listOf(SourceType.ALTININ, SourceType.YAPIKREDI), events.map { it.source })
-        assertEquals(listOf(BuySellRate(RateType.EUR, buy = 48.1f, sell = 48.3f)), events[1].rates)
+        val sources = RatesJson.decodeFromString(RatesResponse.serializer(), response.bodyAsText()).sources
+        assertEquals(listOf("ALTININ", "YAPIKREDI"), sources.map { it.source })
+        assertEquals(listOf(BuySellRate(RateType.EUR, buy = 48.1f, sell = 48.3f)), sources[1].toRates())
     }
 
     @Test
@@ -93,8 +93,8 @@ class RatesApiTest {
     }
 
     @Test
-    fun theCatalog_describesEverySource() {
-        assertEquals(SourceType.entries.map { it.id to it.name }.toSet(), SOURCE_CATALOG.map { it.id to it.source }.toSet())
+    fun theCatalog_describesEverySourceTheServerFetches() {
+        assertEquals(rateSources().map { it.source.id to it.source.name }.toSet(), SOURCE_CATALOG.map { it.id to it.source }.toSet())
         assertEquals(SOURCE_CATALOG.size, SOURCE_CATALOG.map { it.id }.distinct().size)
         val color = Regex("#[0-9A-F]{6}")
         assertTrue(SOURCE_CATALOG.all { it.rates.isNotEmpty() && color.matches(it.color.light) && color.matches(it.color.dark) })
@@ -132,7 +132,7 @@ class RatesApiTest {
     @Test
     fun health_fetchesTheSources_andShowsEachSourcesAge() = testApplication {
         // Over a second, as on Cloud Run: an age read before the fetch would be -1.
-        val slow = StaticSource(SourceType.ALTININ, AvgRate(RateType.USD, 41.5f), takes = 1_500.milliseconds)
+        val slow = StaticSource(Sources.ALTININ, AvgRate(RateType.USD, 41.5f), takes = 1_500.milliseconds)
         application { ratesApi(RatesCache(listOf(slow), freshFor = { 60.seconds }, scope = scope)) }
 
         val response = client.get("/health")

@@ -36,6 +36,7 @@ fun SourcesDialog(
             }
         },
         onDismiss = onDismiss,
+        emptyText = stringResource(R.string.sources_loading),
     )
 }
 

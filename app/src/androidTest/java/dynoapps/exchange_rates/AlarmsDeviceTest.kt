@@ -35,5 +35,5 @@ class AlarmsDeviceTest {
     }
 
     /** An alarm that never fires: USD/TRY below 1 on Altın.in, a source enabled by default. */
-    private fun testAlarm() = Alarm(value = 1f, isAbove = false, source = SourceType.ALTININ, rateType = RateType.USD)
+    private fun testAlarm() = Alarm(value = 1f, isAbove = false, source = SourceType(1, "ALTININ"), rateType = RateType.USD)
 }

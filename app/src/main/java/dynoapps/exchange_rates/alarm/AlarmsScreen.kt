@@ -46,6 +46,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dynoapps.exchange_rates.R
+import dynoapps.exchange_rates.data.SourceColor
 import dynoapps.exchange_rates.ui.compose.RatesTheme
 import dynoapps.exchange_rates.ui.compose.RatesTopAppBar
 
@@ -236,8 +237,8 @@ fun AlarmItem(
 }
 
 private val previewItems = listOf(
-    AlarmItemState(1, isAbove = true, value = "50.30 TL", rateIcon = R.drawable.ic_dollar, sourceName = "Altın.in", sourceColor = R.color.colorYorumlar, isEnabled = true),
-    AlarmItemState(2, isAbove = false, value = "55.10 TL", rateIcon = R.drawable.ic_euro, sourceName = "Bloomberg HT", sourceColor = R.color.colorBloomberg, isEnabled = false),
+    AlarmItemState(1, isAbove = true, value = "50.30 TL", rateIcon = R.drawable.ic_dollar, sourceName = "Source A", sourceColor = SourceColor(0xFFD4AF37.toInt(), 0xFFD4AF37.toInt()), isEnabled = true),
+    AlarmItemState(2, isAbove = false, value = "55.10 TL", rateIcon = R.drawable.ic_euro, sourceName = "Source B", sourceColor = SourceColor(0xFFBD1B2D.toInt(), 0xFFF19AA4.toInt()), isEnabled = false),
 )
 
 /** Tells the user why alarms can't alert them, with a way to turn notifications on. */

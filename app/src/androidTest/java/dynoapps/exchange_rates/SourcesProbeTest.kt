@@ -2,6 +2,7 @@ package dynoapps.exchange_rates
 
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.di.AppEntryPoint
 import dynoapps.exchange_rates.model.rates.AvgRate
 import dynoapps.exchange_rates.model.rates.BuySellRate
@@ -12,7 +13,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Fetches every rate source once, as the app does, through the rates server, and writes a report
+ * Fetches every source the rates server lists once, as the app does, through the rates server, and writes a report
  * to `files/sources-report.txt`, which the CI emulator job prints. It never fails: the server or a
  * source's site being down must not break CI. The report shows which sources still work.
  */
@@ -22,11 +23,12 @@ class SourcesProbeTest {
     @Test
     fun probeAllSources() {
         val app = AppEntryPoint.from(ApplicationProvider.getApplicationContext())
-        val sources = app.rateSources().sortedBy { it.source.id }
+        val listed = runCatching { runBlocking { app.ratesServerClient().sources(BuildConfig.RATES_SERVER_URL) } }
 
         val report = buildString {
-            for (source in sources) {
-                val name = app.sourcesRepository().source(source.source)?.name.orEmpty()
+            listed.onFailure { appendLine("ERROR  no source list: $it") }
+            for (info in listed.getOrNull()?.sources.orEmpty()) {
+                val source = app.rateSourceFactory().create(SourceType(info.id, info.source))
                 val line = try {
                     val rates = runBlocking { source.fetch() }
                     if (rates.isEmpty()) {
@@ -38,7 +40,7 @@ class SourcesProbeTest {
                     val cause = generateSequence(e) { it.cause }.last()
                     "ERROR  ${cause.javaClass.simpleName}: ${cause.message?.take(160)}"
                 }
-                appendLine("${name.padEnd(14)} $line")
+                appendLine("${info.name.padEnd(14)} $line")
             }
         }
 

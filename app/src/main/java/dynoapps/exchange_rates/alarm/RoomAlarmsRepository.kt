@@ -25,7 +25,6 @@ class RoomAlarmsRepository @Inject constructor(
 ) : AlarmsRepository {
 
     override val alarms: StateFlow<List<Alarm>> = dao.observeAll()
-        // Alarms of removed sources can never fire, so they are left out.
         .map { entities -> entities.mapNotNull { it.toAlarm() } }
         .catch { e ->
             Timber.tag(TAG).e(e, "Loading alarms failed")

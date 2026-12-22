@@ -13,8 +13,11 @@ rates it gets from the server and shows a local notification.
   it down and it costs nothing.
 - **Failing sources** keep their last rates and are tried again after 20 s, then 40 s, and so on
   up to 5 minutes.
-- The code is in `server/`. It shares the rate sources and their parsing with the app through
-  `core/`.
+- The code is in `server/`, including the rate sources and their parsing. It shares the rate models
+  and the API's format and client with the app through `core/`.
+- **The app has no sources of its own.** It asks for `/v1/sources` first, shows and polls what it
+  lists, and asks again every hour while on screen. It saves the last list for the next start; a first
+  start without the server shows a message and tries again.
 
 ## API
 

@@ -4,7 +4,7 @@ plugins {
     application
 }
 
-// The rates backend: polls the rate sources (shared with the app through :core), keeps the latest
+// The rates backend: fetches the rate sources, keeps the latest
 // rates in memory and serves them as JSON. Run it with ./gradlew :server:run.
 
 java {
@@ -29,8 +29,8 @@ application {
 
 dependencies {
     implementation(project(":core"))
-    // :core leaves org.json to its user: Android has it built in, the server needs the library.
     implementation(libs.org.json)
+    implementation(libs.retrofit)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.ktor.server.core)

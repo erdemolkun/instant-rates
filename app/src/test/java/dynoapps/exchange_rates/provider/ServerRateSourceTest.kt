@@ -1,7 +1,7 @@
 package dynoapps.exchange_rates.provider
 
+import dynoapps.exchange_rates.TestSources
 import dynoapps.exchange_rates.api.RatesServerClient
-import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.model.rates.AvgRate
 import dynoapps.exchange_rates.model.rates.RateType
 import kotlinx.coroutines.test.runTest
@@ -25,7 +25,7 @@ class ServerRateSourceTest {
         }.build(),
         reuseForMillis = 0,
     )
-    private val source = ServerRateSource(SourceType.BIGPARA, "https://rates.example.com/", server)
+    private val source = ServerRateSource(TestSources.BIGPARA, "https://rates.example.com/", server)
 
     @Test
     fun fetchesItsRatesFromTheServer() = runTest {

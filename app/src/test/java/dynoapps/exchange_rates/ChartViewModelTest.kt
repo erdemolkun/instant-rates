@@ -7,7 +7,6 @@ import dynoapps.exchange_rates.TestData.FakeSourcesRepository
 import dynoapps.exchange_rates.TestData.avgUsd
 import dynoapps.exchange_rates.TestData.buySellUsd
 import dynoapps.exchange_rates.TestData.event
-import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.model.rates.AvgRate
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.navigation.Chart
@@ -16,10 +15,10 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -70,12 +69,12 @@ class ChartViewModelTest {
     @Test
     fun plotsTheCachedRates_thenEveryNewOne() {
         val now = System.currentTimeMillis()
-        rates.latestRates.value = mapOf(SourceType.ALTININ to event(SourceType.ALTININ, avgUsd(41f), time = now))
+        rates.latestRates.value = mapOf(TestSources.ALTININ to event(TestSources.ALTININ, avgUsd(41f), time = now))
         val viewModel = viewModel()
         assertEquals(listOf(41f), viewModel.values().getValue("Altın.in"))
 
-        rates.rateEvents.tryEmit(event(SourceType.YAPIKREDI, buySellUsd(buy = 40.5f, sell = 40.7f), time = now + 2_000))
-        rates.rateEvents.tryEmit(event(SourceType.ALTININ, avgUsd(41.2f), time = now + 4_000))
+        rates.rateEvents.tryEmit(event(TestSources.YAPIKREDI, buySellUsd(buy = 40.5f, sell = 40.7f), time = now + 2_000))
+        rates.rateEvents.tryEmit(event(TestSources.ALTININ, avgUsd(41.2f), time = now + 4_000))
 
         val values = viewModel.values()
         assertEquals(listOf(41f, 41.2f), values.getValue("Altın.in"))
@@ -84,12 +83,25 @@ class ChartViewModelTest {
     }
 
     @Test
+    fun aNewListFromTheServer_changesTheLines_andKeepsTheLatestRates() {
+        val listed = sources.sources.value
+        sources.sources.value = emptyList()
+        val viewModel = viewModel()
+        assertEquals(emptyList<String>(), viewModel.values().keys.toList())
+
+        rates.latestRates.value = mapOf(TestSources.ALTININ to event(TestSources.ALTININ, avgUsd(41f), time = System.currentTimeMillis()))
+        sources.sources.value = listed
+        assertEquals(listOf("Altın.in", "Yapı Kredi Sell", "Yapı Kredi Buy"), viewModel.values().keys.toList())
+        assertEquals(listOf(41f), viewModel.values().getValue("Altın.in"))
+    }
+
+    @Test
     fun otherRateTypes_areIgnored() {
         val viewModel = viewModel(RateType.EUR)
-        rates.rateEvents.tryEmit(event(SourceType.ALTININ, avgUsd(41f), time = System.currentTimeMillis()))
+        rates.rateEvents.tryEmit(event(TestSources.ALTININ, avgUsd(41f), time = System.currentTimeMillis()))
         assertEquals(false, viewModel.chartState.value.hasData)
 
-        rates.rateEvents.tryEmit(event(SourceType.ALTININ, AvgRate(RateType.EUR, 48f), time = System.currentTimeMillis()))
+        rates.rateEvents.tryEmit(event(TestSources.ALTININ, AvgRate(RateType.EUR, 48f), time = System.currentTimeMillis()))
         assertEquals(listOf(48f), viewModel.values().getValue("Altın.in"))
     }
 

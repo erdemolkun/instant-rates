@@ -1,5 +1,6 @@
 package dynoapps.exchange_rates.provider
 
+import dynoapps.exchange_rates.TestSources
 import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.model.rates.Rate
 import java.io.IOException
@@ -22,7 +23,7 @@ class PollingLoopTest {
     private class FakeSource : RateSource {
         var fetches = 0
         var failing = false
-        override val source: SourceType = SourceType.ALTININ
+        override val source: SourceType = TestSources.ALTININ
 
         override suspend fun fetch(): List<Rate> {
             fetches++

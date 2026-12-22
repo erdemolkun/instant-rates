@@ -10,7 +10,7 @@ import dagger.hilt.components.SingletonComponent
 import dynoapps.exchange_rates.api.RatesServerClient
 import dynoapps.exchange_rates.appcheck.AppCheckInterceptor
 import dynoapps.exchange_rates.appcheck.AppCheckTokens
-import dynoapps.exchange_rates.network.RateServiceFactory
+import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 import okhttp3.OkHttpClient
 
@@ -24,7 +24,11 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun okHttpClient(): OkHttpClient = RateServiceFactory.httpClient()
+    fun okHttpClient(): OkHttpClient = OkHttpClient.Builder()
+        // Short: the server is polled again soon.
+        .connectTimeout(8, TimeUnit.SECONDS)
+        .readTimeout(8, TimeUnit.SECONDS)
+        .build()
 
     // The client is built on the first request rather than at app start: creating it loads the TLS
     // trust store, which isn't free on the main thread.

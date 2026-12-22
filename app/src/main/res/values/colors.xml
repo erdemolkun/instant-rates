@@ -2,11 +2,6 @@
 <resources>
     <color name="colorPrimary">#607D8B</color>
     <color name="colorAccent">@color/colorOrange</color>
-    <color name="colorYorumlar">#D4AF37</color>
-    <color name="colorBigPara">#f57c00</color>
-    <color name="colorYapiKredi">#3F51B5</color>
-    <color name="colorBloomberg">#BD1B2D</color>
-    <color name="colorTcmb">#00796B</color>
 
     <!-- Rate cards, alarm cards and the chart. -->
     <color name="card_background">#f3f3f3</color>

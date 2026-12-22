@@ -11,11 +11,12 @@ import kotlinx.coroutines.withContext
 import okhttp3.Call
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
+import okhttp3.Response
 
 /**
- * Reads the rates server's `GET /v1/rates`. All sources poll through one client: a response is
- * reused for [reuseForMillis], so sources polling together make one request, and the next request
- * sends the response's ETag, so an unchanged answer is a body-less 304.
+ * Reads the rates server's `GET /v1/sources` and `GET /v1/rates`. All sources poll through one
+ * client: a rates response is reused for [reuseForMillis], so sources polling together make one
+ * request, and the next request sends the response's ETag, so an unchanged answer is a body-less 304.
  */
 class RatesServerClient(
     private val callFactory: Call.Factory,
@@ -29,7 +30,7 @@ class RatesServerClient(
 
     /** The rates of [source] from the server at [baseUrl]. Throws if the server has none. Main-safe. */
     suspend fun rates(baseUrl: String, source: SourceType): List<Rate> =
-        latest(baseUrl).sources.firstOrNull { it.source == source.name }?.toEvent()?.rates
+        latest(baseUrl).sources.firstOrNull { it.source == source.name }?.toRates()
             ?: throw IOException("The rates server has no rates for $source")
 
     /** The latest rates of every source from the server at [baseUrl]. Main-safe. */
@@ -38,40 +39,50 @@ class RatesServerClient(
         val previous = cached?.takeIf { it.url == url }
         if (previous != null && clock() - previous.at < reuseForMillis) return previous.response
 
-        val request = Request.Builder().url(url)
-            .apply { previous?.etag?.let { header("If-None-Match", it) } }
-            .build()
-        val fetched = withContext(Dispatchers.IO) {
-            val call = callFactory.newCall(request)
-            val cancelOnCancel = coroutineContext.job.invokeOnCompletion { call.cancel() }
-            try {
-                call.execute().use { response ->
-                    when {
-                        response.code == 304 && previous != null ->
-                            Cached(url, previous.etag, previous.response, clock())
-                        response.isSuccessful -> Cached(
-                            url = url,
-                            etag = response.header("ETag"),
-                            response = RatesJson.decodeFromString(RatesResponse.serializer(), response.body.string()),
-                            at = clock(),
-                        )
-                        else -> throw IOException("The rates server answered ${response.code}")
-                    }
-                }
-            } finally {
-                cancelOnCancel.dispose()
+        val fetched = get(url, previous?.etag) { response ->
+            when {
+                response.code == 304 && previous != null -> Cached(url, previous.etag, previous.response, clock())
+                response.isSuccessful -> Cached(
+                    url = url,
+                    etag = response.header("ETag"),
+                    response = RatesJson.decodeFromString(RatesResponse.serializer(), response.body.string()),
+                    at = clock(),
+                )
+                else -> throw IOException("The rates server answered ${response.code}")
             }
         }
         cached = fetched
         fetched.response
     }
 
+    /** The sources the server at [baseUrl] has rates for. Main-safe. */
+    suspend fun sources(baseUrl: String): SourcesResponse = get(endpoint(baseUrl, "v1/sources")) { response ->
+        if (!response.isSuccessful) throw IOException("The rates server answered ${response.code}")
+        SourcesResponse.fromJson(response.body.string())
+    }
+
+    /** Requests [url], with [etag] if the last answer had one, and returns what [read] makes of the answer. */
+    private suspend fun <T> get(url: String, etag: String? = null, read: (Response) -> T): T {
+        val request = Request.Builder().url(url).apply { etag?.let { header("If-None-Match", it) } }.build()
+        return withContext(Dispatchers.IO) {
+            val call = callFactory.newCall(request)
+            val cancelOnCancel = coroutineContext.job.invokeOnCompletion { call.cancel() }
+            try {
+                call.execute().use(read)
+            } finally {
+                cancelOnCancel.dispose()
+            }
+        }
+    }
+
     companion object {
         /** The rates endpoint of the server at [baseUrl]. Throws [IllegalArgumentException] if it isn't an http(s) URL. */
-        fun ratesUrl(baseUrl: String): String {
+        fun ratesUrl(baseUrl: String): String = endpoint(baseUrl, "v1/rates")
+
+        private fun endpoint(baseUrl: String, path: String): String {
             // Relative to the base URL's path, so a server under a path prefix works too.
             val base = baseUrl.trim().let { if (it.endsWith("/")) it else "$it/" }.toHttpUrl()
-            return base.resolve("v1/rates").toString()
+            return base.resolve(path).toString()
         }
 
         /** Whether [baseUrl] is an http(s) URL the client can use. */

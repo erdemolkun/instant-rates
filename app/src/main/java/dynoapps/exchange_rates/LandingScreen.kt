@@ -73,6 +73,7 @@ import dynoapps.exchange_rates.ui.compose.RatesTheme
 
 /** Test tags for [LandingScreen]. */
 object LandingScreenTags {
+    const val SOURCES_NOTICE = "sources_notice"
     const val NO_PROVIDER_SOURCES = "no_provider_sources"
     fun row(rateType: RateType) = "rate_row_${rateType.id}"
     fun noProvider(rateType: RateType) = "no_provider_${rateType.id}"
@@ -85,6 +86,7 @@ private const val PLACEHOLDER = "%1\$s"
 /** The main screen: the polling interval and a row of rate cards per rate type. */
 @Composable
 fun LandingScreen(
+    sourcesStatus: SourcesStatus,
     rows: List<RateRowState>,
     intervalSelection: String,
     onCardClick: (rateType: RateType) -> Unit,
@@ -126,7 +128,8 @@ fun LandingScreen(
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 12.dp),
                 )
-                rows.forEach { row ->
+                if (sourcesStatus != SourcesStatus.READY) SourcesNotice(failed = sourcesStatus == SourcesStatus.FAILED)
+                else rows.forEach { row ->
                     // Capture the rate type, not the row: a new row object arrives with every poll,
                     // and capturing it would give every card new lambdas, so none could skip.
                     val rateType = row.rateType
@@ -142,6 +145,19 @@ fun LandingScreen(
             StatusBarProtection()
         }
     }
+}
+
+/** Shown before the app has its first list of sources: that it is loading, or that it can't (yet). */
+@Composable
+private fun SourcesNotice(failed: Boolean) {
+    Text(
+        text = stringResource(if (failed) R.string.sources_failed else R.string.sources_loading),
+        color = MaterialTheme.colorScheme.secondary,
+        fontSize = 15.sp,
+        modifier = Modifier
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .testTag(LandingScreenTags.SOURCES_NOTICE),
+    )
 }
 
 /** A fade from the background colour under the status bar, drawn over scrolling content. */
@@ -313,25 +329,25 @@ private val previewRows = listOf(
     RateRowState(
         RateType.USD, R.drawable.ic_dollar, insetIcon = true,
         cards = listOf(
-            RateCardState(SourceType.ALTININ, ValueType.AVG, "Altın.in", "50.2553 TL"),
-            RateCardState(SourceType.BIGPARA, ValueType.BUY, "Bigpara Buy", "50.2494 TL"),
-            RateCardState(SourceType.BIGPARA, ValueType.SELL, "Bigpara Sell", ""),
+            RateCardState(SourceType(1), ValueType.AVG, "Source A", "50.2553 TL"),
+            RateCardState(SourceType(2), ValueType.BUY, "Source B Buy", "50.2494 TL"),
+            RateCardState(SourceType(2), ValueType.SELL, "Source B Sell", ""),
         ),
     ),
-    RateRowState(RateType.EUR, R.drawable.ic_euro, insetIcon = true, cards = listOf(RateCardState(SourceType.ALTININ, ValueType.AVG, "Altın.in", "55.7324 TL"))),
+    RateRowState(RateType.EUR, R.drawable.ic_euro, insetIcon = true, cards = listOf(RateCardState(SourceType(1), ValueType.AVG, "Source A", "55.7324 TL"))),
     RateRowState(RateType.ONS_TRY, R.drawable.ic_gold, insetIcon = false, cards = emptyList()),
-    RateRowState(RateType.EUR_USD, R.drawable.ic_exchange_eur_usd, insetIcon = false, cards = listOf(RateCardState(SourceType.ALTININ, ValueType.AVG, "Altın.in", "1.1093"))),
-    RateRowState(RateType.ONS, R.drawable.ic_gold, insetIcon = false, cards = listOf(RateCardState(SourceType.ALTININ, ValueType.AVG, "Altın.in", "3,947.89 $"))),
+    RateRowState(RateType.EUR_USD, R.drawable.ic_exchange_eur_usd, insetIcon = false, cards = listOf(RateCardState(SourceType(1), ValueType.AVG, "Source A", "1.1093"))),
+    RateRowState(RateType.ONS, R.drawable.ic_gold, insetIcon = false, cards = listOf(RateCardState(SourceType(1), ValueType.AVG, "Source A", "3,947.89 $"))),
 )
 
 @Preview
 @Composable
 private fun LandingScreenPreview() = RatesTheme {
-    LandingScreen(previewRows, "10 secs", {}, { _, _ -> }, {}, {}, {}, {})
+    LandingScreen(SourcesStatus.READY, previewRows, "10 secs", {}, { _, _ -> }, {}, {}, {}, {})
 }
 
 @Preview(uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun LandingScreenDarkPreview() = RatesTheme {
-    LandingScreen(previewRows, "10 secs", {}, { _, _ -> }, {}, {}, {}, {})
+    LandingScreen(SourcesStatus.READY, previewRows, "10 secs", {}, { _, _ -> }, {}, {}, {}, {})
 }

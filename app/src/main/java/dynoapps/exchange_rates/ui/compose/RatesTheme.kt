@@ -1,7 +1,6 @@
 package dynoapps.exchange_rates.ui.compose
 
 import android.content.res.Configuration
-import androidx.annotation.ColorRes
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material.ripple.RippleAlpha
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -20,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import dynoapps.exchange_rates.R
+import dynoapps.exchange_rates.data.SourceColor
 
 /** App colours that have no Material 3 role. */
 @Immutable
@@ -37,7 +37,7 @@ private val LocalRatesColors = staticCompositionLocalOf {
     RatesColors(bar = Color.Unspecified, onBar = Color.Unspecified, card = Color.Unspecified, cardTitle = Color.Unspecified)
 }
 
-private val LocalColorLookup = staticCompositionLocalOf<(Int) -> Color> { { Color.Unspecified } }
+private val LocalDarkTheme = staticCompositionLocalOf { false }
 
 /**
  * Stronger touch feedback for the dark theme. Material's 10% of white is barely visible on the
@@ -107,7 +107,7 @@ fun RatesTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable 
     )
     CompositionLocalProvider(
         LocalRatesColors provides ratesColors,
-        LocalColorLookup provides colors,
+        LocalDarkTheme provides darkTheme,
         LocalRippleConfiguration provides if (darkTheme) DarkRipple else RippleConfiguration(),
     ) {
         MaterialTheme(colorScheme = colorScheme, content = content)
@@ -121,16 +121,18 @@ object RatesTheme {
         @ReadOnlyComposable
         get() = LocalRatesColors.current
 
-    /** Looks up colours from colors.xml in this theme; a new function whenever the theme changes. */
-    val colorLookup: (Int) -> Color
+    /** Picks a source's colour for this theme; a new function whenever the theme changes. */
+    val sourceColors: (SourceColor) -> Color
         @Composable
-        @ReadOnlyComposable
-        get() = LocalColorLookup.current
+        get() {
+            val dark = LocalDarkTheme.current
+            return remember(dark) { { color -> Color(if (dark) color.dark else color.light) } }
+        }
 
-    /** The day or night value of [id], as this theme is light or dark. */
+    /** [color] as this theme shows it. */
     @Composable
     @ReadOnlyComposable
-    fun color(@ColorRes id: Int): Color = colorLookup(id)
+    fun color(color: SourceColor): Color = Color(if (LocalDarkTheme.current) color.dark else color.light)
 }
 
 /**

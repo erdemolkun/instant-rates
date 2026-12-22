@@ -4,7 +4,7 @@ import dynoapps.exchange_rates.di.ApplicationScope
 import dynoapps.exchange_rates.event.RatesEvent
 import dynoapps.exchange_rates.model.rates.Rate
 import dynoapps.exchange_rates.provider.PollingProvider
-import dynoapps.exchange_rates.provider.RateSource
+import dynoapps.exchange_rates.provider.RateSourceFactory
 import dynoapps.exchange_rates.settings.SettingsRepository
 import dynoapps.exchange_rates.time.PollingIntervals
 import javax.inject.Inject
@@ -31,7 +31,7 @@ import timber.log.Timber
 class PollingRatesRepository @Inject constructor(
     sourcesRepository: SourcesRepository,
     private val intervals: PollingIntervals,
-    rateSources: Set<@JvmSuppressWildcards RateSource>,
+    rateSources: RateSourceFactory,
     settings: SettingsRepository,
     @ApplicationScope scope: CoroutineScope,
 ) : RatesRepository {
@@ -45,8 +45,11 @@ class PollingRatesRepository @Inject constructor(
     private val _isPolling = MutableStateFlow(false)
     override val isPolling: StateFlow<Boolean> = _isPolling.asStateFlow()
 
-    private val providers: List<PollingProvider> = rateSources.sortedBy { it.source.id }.map { source ->
-        PollingProvider(source, scope, intervals::getPollingInterval, ::onResult)
+    /** A provider per source that has been polled, made when it first is: the server lists the sources. */
+    private val providers = LinkedHashMap<SourceType, PollingProvider>()
+
+    private val newProvider: (SourceType) -> PollingProvider = { type ->
+        PollingProvider(rateSources.create(type), scope, intervals::getPollingInterval, ::onResult)
     }
 
     /** The source types whose providers are running. */
@@ -55,7 +58,7 @@ class PollingRatesRepository @Inject constructor(
     init {
         scope.launch {
             // The enabled sources come from the settings, which load in the background: don't poll
-            // by their defaults first.
+            // the server's defaults first.
             settings.awaitLoaded()
             combine(_isPolling, sourcesRepository.sources, ::activeSourceTypes)
                 .distinctUntilChanged()
@@ -63,7 +66,7 @@ class PollingRatesRepository @Inject constructor(
         }
         scope.launch {
             intervals.intervalUpdates.collect { immediate ->
-                providers.filter { it.source in polling }.forEach { it.refreshIntervals(immediate) }
+                polling.mapNotNull { providers[it] }.forEach { it.refreshIntervals(immediate) }
             }
         }
     }
@@ -73,13 +76,14 @@ class PollingRatesRepository @Inject constructor(
     }
 
     override fun refresh() {
-        providers.filter { it.source in polling }.forEach { it.oneShot() }
+        polling.mapNotNull { providers[it] }.forEach { it.oneShot() }
     }
 
     private fun pollOnly(types: Set<SourceType>) {
         Timber.tag(TAG).i("Polling $types")
         polling = types
-        providers.forEach { if (it.source in types) it.start() else it.stop() }
+        providers.forEach { (type, provider) -> if (type !in types) provider.stop() }
+        types.forEach { providers.getOrPut(it) { newProvider(it) }.start() }
     }
 
     private fun onResult(rates: List<Rate>, source: SourceType) {

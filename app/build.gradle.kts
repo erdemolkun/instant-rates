@@ -250,7 +250,6 @@ dependencies {
     implementation(libs.androidx.profileinstaller)
 
     implementation(libs.okhttp)
-    implementation(libs.retrofit)
 
     implementation(libs.kotlinx.coroutines.android)
 

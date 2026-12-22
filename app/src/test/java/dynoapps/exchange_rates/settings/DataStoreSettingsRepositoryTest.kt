@@ -66,6 +66,13 @@ class DataStoreSettingsRepositoryTest {
     }
 
     @Test
+    fun theSourceList_isSaved() {
+        repository().setSourceList("{}")
+        awaitWrites()
+        assertEquals("{}", repository().sourceList.value)
+    }
+
+    @Test
     fun aSetterCalledBeforeLoading_winsOverTheSavedValue() {
         repository().setThemeMode(ThemeMode.DARK)
         awaitWrites()

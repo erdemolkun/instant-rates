@@ -4,6 +4,7 @@ import dynoapps.exchange_rates.alarm.Alarm
 import dynoapps.exchange_rates.alarm.AlarmsRepository
 import dynoapps.exchange_rates.data.CurrencySource
 import dynoapps.exchange_rates.data.RatesRepository
+import dynoapps.exchange_rates.data.SourceColor
 import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.data.SourcesRepository
 import dynoapps.exchange_rates.event.RatesEvent
@@ -23,13 +24,13 @@ object TestData {
 
     /** Altın.in: an average source for USD, EUR, EUR/USD and ounce gold. */
     val altinIn = CurrencySource(
-        "Altın.in", SourceType.ALTININ, 0, isEnabled = true,
+        "Altın.in", TestSources.ALTININ, SourceColor(0, 0), isEnabled = true,
         supportedRates = listOf(RateType.USD, RateType.EUR, RateType.EUR_USD, RateType.ONS), isAverage = true,
     )
 
     /** Yapı Kredi: a buy/sell source for USD, EUR and gram gold. */
     val yapiKredi = CurrencySource(
-        "Yapı Kredi", SourceType.YAPIKREDI, 0, isEnabled = true,
+        "Yapı Kredi", TestSources.YAPIKREDI, SourceColor(0, 0), isEnabled = true,
         supportedRates = listOf(RateType.USD, RateType.EUR, RateType.ONS_TRY),
     )
 
@@ -53,6 +54,12 @@ object TestData {
 
     class FakeSourcesRepository(initial: List<CurrencySource>) : SourcesRepository {
         override val sources = MutableStateFlow(initial)
+        override val loadFailed = MutableStateFlow(false)
+        val updating = mutableListOf<Boolean>()
+        override fun setUpdating(updating: Boolean) {
+            this.updating += updating
+        }
+
         override fun setEnabled(types: Set<SourceType>) {
             sources.value = sources.value.map { it.copy(isEnabled = it.type in types) }
         }
@@ -115,18 +122,24 @@ object TestData {
         pollingIntervalMillis: Long? = null,
         alarmsEnabled: Boolean = true,
         themeMode: ThemeMode = ThemeMode.SYSTEM,
+        sourceList: String? = null,
     ) : SettingsRepository {
         override val isLoaded = true
 
         override suspend fun awaitLoaded() = Unit
 
         override val sources = MutableStateFlow(sources)
+        override val sourceList = MutableStateFlow(sourceList)
         override val pollingIntervalMillis = MutableStateFlow(pollingIntervalMillis)
         override val alarmsEnabled = MutableStateFlow(alarmsEnabled)
         override val themeMode = MutableStateFlow(themeMode)
 
         override fun setSources(sources: String) {
             this.sources.value = sources
+        }
+
+        override fun setSourceList(json: String) {
+            sourceList.value = json
         }
 
         override fun setPollingIntervalMillis(millis: Long) {

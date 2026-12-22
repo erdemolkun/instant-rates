@@ -1,20 +1,12 @@
 package dynoapps.exchange_rates.data
 
 /**
- * A rate source. [id] is stored in preferences and in alarms, so ids never change and are never
- * reused: 2 (Enpara), 4 (TlKur), 6 (Yahoo) and 7 (Paragaranti) belonged to sources removed because
- * their endpoints no longer exist, and 9 to Truncgil, removed because its answers were often cut off.
+ * Identifies a rate source. The server decides which sources exist and gives each its [id] and
+ * [name] in `GET /v1/sources`. The app stores only the [id], so two of these are the same source
+ * if their ids are; [name], such as the one `GET /v1/rates` uses, is empty when only the id is known.
  */
-enum class SourceType(val id: Int) {
-    ALTININ(1),
-    BIGPARA(3),
-    YAPIKREDI(5),
-    BLOOMBERGHT(8),
-    TCMB(10),
-    ;
-
-    companion object {
-        /** The source stored as [id], or null for a removed source or none. */
-        fun fromId(id: Int): SourceType? = entries.firstOrNull { it.id == id }
-    }
+class SourceType(val id: Int, val name: String = "") {
+    override fun equals(other: Any?) = other is SourceType && other.id == id
+    override fun hashCode() = id
+    override fun toString() = name.ifEmpty { "source $id" }
 }

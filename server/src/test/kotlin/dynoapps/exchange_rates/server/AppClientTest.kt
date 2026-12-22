@@ -31,8 +31,8 @@ class AppClientTest {
         val scope = CoroutineScope(Job() + Dispatchers.Default)
         val rates = RatesCache(
             listOf(
-                StaticSource(SourceType.YAPIKREDI, BuySellRate(RateType.EUR, buy = 48.1f, sell = 48.3f)),
-                StaticSource(SourceType.ALTININ, AvgRate(RateType.USD, 41.5f)),
+                StaticSource(Sources.YAPIKREDI, BuySellRate(RateType.EUR, buy = 48.1f, sell = 48.3f)),
+                StaticSource(Sources.ALTININ, AvgRate(RateType.USD, 41.5f)),
             ),
             freshFor = { 60.seconds },
             scope = scope,
@@ -48,8 +48,8 @@ class AppClientTest {
             val client = RatesServerClient(http, reuseForMillis = 0)
             val base = "http://localhost:$port/"
 
-            assertEquals(listOf(AvgRate(RateType.USD, 41.5f)), client.rates(base, SourceType.ALTININ))
-            assertEquals(listOf(BuySellRate(RateType.EUR, 48.1f, 48.3f)), client.rates(base, SourceType.YAPIKREDI))
+            assertEquals(listOf(AvgRate(RateType.USD, 41.5f)), client.rates(base, Sources.ALTININ))
+            assertEquals(listOf(BuySellRate(RateType.EUR, 48.1f, 48.3f)), client.rates(base, Sources.YAPIKREDI))
             assertEquals(listOf(200, 304), codes)
         } finally {
             server.stop()
