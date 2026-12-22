@@ -74,8 +74,11 @@ computer); otherwise it uses the Cloud Run server. Release builds only allow `ht
 
 ## Git and pull requests
 
-- `develop` is the main branch. Work on a branch (`claude/<short-topic>` for agent work) and open
-  pull requests against `develop`; they are merged with merge commits.
+- `develop` is the main branch. Work on a branch and open pull requests against `develop`; they are
+  merged with merge commits.
+- Branch names say what kind of work it is:
+  - `fix/<short-topic>` for fixes, and only for fixes, e.g. `fix/alarm-not-firing`.
+  - `feature/<short-topic>` for feature work, e.g. `feature/sources-icon`.
 - Commit subjects are short imperative sentences in sentence case, with no prefix, e.g. "Dash every
   sell line in the chart". The body says why.
 - A pull request description says what changed, why, and how it was tested.
