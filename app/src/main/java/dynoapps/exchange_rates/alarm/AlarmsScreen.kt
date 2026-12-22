@@ -202,7 +202,7 @@ fun AlarmItem(
                     Spacer(Modifier.width(12.dp))
                     Text(
                         text = item.sourceName ?: "-",
-                        color = item.sourceColor?.let(::Color) ?: secondary,
+                        color = item.sourceColor?.let { RatesTheme.color(it) } ?: secondary,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
@@ -236,8 +236,8 @@ fun AlarmItem(
 }
 
 private val previewItems = listOf(
-    AlarmItemState(1, isAbove = true, value = "50.30 TL", rateIcon = R.drawable.ic_dollar, sourceName = "Altın.in", sourceColor = 0xFFF1C15A.toInt(), isEnabled = true),
-    AlarmItemState(2, isAbove = false, value = "55.10 TL", rateIcon = R.drawable.ic_euro, sourceName = "Bloomberg HT", sourceColor = 0xFF39466A.toInt(), isEnabled = false),
+    AlarmItemState(1, isAbove = true, value = "50.30 TL", rateIcon = R.drawable.ic_dollar, sourceName = "Altın.in", sourceColor = R.color.colorYorumlar, isEnabled = true),
+    AlarmItemState(2, isAbove = false, value = "55.10 TL", rateIcon = R.drawable.ic_euro, sourceName = "Bloomberg HT", sourceColor = R.color.colorBloomberg, isEnabled = false),
 )
 
 /** Tells the user why alarms can't alert them, with a way to turn notifications on. */

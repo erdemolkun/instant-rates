@@ -1,9 +1,5 @@
 package dynoapps.exchange_rates.data
 
-import android.content.Context
-import androidx.annotation.ColorRes
-import androidx.core.content.ContextCompat
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.di.ApplicationScope
 import dynoapps.exchange_rates.model.rates.RateType
@@ -20,12 +16,11 @@ import kotlinx.coroutines.launch
 /** [SourcesRepository] with the app's built-in sources; the selection is saved in [SettingsRepository]. */
 @Singleton
 class DefaultSourcesRepository @Inject constructor(
-    @ApplicationContext context: Context,
     private val settings: SettingsRepository,
     @ApplicationScope scope: CoroutineScope,
 ) : SourcesRepository {
 
-    private val defaults = createSources(context)
+    private val defaults = createSources()
 
     private val _sources = MutableStateFlow(applySavedSelection(defaults, settings.sources.value))
     override val sources: StateFlow<List<CurrencySource>> = _sources.asStateFlow()
@@ -47,28 +42,26 @@ class DefaultSourcesRepository @Inject constructor(
 
     internal companion object {
 
-        private fun createSources(context: Context): List<CurrencySource> {
-            fun color(@ColorRes colorRes: Int): Int = ContextCompat.getColor(context, colorRes)
-
+        private fun createSources(): List<CurrencySource> {
             val sources = listOf(
                 CurrencySource(
-                    "Altın.in", SourceType.ALTININ, color(R.color.colorYorumlar), true,
+                    "Altın.in", SourceType.ALTININ, R.color.colorYorumlar, true,
                     listOf(RateType.USD, RateType.EUR, RateType.EUR_USD, RateType.ONS), isAverage = true,
                 ),
                 CurrencySource(
-                    "Bigpara", SourceType.BIGPARA, color(R.color.colorBigPara), false,
+                    "Bigpara", SourceType.BIGPARA, R.color.colorBigPara, false,
                     listOf(RateType.USD),
                 ),
                 CurrencySource(
-                    "Yapı Kredi", SourceType.YAPIKREDI, color(R.color.colorYapiKredi), false,
+                    "Yapı Kredi", SourceType.YAPIKREDI, R.color.colorYapiKredi, false,
                     listOf(RateType.USD, RateType.EUR, RateType.ONS_TRY),
                 ),
                 CurrencySource(
-                    "Bloomberg HT", SourceType.BLOOMBERGHT, color(R.color.colorBloomberg), true,
+                    "Bloomberg HT", SourceType.BLOOMBERGHT, R.color.colorBloomberg, true,
                     listOf(RateType.USD, RateType.EUR, RateType.EUR_USD, RateType.ONS), isAverage = true,
                 ),
                 CurrencySource(
-                    "TCMB", SourceType.TCMB, color(R.color.colorTcmb), false,
+                    "TCMB", SourceType.TCMB, R.color.colorTcmb, false,
                     listOf(RateType.USD, RateType.EUR, RateType.EUR_USD),
                 ),
             )

@@ -30,7 +30,7 @@ class AlarmsScreenTest {
         value = "50.30 TL",
         rateIcon = R.drawable.ic_dollar,
         sourceName = "Altın.in",
-        sourceColor = 0xFFF1C15A.toInt(),
+        sourceColor = R.color.colorYorumlar,
         isEnabled = enabled,
     )
 

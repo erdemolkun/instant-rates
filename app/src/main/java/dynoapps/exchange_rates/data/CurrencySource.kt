@@ -1,13 +1,14 @@
 package dynoapps.exchange_rates.data
 
-import androidx.annotation.ColorInt
+import androidx.annotation.ColorRes
 import dynoapps.exchange_rates.model.rates.RateType
 
 /** A rate source and whether the user enabled it. Immutable: changes go through [SourcesRepository]. */
 data class CurrencySource(
     val name: String,
     val type: SourceType,
-    @ColorInt val color: Int,
+    /** Has a day and a night value: look it up with `RatesTheme.color`. */
+    @ColorRes val colorRes: Int,
     val isEnabled: Boolean,
     /** The rate types this source provides; empty means all of them. */
     val supportedRates: List<RateType>,

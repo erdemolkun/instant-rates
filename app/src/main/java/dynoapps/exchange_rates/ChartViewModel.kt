@@ -65,11 +65,11 @@ class ChartViewModel @AssistedInject constructor(
     init {
         val lines = sourcesRepository.sources.value.flatMap { source ->
             if (source.isAverage) {
-                listOf(ChartData.Line(source.name, source.color))
+                listOf(ChartData.Line(source.name, source.colorRes))
             } else {
                 listOf(
-                    ChartData.Line("${source.name} ${labels.sell}", source.color),
-                    ChartData.Line("${source.name} ${labels.buy}", source.color),
+                    ChartData.Line("${source.name} ${labels.sell}", source.colorRes),
+                    ChartData.Line("${source.name} ${labels.buy}", source.colorRes),
                 )
             }
         }
