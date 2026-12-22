@@ -1,0 +1,83 @@
+# AGENTS.md
+
+Instructions for AI coding agents working in this repository. Instant Rates is an Android app showing
+live USD, EUR, EUR/USD and gold (ONS) rates from Turkish sources, with charts and rate alarms.
+
+## Layout
+
+- `app/`: the Android app, Kotlin, Jetpack Compose, Navigation 3 (routes in
+  `navigation/Routes.kt`), Hilt, Room for alarms and DataStore for settings.
+- `core/`: plain Kotlin (JVM) shared by the app and the server: models, the rates server client
+  (`api/RatesServerClient.kt`), alarms logic.
+- `server/`: the rates server (Kotlin, JVM). It fetches the sources' sites; the app only talks to
+  this server. See `docs/server.md`.
+- `baselineprofile/`: startup benchmark and baseline profile generation.
+- `docs/`: `testing.md` (what is tested where, how to run it), `server.md`; `docs/plans/` holds
+  past design plans, kept as history.
+
+Build types: `debug` (`.debug` application ID suffix), `release` (minified, signed with the debug
+key, for CI and testing) and `production` (minified, release-signed, for Play).
+
+## Build and test
+
+Use Java 21; Robolectric needs it for the unit tests.
+
+```
+./gradlew assembleDebug                         # debug APK
+./gradlew assembleRelease                       # minified APK
+./gradlew testDebugUnitTest                     # unit tests
+./gradlew verifyRoborazziDebug                  # unit tests + screenshot comparison
+./gradlew :core:test :server:test               # JVM modules
+./gradlew lintDebug                             # lint, as CI runs it
+./gradlew :server:run                           # local rates server on :8080
+```
+
+CI (`.github/workflows/android.yml`) runs the unit, screenshot, core and server tests, lint and the
+release builds, and an `apksim` job that launches both APKs, runs `.github/scripts/apksim-smoke.sh`
+and runs the device tests (`app/src/androidTest`) without an emulator. Make sure a change builds
+and its tests pass before calling it done.
+
+### Screenshots
+
+Roborazzi references live in `app/src/test/screenshots`. After a deliberate UI change, run
+`verifyRoborazziDebug`, look at the `_actual`/`_compare` images it writes to
+`app/build/outputs/roborazzi`, and update only the references that failed (copy each `_actual`
+image over its reference). Don't commit a full `recordRoborazziDebug` run from macOS: it rewrites
+many images byte for byte with no visible change.
+
+### Running the app without an emulator
+
+The Android CLI's apksim runs an APK directly (macOS arm64 or Linux x86_64):
+
+```
+ANDROID_CLI_APKSIM=1 android --no-metrics apksim -- app/build/outputs/apk/debug/<apk> --instance instant-rates
+ANDROID_CLI=$(command -v android) bash .github/scripts/apksim-smoke.sh <apk>...   # smoke test
+```
+
+`android apksim -- help` lists its tools (`ctl <instance> dump-views`, `input`, `screenshot`, `am`).
+
+### Local rates server
+
+Build the app for it with `-PratesServerUrl=http://10.0.2.2:8080/` (the emulator's address for this
+computer); otherwise it uses the Cloud Run server. Release builds only allow `https`.
+
+## Code conventions
+
+- Follow the existing style (`code_style.xml`), and match the surrounding code.
+- Tests use fakes, not a mocking library: see `app/src/test/.../TestData.kt`. Repositories and
+  settings are interfaces bound with Hilt.
+- Behaviour that depends on the app being paused or left belongs in Robolectric tests; apksim
+  doesn't pause the app on Home.
+- User-facing strings go in `res/values/strings.xml` with a Turkish translation in
+  `res/values-tr/strings.xml`.
+- Comments and docs are plain, complete sentences that say why, not what.
+
+## Git and pull requests
+
+- `develop` is the main branch. Work on a branch (`claude/<short-topic>` for agent work) and open
+  pull requests against `develop`; they are merged with merge commits.
+- Commit subjects are short imperative sentences in sentence case, with no prefix, e.g. "Dash every
+  sell line in the chart". The body says why.
+- A pull request description says what changed, why, and how it was tested.
+- Never commit secrets: `signing/release.jks`, `signing/*.signing.properties`, `local.properties`
+  (all git-ignored). `signing/debug.keystore` is the shared debug key and is meant to be tracked.
