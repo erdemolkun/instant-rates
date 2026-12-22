@@ -27,6 +27,11 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v5
 
+      # Plain JavaScript with nothing to install; the runner has Node.
+      - name: Website tests
+        run: node --test
+        working-directory: web
+
       # The unit tests include the Roborazzi screenshot tests, which the property switches to
       # comparing with src/test/screenshots. The pictures are in the
       # "screenshots" artifact, and any differences in "screenshot-diffs".

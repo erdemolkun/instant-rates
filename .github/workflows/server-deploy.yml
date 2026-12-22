@@ -8,6 +8,7 @@ on:
     branches: [ develop ]
     paths:
       - 'server/**'
+      - 'web/**'
       - 'core/**'
       - 'gradle/**'
       - '*.gradle.kts'
@@ -42,6 +43,10 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v5
+
+      - name: Test the website
+        run: node --test
+        working-directory: web
 
       - name: Test and build the server
         run: ./gradlew :core:test :server:test :server:installDist

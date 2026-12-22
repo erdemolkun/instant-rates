@@ -10,6 +10,7 @@ How the app is tested, checked against Google's
 | Unit tests: view models, repositories, converters, polling, settings, formatting | `app/src/test` | JVM | build job |
 | Polling only while the app is on screen: stops on pause, keeps going through a configuration change | `ResumedPollingTrackerTest` | JVM (Robolectric) | build job |
 | Screenshot tests (Roborazzi) of every Compose screen, and every dialog open over its screen | `app/src/test/.../screenshots`, references in `app/src/test/screenshots` | JVM (Robolectric) | build job |
+| Website: rates, formatting, chart axis, polling, settings and texts | `web/test`; serving it in `server/.../WebsiteTest.kt` | Node, JVM | build job |
 | Unit test coverage (JaCoCo, built into AGP) | `createDebugUnitTestCoverageReport` | JVM | build job, summary in the job page |
 | Launch check: the debug and minified release APKs start and run 20 s without crashing or an ANR | `.github/scripts/apksim-launch.sh` | apksim | apksim job |
 | Smoke test: taps through every screen and dialog (except the notification permission one) of the debug and minified release APKs, and back | `.github/scripts/apksim-smoke.sh` | apksim | apksim job |

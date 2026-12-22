@@ -18,6 +18,11 @@ kotlin {
     }
 }
 
+// The website, which the server serves next to its API: plain files, with nothing to build.
+tasks.processResources {
+    from(rootProject.layout.projectDirectory.dir("web/public")) { into("web") }
+}
+
 application {
     mainClass.set("dynoapps.exchange_rates.server.MainKt")
 }
@@ -32,6 +37,7 @@ dependencies {
     implementation(libs.ktor.server.netty)
     implementation(libs.ktor.server.content.negotiation)
     implementation(libs.ktor.server.call.logging)
+    implementation(libs.ktor.server.conditional.headers)
     implementation(libs.ktor.server.rate.limit)
     implementation(libs.nimbus.jose.jwt)
     implementation(libs.ktor.serialization.kotlinx.json)
