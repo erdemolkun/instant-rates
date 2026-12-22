@@ -19,6 +19,7 @@ import com.github.takahirom.roborazzi.size
 import com.github.takahirom.roborazzi.uiMode
 import dynoapps.exchange_rates.ChartScreen
 import dynoapps.exchange_rates.LandingScreen
+import dynoapps.exchange_rates.NavigationBottomSheet
 import dynoapps.exchange_rates.NavigationSheetContent
 import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.RateCardState
@@ -109,6 +110,13 @@ class ScreenshotTest(private val case: Case) {
             Variant("font150", fontScale = 1.5f),
         )
 
+        /** A phone-sized app screen with a dialog or sheet open, in both themes and at a large font. */
+        private val inAppVariants = listOf(
+            Variant("light", widthDp = 400, heightDp = 800),
+            Variant("dark", widthDp = 400, heightDp = 800, dark = true),
+            Variant("font150", widthDp = 400, heightDp = 800, fontScale = 1.5f),
+        )
+
         private fun screen(name: String, content: @Composable () -> Unit) =
             (sizes + screenVariants).map { Case(name, it, content) }
 
@@ -121,6 +129,20 @@ class ScreenshotTest(private val case: Case) {
         /** Like [component], in a window tall enough for the whole navigation sheet. */
         private fun tallComponent(name: String, content: @Composable () -> Unit) =
             componentVariants.map { Case(name, Variant(it.name, widthDp = 400, heightDp = 700, dark = it.dark, fontScale = it.fontScale), content) }
+
+        /**
+         * [overlay] open over [screen], as the user sees it: the screen behind, dimmed, and the
+         * dialog or sheet in its own window on top. Roborazzi captures every window of the app.
+         */
+        private fun inApp(name: String, screen: @Composable () -> Unit, overlay: @Composable () -> Unit) =
+            inAppVariants.map {
+                Case("InApp_$name", it) {
+                    Box(Modifier.fillMaxSize()) {
+                        screen()
+                        overlay()
+                    }
+                }
+            }
 
         @JvmStatic
         @Parameters(name = "{0}")
@@ -141,7 +163,22 @@ class ScreenshotTest(private val case: Case) {
                 } +
                 component("RatesServerDialogInvalid") {
                     RatesServerDialog("rates.example.com", onSave = {}, onDismiss = {}, defaultUrl = DEFAULT_SERVER)
-                }
+                } +
+                // Each dialog and the sheet again, open over the screen they're opened from.
+                inApp("NavigationSheet_OverLanding", { Landing() }) { MenuSheet() } +
+                inApp("ThemeDialog_OverLanding", { Landing() }) {
+                    ThemeDialog(selected = ThemeMode.SYSTEM, onSelect = {}, onDismiss = {})
+                } +
+                inApp("RatesServerDialog_OverLanding", { Landing() }) {
+                    RatesServerDialog("http://10.0.2.2:8080/", onSave = {}, onDismiss = {}, defaultUrl = DEFAULT_SERVER)
+                } +
+                inApp("RatesServerDialogInvalid_OverLanding", { Landing() }) {
+                    RatesServerDialog("rates.example.com", onSave = {}, onDismiss = {}, defaultUrl = DEFAULT_SERVER)
+                } +
+                inApp("SourcesDialog_OverLanding", { Landing() }) { SourcesDialog(sources, onApply = {}, onDismiss = {}) } +
+                inApp("IntervalDialog_OverLanding", { Landing() }) { Interval() } +
+                inApp("AddAlarmDialog_OverLanding", { Landing() }) { AddAlarm() } +
+                inApp("AddAlarmDialog_OverAlarms", { Alarms() }) { AddAlarm() }
 
         private const val DEFAULT_SERVER = "https://rates.example.com/"
     }
@@ -218,6 +255,17 @@ private fun NavigationSheet() = Surface(Modifier.fillMaxSize(), color = Material
         onRatesServerSelected = {},
     )
 }
+
+/** The navigation sheet as the app opens it: the bottom sheet itself, expanded. */
+@Composable
+private fun MenuSheet() = NavigationBottomSheet(
+    version = "0.5",
+    onChartSelected = {},
+    onAlarmsSelected = {},
+    onThemeSelected = {},
+    onRatesServerSelected = {},
+    onDismiss = {},
+)
 
 @Composable
 private fun AddAlarm() = AddAlarmDialog(

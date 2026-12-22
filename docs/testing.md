@@ -76,6 +76,13 @@ theme and at 1.5× font. The navigation sheet and every dialog (add alarm, sourc
 theme, rates server) are captured in the light and dark themes and at 1.5× font. Each case is its
 own test, so one capture's configuration never carries over to the next.
 
+Each dialog and the navigation sheet is also captured open in the app (`InApp_*`), as the user
+sees it: over the screen it's opened from, dimmed, at phone size (400 × 800 dp) in the light and
+dark themes and at 1.5× font. Roborazzi captures all of the app's windows together, so the screen
+and the dialog's own window are in one image. The menu sheet, theme, rates server, sources,
+interval and add-alarm dialogs are shown over the landing screen, and the add-alarm dialog also
+over the alarms screen.
+
 The chart is a placeholder in screenshots, since the live chart needs its view model; the device
 tests cover it.
 
