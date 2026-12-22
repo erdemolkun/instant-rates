@@ -50,7 +50,6 @@ class MainActivity : ComponentActivity() {
         setContent {
             val dark = settings.themeMode.collectIsDark()
             val themeMode by settings.themeMode.collectAsStateWithLifecycle()
-            val ratesServerUrl by settings.ratesServerUrl.collectAsStateWithLifecycle()
             val backStack = rememberNavBackStack(Landing)
             LaunchedEffect(requestedRoute) {
                 val route = requestedRoute ?: return@LaunchedEffect
@@ -67,8 +66,6 @@ class MainActivity : ComponentActivity() {
                     backStack = backStack,
                     themeMode = themeMode,
                     onThemeSelected = settings::setThemeMode,
-                    ratesServerUrl = ratesServerUrl,
-                    onRatesServerUrlChanged = settings::setRatesServerUrl,
                     onAlarmAdded = notificationPermission::request,
                 )
                 NotificationPermissionPrompt(notificationPermission)

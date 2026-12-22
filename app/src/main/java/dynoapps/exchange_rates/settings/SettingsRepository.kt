@@ -34,8 +34,4 @@ interface SettingsRepository {
 
     fun setThemeMode(mode: ThemeMode)
 
-    /** The address of the rates server, where the app gets all its rates. */
-    val ratesServerUrl: StateFlow<String>
-
-    fun setRatesServerUrl(url: String)
 }

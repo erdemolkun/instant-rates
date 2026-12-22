@@ -42,8 +42,6 @@ fun NavigationBottomSheet(
     onChartSelected: (rateType: RateType) -> Unit,
     onAlarmsSelected: () -> Unit,
     onThemeSelected: () -> Unit,
-    // Null hides the entry: only debug builds can change the rates server.
-    onRatesServerSelected: (() -> Unit)?,
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -59,7 +57,6 @@ fun NavigationBottomSheet(
             onChartSelected = { rateType -> navigate { onChartSelected(rateType) } },
             onAlarmsSelected = { navigate(onAlarmsSelected) },
             onThemeSelected = { navigate(onThemeSelected) },
-            onRatesServerSelected = onRatesServerSelected?.let { action -> { navigate(action) } },
         )
     }
 }
@@ -70,7 +67,6 @@ private fun NavigationSheetContent(
     onChartSelected: (rateType: RateType) -> Unit,
     onAlarmsSelected: () -> Unit,
     onThemeSelected: () -> Unit,
-    onRatesServerSelected: (() -> Unit)?,
 ) {
     Column(Modifier.verticalScroll(rememberScrollState())) {
         Row(
@@ -110,9 +106,6 @@ private fun NavigationSheetContent(
         SectionTitle(stringResource(R.string.others))
         NavigationItem(R.drawable.ic_add_alarm_white_24dp, stringResource(R.string.alarms), onAlarmsSelected)
         NavigationItem(R.drawable.ic_theme_24dp, stringResource(R.string.theme), onThemeSelected)
-        if (onRatesServerSelected != null) {
-            NavigationItem(R.drawable.ic_settings_white_24dp, stringResource(R.string.rates_server), onRatesServerSelected)
-        }
     }
 }
 
@@ -144,5 +137,5 @@ private fun NavigationItem(@DrawableRes icon: Int, text: String, onClick: () -> 
 @Preview(showBackground = true)
 @Composable
 private fun NavigationSheetContentPreview() = RatesTheme {
-    NavigationSheetContent(version = "0.4.10", onChartSelected = {}, onAlarmsSelected = {}, onThemeSelected = {}, onRatesServerSelected = null)
+    NavigationSheetContent(version = "0.4.10", onChartSelected = {}, onAlarmsSelected = {}, onThemeSelected = {})
 }

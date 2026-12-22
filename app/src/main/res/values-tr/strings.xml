@@ -13,7 +13,6 @@
     <string name="buy">Alış</string>
     <string name="select_at_least_one_source">En az bir kaynak seçmelisiniz</string>
     <string name="no_provider_found">Desteklenen kaynak bulunamadı, değiştirmek için %1$s simgesine tıklayın</string>
-    <string name="no_provider_found_settings">Ayarlar</string>
     <string name="remove">Kaldır</string>
     <string name="back">Geri</string>
     <string name="ok">Tamam</string>
@@ -48,9 +47,4 @@
     <string name="not_now">Şimdi değil</string>
     <string name="alarm_notifications_off">Bu uygulama için bildirimler kapalı; alarmlarınız sizi uyaramaz.</string>
     <string name="turn_on">Aç</string>
-    <string name="rates_server">Kur sunucusu</string>
-    <string name="rates_server_summary">Uygulama tüm kurları kaynakları çeken bu sunucudan alır. Emülatör: http://10.0.2.2:8080/ bu bilgisayardaki sunucuya ulaşır.</string>
-    <string name="rates_server_default">Varsayılan</string>
-    <string name="rates_server_url">Sunucu adresi</string>
-    <string name="rates_server_url_invalid">https:// veya http:// ile başlayan bir adres girin</string>
 </resources>

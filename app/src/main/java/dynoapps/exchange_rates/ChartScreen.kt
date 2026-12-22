@@ -53,7 +53,7 @@ fun ChartScreen(
         topBar = {
             RatesTopAppBar(title = stringResource(R.string.graphic), onBack = onBack) {
                 BarAction(R.drawable.ic_update_white_24dp, stringResource(R.string.time_interval), onIntervalClick)
-                BarAction(R.drawable.ic_settings_white_24dp, stringResource(R.string.sources), onSourcesClick)
+                BarAction(R.drawable.ic_sources_24dp, stringResource(R.string.sources), onSourcesClick)
             }
         },
     ) { padding ->

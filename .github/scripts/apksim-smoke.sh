@@ -161,15 +161,6 @@ step_theme() {
     back && wait_gone "System default" && wait_for "Menu"
 }
 
-step_rates_server() {
-  STEP="Rates server dialog (Menu → Rates server)"
-  # Only debug builds have the item (AppNavigation's onRatesServerSelected).
-  case "$INSTANCE" in smoke-release*) STEP="$STEP: not in release builds, skipped"; return 0 ;; esac
-  tap "Menu" && wait_for "Theme" || return 1
-  tap "Rates server" && wait_for "Server address" && shot rates_server &&
-    back && wait_gone "Server address" && wait_for "Menu"
-}
-
 step_sources() {
   STEP="Sources dialog (bottom bar)"
   tap "Sources" && wait_for "Select Sources" && shot sources &&
@@ -218,7 +209,7 @@ for apk in "$@"; do
   fi
 
   ok=1
-  for step in step_landing step_chart step_alarms step_theme step_rates_server step_sources step_alarm_intent; do
+  for step in step_landing step_chart step_alarms step_theme step_sources step_alarm_intent; do
     if $step; then
       echo "$INSTANCE: ✓ $STEP"
     else

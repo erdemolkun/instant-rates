@@ -12,10 +12,9 @@
     <string name="sell">Sell</string>
     <string name="buy">Buy</string>
     <string name="select_at_least_one_source">Select at least one source.</string>
-    <!-- %1$s is the bottom bar's settings icon, which opens the source selection. Screen readers get
-         no_provider_found_settings in its place. -->
+    <!-- %1$s is the bottom bar's sources icon, which opens the source selection. Screen readers get
+         the sources string in its place. -->
     <string name="no_provider_found">No supported provider found, click %1$s to change</string>
-    <string name="no_provider_found_settings">Settings</string>
     <string name="remove">Remove</string>
     <string name="back">Back</string>
     <string name="ok">OK</string>
@@ -50,9 +49,4 @@
     <string name="not_now">Not now</string>
     <string name="alarm_notifications_off">Notifications are off for this app, so your alarms can\'t alert you.</string>
     <string name="turn_on">Turn on</string>
-    <string name="rates_server">Rates server</string>
-    <string name="rates_server_summary">The app gets all its rates from this server, which fetches the sources. Emulator: http://10.0.2.2:8080/ reaches a server on this computer.</string>
-    <string name="rates_server_default">Default</string>
-    <string name="rates_server_url">Server address</string>
-    <string name="rates_server_url_invalid">Enter an address starting with https:// or http://</string>
 </resources>
