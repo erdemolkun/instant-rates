@@ -2,7 +2,7 @@
 <resources>
     <color name="colorPrimary">#222222</color>
     <color name="colorAccent">#FFB300</color>
-    <color name="colorYorumlar">#f1c15a</color>
+    <color name="colorYorumlar">#D4AF37</color>
     <color name="colorBigPara">#f57c00</color>
     <color name="colorYapiKredi">#3F51B5</color>
     <color name="colorBloomberg">#BD1B2D</color>
