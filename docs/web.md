@@ -18,6 +18,9 @@ After changing a file in `web/public`, restart the server to see it.
 
 ## How it works
 
+- **Sources:** the page has no list of its own. It asks the server for `/v1/sources` first, and only
+  then for rates. The last list is saved in the browser, so later visits show it at once. A first
+  visit without the server shows an error and tries again.
 - **Polling:** it asks the server for all rates every 10 s, or the interval chosen, and only while
   the page is visible. After a failure it waits longer each time, up to a minute, and keeps showing the last
   rates.
@@ -28,9 +31,9 @@ After changing a file in `web/public`, restart the server to see it.
 
 ## Things to know
 
-- **Copies of the app's data:** the sources, their colours and the texts are written again in
-  `rates.js`, `style.css` and `strings.js`. A new source must be added there too.
+- **Copies of the app's data:** the texts and the theme colours are written again in `strings.js`
+  and `style.css`. The rate types are in `rates.js`.
 - **App Check:** the website sends no token. In `monitor` mode it works, but its requests count as
   `missing` in `/health`. In `enforce` mode it would get `401`: before enforcing, add Firebase
   App Check for web (reCAPTCHA Enterprise) to the page.
-- **Rate limit:** opening the page takes about 11 of the 120 requests a minute each address may make.
+- **Rate limit:** opening the page takes about 13 of the 120 requests a minute each address may make.

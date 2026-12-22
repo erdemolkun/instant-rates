@@ -1,17 +1,5 @@
-// The rate sources and types, and what the rates list shows. The Android app's equivalents are in
-// DefaultSourcesRepository, LandingViewModel and RateFormatter; keep them in step.
-
-/**
- * A rate source, in display order. `average` sources have one value per rate, the others a buying
- * and a selling price. `color` names the CSS variable `--source-<color>`.
- */
-export const SOURCES = [
-  { id: 'ALTININ', name: 'Altın.in', color: 'altinin', average: true, enabled: true, rates: ['USD', 'EUR', 'EUR_USD', 'ONS'] },
-  { id: 'BIGPARA', name: 'Bigpara', color: 'bigpara', average: false, enabled: false, rates: ['USD'] },
-  { id: 'YAPIKREDI', name: 'Yapı Kredi', color: 'yapikredi', average: false, enabled: false, rates: ['USD', 'EUR', 'ONS_TRY'] },
-  { id: 'BLOOMBERGHT', name: 'Bloomberg HT', color: 'bloomberg', average: true, enabled: true, rates: ['USD', 'EUR', 'EUR_USD', 'ONS'] },
-  { id: 'TCMB', name: 'TCMB', color: 'tcmb', average: false, enabled: false, rates: ['USD', 'EUR', 'EUR_USD'] },
-];
+// The rate types and what the rates list shows. The sources come from the server (sources.js). The
+// Android app's equivalents are in LandingViewModel and RateFormatter; keep them in step.
 
 /** The rate types in display order. */
 export const RATE_TYPES = ['USD', 'EUR', 'ONS_TRY', 'EUR_USD', 'ONS'];
@@ -30,14 +18,14 @@ export function linesOf(source) {
       ];
 }
 
-/** The lines of `rateType` from the enabled sources that provide it. */
-export function linesFor(rateType, enabledIds) {
-  return SOURCES.filter((s) => enabledIds.has(s.id) && s.rates.includes(rateType)).flatMap(linesOf);
+/** The lines of `rateType` from the `sources` that provide it. */
+export function linesFor(rateType, sources) {
+  return sources.filter((s) => s.rates.includes(rateType)).flatMap(linesOf);
 }
 
 /**
  * Reads the server's `/v1/rates` answer into a map from `<source>.<field>` and rate type to the
- * value, such as `values.get('ALTININ.value|USD')`. Skips anything malformed.
+ * value, such as `values.get('NAME.value|USD')`. Skips anything malformed.
  */
 export function readRates(response) {
   const values = new Map();

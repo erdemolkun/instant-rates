@@ -21,6 +21,7 @@ rates it gets from the server and shows a local notification.
 | Request | Answer |
 |---|---|
 | `GET /v1/rates` | The latest rates of every source, as JSON. Sends an `ETag`, a hash of the response, which changes only when a rate changes; a request with that value in `If-None-Match` gets an empty `304`. `Cache-Control: public, max-age=5`. |
+| `GET /v1/sources` | The sources the server has rates for, in display order, each with its `id`, `source` (its name in `/v1/rates`), `name` to show, `average`, `enabledByDefault`, `rates` it provides and `color` for the light and dark themes. Also with an `ETag`; `Cache-Control: public, max-age=300`. It needs no App Check token. |
 | `GET /` | The website, from `web/public` (`docs/web.md`). |
 | `GET /health` | Each source's age in seconds and last error, and the App Check counts (below). `200` while at least one source has rates, else `503`. It fetches the sources that are due, like `/v1/rates`. |
 
@@ -42,6 +43,10 @@ The deploy sets the mode from the `APP_CHECK_MODE` repository variable (Settings
 variables → Actions → Variables), `monitor` when it isn't set. To enforce, set it to `enforce`
 and run the Deploy server workflow. The website sends no token, so it would stop working; see
 `docs/web.md`.
+
+**Adding a source:** write its `RateSource`, add it in `Main.kt`, and describe it in
+`SourceCatalog.kt`. Clients get it from `/v1/sources`. Give it an `id` that was never used, because
+the app stores ids in alarms and settings.
 
 ## Run it on your computer
 

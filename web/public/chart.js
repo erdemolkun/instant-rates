@@ -31,6 +31,14 @@ function svg(name, attributes = {}, text) {
   return node;
 }
 
+/** Gives `node` a source's `{ light, dark }` colour, which style.css picks from by theme. */
+export function colored(node, color) {
+  node.classList.add('source');
+  node.style.setProperty('--light', color.light);
+  node.style.setProperty('--dark', color.dark);
+  return node;
+}
+
 /**
  * A chart in `container` (position: relative). `draw` shows a state; the chart redraws itself when
  * its size changes. Pointing at it, or moving with the arrow keys, shows the values at that time.
@@ -120,7 +128,7 @@ export class Chart {
       this.#root.append(svg('text', { class: 'axis', x: x(time), y: HEIGHT - 8, 'text-anchor': anchor }, formatTime(time)));
     }
     for (const line of lines) {
-      const group = svg('g', { class: `line source-${line.color}${line.dashed ? ' dashed' : ''}` });
+      const group = colored(svg('g', { class: `line${line.dashed ? ' dashed' : ''}` }), line.color);
       const at = line.points.map((p) => `${x(p.time).toFixed(1)},${y(p.value).toFixed(1)}`);
       group.append(svg('polyline', { points: at.join(' ') }));
       for (const p of line.points) group.append(svg('circle', { cx: x(p.time), cy: y(p.value), r: 2.5 }));
@@ -147,7 +155,7 @@ export class Chart {
     for (const line of lines) {
       const point = line.points.find((p) => p.time === time);
       if (!point) continue;
-      this.#cursor.append(svg('circle', { class: `pointed source-${line.color}`, cx: px, cy: y(point.value), r: 5 }));
+      this.#cursor.append(colored(svg('circle', { class: 'pointed', cx: px, cy: y(point.value), r: 5 }), line.color));
       const row = document.createElement('div');
       row.textContent = `${line.name}: ${format(point.value)}`;
       this.#tooltip.append(row);

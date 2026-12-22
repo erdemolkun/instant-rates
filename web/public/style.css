@@ -12,11 +12,6 @@
   --surface: #fff;
   --outline: #bdbdbd;
   --error: #b3261e;
-  --source-altinin: #d4af37;
-  --source-bigpara: #f57c00;
-  --source-yapikredi: #3f51b5;
-  --source-bloomberg: #bd1b2d;
-  --source-tcmb: #00796b;
   color-scheme: light;
 }
 
@@ -33,9 +28,6 @@
     --surface: #2c2c2c;
     --outline: #424242;
     --error: #f2b8b5;
-    --source-yapikredi: #a2aef2;
-    --source-bloomberg: #f19aa4;
-    --source-tcmb: #80cbc4;
     color-scheme: dark;
   }
 }
@@ -51,17 +43,11 @@
   --surface: #2c2c2c;
   --outline: #424242;
   --error: #f2b8b5;
-  --source-yapikredi: #a2aef2;
-  --source-bloomberg: #f19aa4;
-  --source-tcmb: #80cbc4;
   color-scheme: dark;
 }
 
-.source-altinin { --color: var(--source-altinin); }
-.source-bigpara { --color: var(--source-bigpara); }
-.source-yapikredi { --color: var(--source-yapikredi); }
-.source-bloomberg { --color: var(--source-bloomberg); }
-.source-tcmb { --color: var(--source-tcmb); }
+/* chart.js sets both colours, which the server sends with each source. */
+.source { --color: light-dark(var(--light), var(--dark)); }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -113,6 +99,7 @@ header button:hover,
 header a:hover { background: rgb(255 255 255 / 0.12); }
 header button:active,
 header a:active { background: rgb(255 255 255 / 0.24); }
+header button:disabled { opacity: 0.5; cursor: default; }
 header button span { display: none; }
 
 #status {

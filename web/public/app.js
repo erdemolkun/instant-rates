@@ -1,8 +1,9 @@
-import { Chart } from './chart.js';
+import { Chart, colored } from './chart.js';
 import { History, WINDOW_POLLS } from './history.js';
 import { Poller } from './poller.js';
-import { INTERVALS, RATE_TYPES, SOURCES, linesFor, rateFormatter, readRates } from './rates.js';
+import { INTERVALS, RATE_TYPES, linesFor, rateFormatter, readRates } from './rates.js';
 import { Settings } from './settings.js';
+import { enabledSources, readSources } from './sources.js';
 import { pickLanguage, stringsFor } from './strings.js';
 
 const language = pickLanguage(navigator.languages ?? [navigator.language]);
@@ -45,6 +46,17 @@ const lineName = (line) => (line.label ? `${line.source.name} ${strings[line.lab
 
 // --- State ---
 
+/** Every source, from the server; empty until the first answer, or the one saved last time. */
+let sources = [];
+try {
+  sources = readSources(settings.sourceList);
+} catch {
+  // Nothing saved yet.
+}
+
+/** The sources to show. */
+const shownSources = () => enabledSources(sources, settings.sources);
+
 /** The latest value per line and rate type; kept while the server can't be reached. */
 let values = new Map();
 let updatedAt = null;
@@ -63,9 +75,13 @@ let cardValues = [];
 
 function buildList() {
   cardValues = [];
+  // Without the source list there is nothing to show yet; the status line says why.
+  $('sources').disabled = sources.length === 0;
+  document.querySelector('main').hidden = sources.length === 0;
+  if (sources.length === 0) return;
   $('list').replaceChildren(
     ...RATE_TYPES.map((type) => {
-      const lines = linesFor(type, settings.sources);
+      const lines = linesFor(type, shownSources());
       const cards = lines.map((line) => {
         const value = el('span', { className: 'value' });
         cardValues.push({ node: value, key: `${line.key}|${type}`, type });
@@ -109,7 +125,7 @@ function updateChart() {
   $('chart-title').textContent = strings.charts[type];
   const to = updatedAt ?? Date.now();
   const from = to - settings.interval * WINDOW_POLLS * 1000;
-  const lines = linesFor(type, settings.sources).map((line) => ({
+  const lines = linesFor(type, shownSources()).map((line) => ({
     name: lineName(line),
     color: line.source.color,
     dashed: line.dashed,
@@ -126,7 +142,7 @@ function updateChart() {
       el(
         'li',
         {},
-        el('span', { className: `dot source-${line.color}${line.dashed ? ' dashed' : ''}` }),
+        colored(el('span', { className: `dot${line.dashed ? ' dashed' : ''}` }), line.color),
         `${line.name} `,
         el('strong', {}, line.latest === undefined ? '–' : format(line.latest, type)),
       ),
@@ -186,7 +202,7 @@ function openSources() {
   openChoices({
     title: strings.selectSources,
     type: 'checkbox',
-    options: SOURCES.map((s) => ({ value: s.id, label: s.name, checked: settings.sources.has(s.id) })),
+    options: sources.map((s) => ({ value: s.id, label: s.name, checked: shownSources().includes(s) })),
     validate: (ids) => (ids.length === 0 ? strings.atLeastOneSource : null),
     onApply: (ids) => {
       settings.setSources(ids);
@@ -227,6 +243,12 @@ function openTheme() {
 
 const poller = new Poller({
   intervalMs: () => settings.interval * 1000,
+  onSources: (response) => {
+    sources = readSources(response);
+    settings.setSourceList(response);
+    buildList();
+    route();
+  },
   onRates: (response) => {
     failed = false;
     updatedAt = Date.now();
