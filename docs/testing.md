@@ -45,6 +45,9 @@ Two things to know, from trying it in December 2026 (Android CLI 1.1.17205650, a
 - **App lifecycle isn't reliable.** Pressing Home doesn't pause the app, so tests of what happens
   when the app is left belong on Robolectric, like `ResumedPollingTrackerTest`.
 
+[`reports/apksim-vs-emulator.md`](reports/apksim-vs-emulator.md) compares the smoke test's time and
+memory use in apksim and on an emulator.
+
 Not covered any more since the emulator job was removed: comparing how many rates the debug and
 minified builds show (it read the screen with `uiautomator`, which apksim lacks). The launch check
 still catches the minified build crashing.
