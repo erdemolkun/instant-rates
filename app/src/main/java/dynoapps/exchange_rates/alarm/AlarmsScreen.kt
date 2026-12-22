@@ -219,7 +219,7 @@ fun AlarmItem(
                     )
                     Spacer(Modifier.width(12.dp))
                     Text(
-                        text = stringResource(if (item.isAbove) R.string.if_above else R.string.if_below),
+                        text = stringResource(if (item.isAbove) R.string.above else R.string.below),
                         color = secondary,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,

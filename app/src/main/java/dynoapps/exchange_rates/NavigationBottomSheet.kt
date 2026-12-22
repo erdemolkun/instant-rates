@@ -65,7 +65,7 @@ fun NavigationBottomSheet(
 }
 
 @Composable
-internal fun NavigationSheetContent(
+private fun NavigationSheetContent(
     version: String,
     onChartSelected: (rateType: RateType) -> Unit,
     onAlarmsSelected: () -> Unit,

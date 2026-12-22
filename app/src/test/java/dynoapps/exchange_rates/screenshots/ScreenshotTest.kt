@@ -2,14 +2,15 @@ package dynoapps.exchange_rates.screenshots
 
 import android.app.Application
 import android.content.res.Configuration
+import androidx.annotation.ColorRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziComposeOptions
 import com.github.takahirom.roborazzi.background
@@ -17,12 +18,16 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.fontScale
 import com.github.takahirom.roborazzi.size
 import com.github.takahirom.roborazzi.uiMode
+import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartModelProducer
+import dynoapps.exchange_rates.ChartPoint
 import dynoapps.exchange_rates.ChartScreen
+import dynoapps.exchange_rates.ChartSeries
+import dynoapps.exchange_rates.ChartUiState
 import dynoapps.exchange_rates.LandingScreen
 import dynoapps.exchange_rates.NavigationBottomSheet
-import dynoapps.exchange_rates.NavigationSheetContent
 import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.RateCardState
+import dynoapps.exchange_rates.RateChart
 import dynoapps.exchange_rates.RateRowState
 import dynoapps.exchange_rates.RatesServerDialog
 import dynoapps.exchange_rates.ThemeDialog
@@ -34,9 +39,12 @@ import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.model.rates.ValueType
 import dynoapps.exchange_rates.settings.ThemeMode
+import dynoapps.exchange_rates.show
 import dynoapps.exchange_rates.ui.compose.IntervalDialog
 import dynoapps.exchange_rates.ui.compose.RatesTheme
 import dynoapps.exchange_rates.ui.compose.SourcesDialog
+import java.util.Calendar
+import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
@@ -45,11 +53,11 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Screenshots of every Compose screen and dialog, rendered on Robolectric by Roborazzi and compared
- * with the images in src/test/screenshots. Screens are captured at nine window sizes (400, 610 and
- * 900 dp wide by 400, 500 and 1000 dp tall), in the dark theme and at 1.5× font; dialogs and the
- * navigation sheet in the light and dark themes and at 1.5× font. Behaviour is covered by the unit
- * and device tests, not here.
+ * Screenshots of the whole app window, rendered on Robolectric by Roborazzi and compared with the
+ * images in src/test/screenshots. Screens are captured at nine window sizes (400, 610 and 900 dp
+ * wide by 400, 500 and 1000 dp tall), in the dark theme and at 1.5× font; dialogs and the
+ * navigation sheet open over their screen, in the light and dark themes and at 1.5× font.
+ * Behaviour is covered by the unit and device tests, not here.
  *
  * Each case is its own test, so one capture's configuration never carries over to the next. A plain
  * test run skips the captures; see app/build.gradle.kts for recording and verifying.
@@ -86,6 +94,7 @@ class ScreenshotTest(private val case: Case) {
                 background(showBackground = true)
                 if (variant.dark) uiMode(Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL)
                 if (variant.fontScale != 1f) fontScale(variant.fontScale)
+                addOption(PlatformDialogWidth)
             },
         ) {
             RatesTheme(darkTheme = variant.dark) { case.content() }
@@ -103,15 +112,8 @@ class ScreenshotTest(private val case: Case) {
             Variant("font150", widthDp = 400, heightDp = 500, fontScale = 1.5f),
         )
 
-        /** A dialog or sheet in the light and dark themes and with a large font. */
-        private val componentVariants = listOf(
-            Variant("light"),
-            Variant("dark", dark = true),
-            Variant("font150", fontScale = 1.5f),
-        )
-
         /** A phone-sized app screen with a dialog or sheet open, in both themes and at a large font. */
-        private val inAppVariants = listOf(
+        private val overlayVariants = listOf(
             Variant("light", widthDp = 400, heightDp = 800),
             Variant("dark", widthDp = 400, heightDp = 800, dark = true),
             Variant("font150", widthDp = 400, heightDp = 800, fontScale = 1.5f),
@@ -123,20 +125,13 @@ class ScreenshotTest(private val case: Case) {
         private fun screenStates(name: String, content: @Composable () -> Unit) =
             screenVariants.map { Case(name, it, content) }
 
-        private fun component(name: String, content: @Composable () -> Unit) =
-            componentVariants.map { Case(name, it, content) }
-
-        /** Like [component], in a window tall enough for the whole navigation sheet. */
-        private fun tallComponent(name: String, content: @Composable () -> Unit) =
-            componentVariants.map { Case(name, Variant(it.name, widthDp = 400, heightDp = 700, dark = it.dark, fontScale = it.fontScale), content) }
-
         /**
          * [overlay] open over [screen], as the user sees it: the screen behind, dimmed, and the
          * dialog or sheet in its own window on top. Roborazzi captures every window of the app.
          */
-        private fun inApp(name: String, screen: @Composable () -> Unit, overlay: @Composable () -> Unit) =
-            inAppVariants.map {
-                Case("InApp_$name", it) {
+        private fun open(name: String, screen: @Composable () -> Unit, overlay: @Composable () -> Unit) =
+            overlayVariants.map {
+                Case(name, it) {
                     Box(Modifier.fillMaxSize()) {
                         screen()
                         overlay()
@@ -153,43 +148,34 @@ class ScreenshotTest(private val case: Case) {
                 screenStates("AlarmsScreenEmpty") { Alarms(items = emptyList()) } +
                 screenStates("AlarmsScreenSwitchedOff") { Alarms(enabled = false) } +
                 screenStates("AlarmsScreenNotificationsOff") { Alarms(notificationsOff = true) } +
-                tallComponent("NavigationSheet") { NavigationSheet() } +
-                component("AddAlarmDialog") { AddAlarm() } +
-                component("SourcesDialog") { SourcesDialog(sources, onApply = {}, onDismiss = {}) } +
-                component("IntervalDialog") { Interval() } +
-                component("ThemeDialog") { ThemeDialog(selected = ThemeMode.SYSTEM, onSelect = {}, onDismiss = {}) } +
-                component("RatesServerDialog") {
-                    RatesServerDialog("http://10.0.2.2:8080/", onSave = {}, onDismiss = {}, defaultUrl = DEFAULT_SERVER)
-                } +
-                component("RatesServerDialogInvalid") {
-                    RatesServerDialog("rates.example.com", onSave = {}, onDismiss = {}, defaultUrl = DEFAULT_SERVER)
-                } +
-                // Each dialog and the sheet again, open over the screen they're opened from.
-                inApp("NavigationSheet_OverLanding", { Landing() }) { MenuSheet() } +
-                inApp("ThemeDialog_OverLanding", { Landing() }) {
+                open("LandingScreen_NavigationSheet", { Landing() }) { MenuSheet() } +
+                open("LandingScreen_ThemeDialog", { Landing() }) {
                     ThemeDialog(selected = ThemeMode.SYSTEM, onSelect = {}, onDismiss = {})
                 } +
-                inApp("RatesServerDialog_OverLanding", { Landing() }) {
+                open("LandingScreen_RatesServerDialog", { Landing() }) {
                     RatesServerDialog("http://10.0.2.2:8080/", onSave = {}, onDismiss = {}, defaultUrl = DEFAULT_SERVER)
                 } +
-                inApp("RatesServerDialogInvalid_OverLanding", { Landing() }) {
+                open("LandingScreen_RatesServerDialogInvalid", { Landing() }) {
                     RatesServerDialog("rates.example.com", onSave = {}, onDismiss = {}, defaultUrl = DEFAULT_SERVER)
                 } +
-                inApp("SourcesDialog_OverLanding", { Landing() }) { SourcesDialog(sources, onApply = {}, onDismiss = {}) } +
-                inApp("IntervalDialog_OverLanding", { Landing() }) { Interval() } +
-                inApp("AddAlarmDialog_OverLanding", { Landing() }) { AddAlarm() } +
-                inApp("AddAlarmDialog_OverAlarms", { Alarms() }) { AddAlarm() }
+                open("LandingScreen_SourcesDialog", { Landing() }) { SourcesDialog(sources, onApply = {}, onDismiss = {}) } +
+                open("LandingScreen_IntervalDialog", { Landing() }) { Interval() } +
+                open("LandingScreen_AddAlarmDialog", { Landing() }) { AddAlarm() } +
+                open("AlarmsScreen_AddAlarmDialog", { Alarms() }) { AddAlarm() }
 
         private const val DEFAULT_SERVER = "https://rates.example.com/"
     }
 }
 
+/** The app's own source colours, so the pictures show them. */
+private fun color(@ColorRes id: Int): Int = ApplicationProvider.getApplicationContext<Application>().getColor(id)
+
 private val sources = listOf(
-    CurrencySource("Altın.in", SourceType.ALTININ, 0xFFE0A82E.toInt(), true, listOf(RateType.USD, RateType.EUR), isAverage = true),
-    CurrencySource("Bigpara", SourceType.BIGPARA, 0xFF2EA043.toInt(), false, listOf(RateType.USD)),
-    CurrencySource("Yapı Kredi", SourceType.YAPIKREDI, 0xFF2E7DE0.toInt(), true, listOf(RateType.USD, RateType.EUR, RateType.ONS_TRY)),
-    CurrencySource("Bloomberg HT", SourceType.BLOOMBERGHT, 0xFF8E44AD.toInt(), true, listOf(RateType.USD), isAverage = true),
-    CurrencySource("TCMB", SourceType.TCMB, 0xFF607D8B.toInt(), false, listOf(RateType.USD, RateType.EUR)),
+    CurrencySource("Altın.in", SourceType.ALTININ, color(R.color.colorYorumlar), true, listOf(RateType.USD, RateType.EUR), isAverage = true),
+    CurrencySource("Bigpara", SourceType.BIGPARA, color(R.color.colorBigPara), false, listOf(RateType.USD)),
+    CurrencySource("Yapı Kredi", SourceType.YAPIKREDI, color(R.color.colorYapiKredi), true, listOf(RateType.USD, RateType.EUR, RateType.ONS_TRY)),
+    CurrencySource("Bloomberg HT", SourceType.BLOOMBERGHT, color(R.color.colorBloomberg), true, listOf(RateType.USD), isAverage = true),
+    CurrencySource("TCMB", SourceType.TCMB, color(R.color.colorTcmb), false, listOf(RateType.USD, RateType.EUR)),
 )
 
 private val rows = listOf(
@@ -222,15 +208,42 @@ private val rows = listOf(
 private fun Landing() = LandingScreen(rows, "10 secs", {}, { _, _ -> }, {}, {}, {}, {})
 
 private val alarms = listOf(
-    AlarmItemState(1, isAbove = true, value = "51,0000 TL", rateIcon = R.drawable.ic_dollar, sourceName = "Altın.in", sourceColor = 0xFFE0A82E.toInt(), isEnabled = true),
-    AlarmItemState(2, isAbove = false, value = "54,5000 TL", rateIcon = R.drawable.ic_euro, sourceName = "Yapı Kredi", sourceColor = 0xFF2E7DE0.toInt(), isEnabled = true),
+    AlarmItemState(1, isAbove = true, value = "51,0000 TL", rateIcon = R.drawable.ic_dollar, sourceName = "Altın.in", sourceColor = color(R.color.colorYorumlar), isEnabled = true),
+    AlarmItemState(2, isAbove = false, value = "54,5000 TL", rateIcon = R.drawable.ic_euro, sourceName = "Yapı Kredi", sourceColor = color(R.color.colorYapiKredi), isEnabled = true),
     // A disabled alarm is dimmed.
-    AlarmItemState(3, isAbove = true, value = "3.900 $", rateIcon = R.drawable.ic_gold, sourceName = "Bloomberg HT", sourceColor = 0xFF8E44AD.toInt(), isEnabled = false),
+    AlarmItemState(3, isAbove = true, value = "3.900 $", rateIcon = R.drawable.ic_gold, sourceName = "Bloomberg HT", sourceColor = color(R.color.colorBloomberg), isEnabled = false),
 )
 
 @Composable
 private fun Alarms(items: List<AlarmItemState> = alarms, enabled: Boolean = true, notificationsOff: Boolean = false) =
     AlarmsScreen(items, enabled, {}, { _, _ -> }, {}, {}, {}, notificationsOff = notificationsOff)
+
+/** When the sample chart starts: 14:00 in whatever time zone the test runs, so its labels are fixed. */
+private val chartStart: Long = Calendar.getInstance().apply {
+    clear()
+    set(2026, Calendar.JANUARY, 5, 14, 0, 0)
+}.timeInMillis
+
+/** Twenty polls, 10 seconds apart, of two average sources and a buy/sell one. */
+private val chartState = ChartUiState(
+    startMillis = chartStart,
+    windowSeconds = 200,
+    endSeconds = 200,
+    series = listOf(
+        chartLine("Altın.in", color(R.color.colorYorumlar), 51.02f, phase = 0),
+        chartLine("Bloomberg HT", color(R.color.colorBloomberg), 51.05f, phase = 3),
+        chartLine("Yapı Kredi Sell", color(R.color.colorYapiKredi), 51.16f, phase = 6),
+        chartLine("Yapı Kredi Buy", color(R.color.colorYapiKredi), 50.90f, phase = 6),
+    ),
+)
+
+/** A line that wanders around [base] and rises a little; the same on every run. */
+private fun chartLine(name: String, color: Int, base: Float, phase: Int): ChartSeries {
+    val steps = listOf(0, 1, 1, 2, 1, 3, 4, 3, 2, 3, 5, 4, 4, 6, 5, 7, 6, 6, 8, 7)
+    return ChartSeries(name, color, steps.indices.map { i ->
+        ChartPoint(seconds = (i + 1) * 10L, value = base + (steps[(i + phase) % steps.size] + i / 2) * 0.005f)
+    })
+}
 
 @Composable
 private fun Chart() = ChartScreen(
@@ -240,21 +253,16 @@ private fun Chart() = ChartScreen(
     onBack = {},
     onIntervalClick = {},
     onSourcesClick = {},
-    // The live chart needs its view model; a placeholder keeps the screen's layout in the picture.
-    chart = { modifier -> Box(modifier, contentAlignment = Alignment.Center) { Text("Chart") } },
+    // The app's own chart, with sample rates in place of the view model's.
+    chart = { modifier ->
+        val model = remember { CartesianChartModelProducer().also { runBlocking { it.show(chartState) } } }
+        // In inspection mode Vico prepares the chart at once instead of on a background thread, so
+        // it's always there when the screenshot is taken.
+        CompositionLocalProvider(LocalInspectionMode provides true) {
+            RateChart(model, chartStart, RateType.USD, contentDescription = "Dollar / TL Graph", modifier = modifier)
+        }
+    },
 )
-
-// On a surface, as in the bottom sheet, which sets its background and content colours.
-@Composable
-private fun NavigationSheet() = Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainerLow) {
-    NavigationSheetContent(
-        version = "0.5",
-        onChartSelected = {},
-        onAlarmsSelected = {},
-        onThemeSelected = {},
-        onRatesServerSelected = {},
-    )
-}
 
 /** The navigation sheet as the app opens it: the bottom sheet itself, expanded. */
 @Composable

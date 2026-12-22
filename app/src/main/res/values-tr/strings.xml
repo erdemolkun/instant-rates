@@ -29,8 +29,8 @@
     <string name="check_value">Değeri Kontrol Ediniz</string>
     <string name="is_below_value">%1$s %2$s %3$s değerininin altına indi</string>
     <string name="is_above_val">%1$s %2$s %3$s değerininin üstüne çıktı</string>
-    <string name="if_below">Değerinden Küçükse</string>
-    <string name="if_above">Değerinden Büyükse</string>
+    <string name="below">Altında</string>
+    <string name="above">Üstünde</string>
     <string name="alarms">Alarmlar</string>
     <string name="graphic">Grafik</string>
     <string name="graph_types">Grafik Tipleri</string>
