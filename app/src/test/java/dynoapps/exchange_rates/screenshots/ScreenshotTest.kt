@@ -92,6 +92,7 @@ class ScreenshotTest(private val case: Case) {
                 background(showBackground = true)
                 if (variant.dark) uiMode(Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL)
                 if (variant.fontScale != 1f) fontScale(variant.fontScale)
+                addOption(PlatformDialogWidth)
             },
         ) {
             RatesTheme(darkTheme = variant.dark) { case.content() }

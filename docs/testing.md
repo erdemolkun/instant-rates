@@ -83,6 +83,9 @@ sources, interval and add-alarm dialogs, and `AlarmsScreen_AddAlarmDialog_*`. Ro
 all of the app's windows together, so the dimmed screen and the dialog's own window are in one
 image.
 
+Robolectric doesn't apply Android's preferred dialog width (320 dp on phones), so dialogs would fill
+the screen; `PlatformDialogWidth` applies it before each capture.
+
 The chart is the app's own `RateChart`, filled with fixed sample rates instead of live ones.
 
 ## Not done yet

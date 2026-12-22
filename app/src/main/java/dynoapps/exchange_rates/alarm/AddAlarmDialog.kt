@@ -140,8 +140,8 @@ fun AddAlarmDialog(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Row(Modifier.selectableGroup()) {
-                    DirectionOption(stringResource(R.string.if_above), selected = isAbove) { isAbove = true }
-                    DirectionOption(stringResource(R.string.if_below), selected = !isAbove) { isAbove = false }
+                    DirectionOption(stringResource(R.string.above), selected = isAbove) { isAbove = true }
+                    DirectionOption(stringResource(R.string.below), selected = !isAbove) { isAbove = false }
                 }
                 DropdownField(
                     label = stringResource(R.string.sources),
