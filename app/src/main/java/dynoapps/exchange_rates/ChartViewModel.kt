@@ -68,7 +68,7 @@ class ChartViewModel @AssistedInject constructor(
                 listOf(ChartData.Line(source.name, source.colorRes))
             } else {
                 listOf(
-                    ChartData.Line("${source.name} ${labels.sell}", source.colorRes),
+                    ChartData.Line("${source.name} ${labels.sell}", source.colorRes, dashed = true),
                     ChartData.Line("${source.name} ${labels.buy}", source.colorRes),
                 )
             }
