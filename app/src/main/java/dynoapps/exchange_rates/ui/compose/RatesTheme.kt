@@ -1,8 +1,13 @@
 package dynoapps.exchange_rates.ui.compose
 
 import android.content.res.Configuration
+import androidx.annotation.ColorRes
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material.ripple.RippleAlpha
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RippleConfiguration
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -32,11 +37,23 @@ private val LocalRatesColors = staticCompositionLocalOf {
     RatesColors(bar = Color.Unspecified, onBar = Color.Unspecified, card = Color.Unspecified, cardTitle = Color.Unspecified)
 }
 
+private val LocalColorLookup = staticCompositionLocalOf<(Int) -> Color> { { Color.Unspecified } }
+
+/**
+ * Stronger touch feedback for the dark theme. Material's 10% of white is barely visible on the
+ * near-black bars and background.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+private val DarkRipple = RippleConfiguration(
+    rippleAlpha = RippleAlpha(pressedAlpha = 0.24f, focusedAlpha = 0.24f, draggedAlpha = 0.24f, hoveredAlpha = 0.12f),
+)
+
 /**
  * Material 3 theme for the Compose UI, dark or light as [darkTheme] says (the device setting by default, as in previews). Uses the
  * accent colour for actions and selection controls, the primary colour (white at night) for icons
  * and secondary text, and neutral surfaces instead of Material 3's purple-tinted defaults.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RatesTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     val colors = themedColors(darkTheme)
@@ -88,7 +105,11 @@ fun RatesTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable 
         card = colors(R.color.card_background),
         cardTitle = primary,
     )
-    CompositionLocalProvider(LocalRatesColors provides ratesColors) {
+    CompositionLocalProvider(
+        LocalRatesColors provides ratesColors,
+        LocalColorLookup provides colors,
+        LocalRippleConfiguration provides if (darkTheme) DarkRipple else RippleConfiguration(),
+    ) {
         MaterialTheme(colorScheme = colorScheme, content = content)
     }
 }
@@ -99,6 +120,17 @@ object RatesTheme {
         @Composable
         @ReadOnlyComposable
         get() = LocalRatesColors.current
+
+    /** Looks up colours from colors.xml in this theme; a new function whenever the theme changes. */
+    val colorLookup: (Int) -> Color
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalColorLookup.current
+
+    /** The day or night value of [id], as this theme is light or dark. */
+    @Composable
+    @ReadOnlyComposable
+    fun color(@ColorRes id: Int): Color = colorLookup(id)
 }
 
 /**
@@ -115,5 +147,5 @@ private fun themedColors(darkTheme: Boolean): (Int) -> Color {
         configuration.uiMode = (configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or night
         context.createConfigurationContext(configuration)
     }
-    return { id -> Color(themedContext.getColor(id)) }
+    return remember(themedContext) { { id -> Color(themedContext.getColor(id)) } }
 }

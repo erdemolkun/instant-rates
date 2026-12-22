@@ -1,7 +1,7 @@
 package dynoapps.exchange_rates.alarm
 
 import dynoapps.exchange_rates.model.rates.icon
-import androidx.annotation.ColorInt
+import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -24,7 +24,7 @@ data class AlarmItemState(
     val value: String,
     @DrawableRes val rateIcon: Int?,
     val sourceName: String?,
-    @ColorInt val sourceColor: Int?,
+    @ColorRes val sourceColor: Int?,
     val isEnabled: Boolean,
 )
 
@@ -87,7 +87,7 @@ class AlarmsViewModel @Inject constructor(
             value = formatter.format(alarm.value, alarm.rateType),
             rateIcon = alarm.rateType.icon,
             sourceName = source?.name,
-            sourceColor = source?.color,
+            sourceColor = source?.colorRes,
             isEnabled = alarm.isEnabled,
         )
     }

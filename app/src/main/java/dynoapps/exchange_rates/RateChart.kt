@@ -41,6 +41,7 @@ import com.patrykandpatrick.vico.compose.common.data.ExtraStore
 import com.patrykandpatrick.vico.compose.common.rememberHorizontalLegend
 import com.patrykandpatrick.vico.compose.m3.common.rememberM3VicoTheme
 import dynoapps.exchange_rates.model.rates.RateType
+import dynoapps.exchange_rates.ui.compose.RatesTheme
 import dynoapps.exchange_rates.util.RateValueFormat
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -58,7 +59,7 @@ suspend fun CartesianChartModelProducer.show(state: ChartUiState) {
     runTransaction {
         lineModel { shown.forEach { line -> series(x = line.points.map { it.seconds }, y = line.points.map { it.value }) } }
         extras {
-            it[LinesKey] = shown.map { line -> ChartData.Line(line.name, line.color) }
+            it[LinesKey] = shown.map { line -> ChartData.Line(line.name, line.colorRes) }
             it[WindowKey] = (state.endSeconds - state.windowSeconds)..state.endSeconds
         }
     }
@@ -89,8 +90,10 @@ fun RateChart(
             padding = Insets(horizontal = 6.dp, vertical = 4.dp),
             background = rememberShapeComponent(Fill(MaterialTheme.colorScheme.inverseSurface), RoundedCornerShape(4.dp)),
         )
-        val lines = remember { LineCache() }
-        val legendItems = remember(legendLabel) { HashMap<ChartData.Line, LegendItem>() }
+        // Looked up here, so the lines change with the theme.
+        val color = RatesTheme.colorLookup
+        val lines = remember(color) { LineCache(color) }
+        val legendItems = remember(legendLabel, color) { HashMap<ChartData.Line, LegendItem>() }
         val timeFormat = remember(startMillis) { TimeLabels(startMillis) }
         CartesianChartHost(
             chart = rememberCartesianChart(
@@ -130,7 +133,7 @@ fun RateChart(
                         extras.getOrNull(LinesKey).orEmpty().forEach { line ->
                             add(
                                 legendItems.getOrPut(line) {
-                                    LegendItem(ShapeComponent(Fill(Color(line.color)), CircleShape), legendLabel, line.name)
+                                    LegendItem(ShapeComponent(Fill(color(line.colorRes)), CircleShape), legendLabel, line.name)
                                 },
                             )
                         }
@@ -163,16 +166,16 @@ private fun ExtraStore.window(): LongRange = getOrNull(WindowKey) ?: 0L..1L
 private const val TIME_LABELS = 4
 
 /** One line style per colour, matched to the model's lines through [LinesKey]. */
-private class LineCache : LineCartesianLayer.LineProvider {
-    private val byColor = HashMap<Int, LineCartesianLayer.Line>()
+private class LineCache(private val lookup: (Int) -> Color) : LineCartesianLayer.LineProvider {
+    private val byColor = HashMap<Color, LineCartesianLayer.Line>()
 
     override fun getLine(seriesKey: Any, seriesIndex: Int, extraStore: ExtraStore): LineCartesianLayer.Line {
-        val color = extraStore.getOrNull(LinesKey)?.getOrNull(seriesIndex)?.color ?: android.graphics.Color.GRAY
+        val color = extraStore.getOrNull(LinesKey)?.getOrNull(seriesIndex)?.let { lookup(it.colorRes) } ?: Color.Gray
         return byColor.getOrPut(color) {
             LineCartesianLayer.Line(
-                fill = LineCartesianLayer.LineFill.single(Fill(Color(color))),
+                fill = LineCartesianLayer.LineFill.single(Fill(color)),
                 pointProvider = LineCartesianLayer.PointProvider.single(
-                    LineCartesianLayer.Point(ShapeComponent(Fill(Color(color)), CircleShape), size = 5.dp),
+                    LineCartesianLayer.Point(ShapeComponent(Fill(color), CircleShape), size = 5.dp),
                 ),
             )
         }
