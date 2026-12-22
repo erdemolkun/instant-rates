@@ -73,13 +73,13 @@ import dynoapps.exchange_rates.ui.compose.RatesTheme
 
 /** Test tags for [LandingScreen]. */
 object LandingScreenTags {
-    const val NO_PROVIDER_SETTINGS = "no_provider_settings"
+    const val NO_PROVIDER_SOURCES = "no_provider_sources"
     fun row(rateType: RateType) = "rate_row_${rateType.id}"
     fun noProvider(rateType: RateType) = "no_provider_${rateType.id}"
     fun card(rateType: RateType, source: SourceType, valueType: ValueType) = "rate_card_${rateType.id}_${source.id}_${valueType.id}"
 }
 
-private const val SETTINGS_ICON_ID = "settings"
+private const val SOURCES_ICON_ID = "sources"
 private const val PLACEHOLDER = "%1\$s"
 
 /** The main screen: the polling interval and a row of rate cards per rate type. */
@@ -101,7 +101,7 @@ fun LandingScreen(
                 BarAction(R.drawable.ic_hamburger, stringResource(R.string.menu), onMenuClick)
                 Spacer(Modifier.weight(1f))
                 BarAction(R.drawable.ic_update_white_24dp, stringResource(R.string.time_interval), onIntervalClick)
-                BarAction(R.drawable.ic_settings_white_24dp, stringResource(R.string.sources), onSourcesClick)
+                BarAction(R.drawable.ic_sources_24dp, stringResource(R.string.sources), onSourcesClick)
             }
         },
         floatingActionButton = {
@@ -134,7 +134,7 @@ fun LandingScreen(
                         row = row,
                         onCardClick = { onCardClick(rateType) },
                         onCardLongClick = { card -> onCardLongClick(rateType, card) },
-                        onSettingsClick = onSourcesClick,
+                        onSourcesClick = onSourcesClick,
                     )
                 }
             }
@@ -167,7 +167,7 @@ fun RateRow(
     row: RateRowState,
     onCardClick: () -> Unit,
     onCardLongClick: (RateCardState) -> Unit,
-    onSettingsClick: () -> Unit,
+    onSourcesClick: () -> Unit,
 ) {
     val rowModifier = Modifier
         .fillMaxWidth()
@@ -177,7 +177,7 @@ fun RateRow(
         Row(modifier = rowModifier.padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
             RateIcon(row.icon, row.insetIcon)
             NoProviderLabel(
-                onSettingsClick = onSettingsClick,
+                onSourcesClick = onSourcesClick,
                 modifier = Modifier
                     .weight(1f)
                     .testTag(LandingScreenTags.noProvider(row.rateType)),
@@ -259,34 +259,34 @@ fun RateCard(card: RateCardState, onClick: () -> Unit, onLongClick: () -> Unit, 
 }
 
 /**
- * "No supported provider found, click ⚙ to change", with the bottom bar's settings icon in the
- * text. Clicking the icon opens the source selection. Screen readers hear the word "Settings", and
+ * "No supported provider found, click 🏛 to change", with the bottom bar's sources icon in the
+ * text. Clicking the icon opens the source selection. Screen readers hear the word "Sources", and
  * activating the label opens the source selection too.
  */
 @Composable
-fun NoProviderLabel(onSettingsClick: () -> Unit, modifier: Modifier = Modifier) {
+fun NoProviderLabel(onSourcesClick: () -> Unit, modifier: Modifier = Modifier) {
     val template = stringResource(R.string.no_provider_found)
-    val settingsWord = stringResource(R.string.no_provider_found_settings)
+    val sourcesWord = stringResource(R.string.sources)
     val selectSources = stringResource(R.string.select_sources)
     val color = MaterialTheme.colorScheme.secondary
     val text = buildAnnotatedString {
         val parts = template.split(PLACEHOLDER, limit = 2)
         append(parts[0])
         if (parts.size == 2) {
-            appendInlineContent(SETTINGS_ICON_ID, settingsWord)
+            appendInlineContent(SOURCES_ICON_ID, sourcesWord)
             append(parts[1])
         }
     }
     val inlineContent = mapOf(
-        SETTINGS_ICON_ID to InlineTextContent(Placeholder(1.4.em, 1.4.em, PlaceholderVerticalAlign.TextCenter)) {
+        SOURCES_ICON_ID to InlineTextContent(Placeholder(1.4.em, 1.4.em, PlaceholderVerticalAlign.TextCenter)) {
             Icon(
-                painter = painterResource(R.drawable.ic_settings_white_24dp),
+                painter = painterResource(R.drawable.ic_sources_24dp),
                 contentDescription = null,
                 tint = color,
                 modifier = Modifier
                     .fillMaxSize()
-                    .clickable(onClick = onSettingsClick)
-                    .testTag(LandingScreenTags.NO_PROVIDER_SETTINGS),
+                    .clickable(onClick = onSourcesClick)
+                    .testTag(LandingScreenTags.NO_PROVIDER_SOURCES),
             )
         },
     )
@@ -300,9 +300,9 @@ fun NoProviderLabel(onSettingsClick: () -> Unit, modifier: Modifier = Modifier) 
             .wrapContentHeight(Alignment.CenterVertically)
             .padding(horizontal = 12.dp, vertical = 4.dp)
             .semantics {
-                contentDescription = template.replaceFirst(PLACEHOLDER, settingsWord)
+                contentDescription = template.replaceFirst(PLACEHOLDER, sourcesWord)
                 onClick(label = selectSources) {
-                    onSettingsClick()
+                    onSourcesClick()
                     true
                 }
             },

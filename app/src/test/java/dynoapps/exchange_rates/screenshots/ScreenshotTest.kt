@@ -29,7 +29,6 @@ import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.RateCardState
 import dynoapps.exchange_rates.RateChart
 import dynoapps.exchange_rates.RateRowState
-import dynoapps.exchange_rates.RatesServerDialog
 import dynoapps.exchange_rates.ThemeDialog
 import dynoapps.exchange_rates.alarm.AddAlarmDialog
 import dynoapps.exchange_rates.alarm.AlarmItemState
@@ -152,18 +151,10 @@ class ScreenshotTest(private val case: Case) {
                 open("LandingScreen_ThemeDialog", { Landing() }) {
                     ThemeDialog(selected = ThemeMode.SYSTEM, onSelect = {}, onDismiss = {})
                 } +
-                open("LandingScreen_RatesServerDialog", { Landing() }) {
-                    RatesServerDialog("http://10.0.2.2:8080/", onSave = {}, onDismiss = {}, defaultUrl = DEFAULT_SERVER)
-                } +
-                open("LandingScreen_RatesServerDialogInvalid", { Landing() }) {
-                    RatesServerDialog("rates.example.com", onSave = {}, onDismiss = {}, defaultUrl = DEFAULT_SERVER)
-                } +
                 open("LandingScreen_SourcesDialog", { Landing() }) { SourcesDialog(sources, onApply = {}, onDismiss = {}) } +
                 open("LandingScreen_IntervalDialog", { Landing() }) { Interval() } +
                 open("LandingScreen_AddAlarmDialog", { Landing() }) { AddAlarm() } +
                 open("AlarmsScreen_AddAlarmDialog", { Alarms() }) { AddAlarm() }
-
-        private const val DEFAULT_SERVER = "https://rates.example.com/"
     }
 }
 
@@ -268,7 +259,6 @@ private fun MenuSheet() = NavigationBottomSheet(
     onChartSelected = {},
     onAlarmsSelected = {},
     onThemeSelected = {},
-    onRatesServerSelected = {},
     onDismiss = {},
 )
 

@@ -116,8 +116,9 @@ android {
         versionCode = buildVersionCode()
         versionName = buildVersionName()
         // The rates server, where the app gets all its rates: the one deployed to Cloud Run
-        // (docs/server.md). Debug builds can change it in the menu, e.g. to a local server.
-        buildConfigField("String", "RATES_SERVER_URL", "\"https://rates-1019368434528.europe-west1.run.app/\"")
+        // (docs/server.md). -PratesServerUrl=... builds the app for another one, e.g. a local server.
+        val ratesServerUrl = findProperty("ratesServerUrl")?.toString() ?: "https://rates-1019368434528.europe-west1.run.app/"
+        buildConfigField("String", "RATES_SERVER_URL", "\"$ratesServerUrl\"")
         // Firebase App Check; empty app IDs leave it off. See gradle.properties.
         buildConfigField("String", "FIREBASE_PROJECT_ID", "\"${property("firebaseProjectId")}\"")
         buildConfigField("String", "FIREBASE_PROJECT_NUMBER", "\"${property("firebaseProjectNumber")}\"")

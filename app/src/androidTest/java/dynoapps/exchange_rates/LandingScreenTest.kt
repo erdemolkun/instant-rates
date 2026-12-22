@@ -76,7 +76,7 @@ class LandingScreenTest {
     fun theSettingsIconInTheMessageOpensTheSources() {
         showScreen()
 
-        composeRule.onNodeWithTag(LandingScreenTags.NO_PROVIDER_SETTINGS, useUnmergedTree = true).performClick()
+        composeRule.onNodeWithTag(LandingScreenTags.NO_PROVIDER_SOURCES, useUnmergedTree = true).performClick()
 
         assertEquals(1, sourcesClicks)
     }

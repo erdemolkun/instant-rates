@@ -1,6 +1,5 @@
 package dynoapps.exchange_rates.provider
 
-import dynoapps.exchange_rates.TestData.FakeSettingsRepository
 import dynoapps.exchange_rates.api.RatesServerClient
 import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.model.rates.AvgRate
@@ -26,16 +25,11 @@ class ServerRateSourceTest {
         }.build(),
         reuseForMillis = 0,
     )
-    private val settings = FakeSettingsRepository(ratesServerUrl = "https://rates.example.com/")
-    private val source = ServerRateSource(SourceType.BIGPARA, settings, server)
+    private val source = ServerRateSource(SourceType.BIGPARA, "https://rates.example.com/", server)
 
     @Test
-    fun fetchesItsRatesFromTheServer_atTheCurrentAddress() = runTest {
+    fun fetchesItsRatesFromTheServer() = runTest {
         assertEquals(listOf(AvgRate(RateType.USD, 2f)), source.fetch())
         assertEquals("https://rates.example.com/v1/rates", requests.last().url.toString())
-
-        settings.setRatesServerUrl("http://10.0.2.2:8080/")
-        source.fetch()
-        assertEquals("http://10.0.2.2:8080/v1/rates", requests.last().url.toString())
     }
 }

@@ -53,6 +53,6 @@ fun BarAction(icon: Int, label: String, onClick: () -> Unit) {
 @Composable
 private fun RatesTopAppBarPreview() = RatesTheme {
     RatesTopAppBar(title = "Graph", onBack = {}) {
-        BarAction(R.drawable.ic_settings_white_24dp, "Sources") {}
+        BarAction(R.drawable.ic_sources_24dp, "Sources") {}
     }
 }

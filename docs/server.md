@@ -52,11 +52,11 @@ curl localhost:8080/v1/rates
 `APP_CHECK` and `FIREBASE_PROJECT_NUMBER` turn on App Check. For example,
 `PORT=9000 ./gradlew :server:run`.
 
-The app uses the Cloud Run server below. To try a local server, open **Rates server** in a debug
-build's menu and enter `http://10.0.2.2:8080/`, which is this computer as the emulator sees it.
-On a phone connected with USB, run `adb reverse tcp:8080 tcp:8080` and use
-`http://localhost:8080/`. **Default** goes back to Cloud Run. Release builds have no such entry,
-and only allow `https`.
+The app uses the Cloud Run server below. To try a local server, build the debug app for it:
+`./gradlew installDebug -PratesServerUrl=http://10.0.2.2:8080/`, where `10.0.2.2` is this
+computer as the emulator sees it. On a phone connected with USB, run
+`adb reverse tcp:8080 tcp:8080` and use `http://localhost:8080/`. Build again without the property
+to go back to Cloud Run. Release builds only allow `https`.
 
 ## Deploy to Google Cloud Run
 

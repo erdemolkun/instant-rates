@@ -81,7 +81,7 @@ over to the next.
 
 Every picture shows the whole app window. Dialogs and the navigation sheet are captured open over
 their screen, as the user sees them, at phone size (400 × 800 dp) in the light and dark themes and
-at 1.5× font: `LandingScreen_<dialog>_*` for the navigation sheet and the theme, rates server,
+at 1.5× font: `LandingScreen_<dialog>_*` for the navigation sheet and the theme,
 sources, interval and add-alarm dialogs, and `AlarmsScreen_AddAlarmDialog_*`. Roborazzi captures
 all of the app's windows together, so the dimmed screen and the dialog's own window are in one
 image.
