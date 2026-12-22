@@ -2,6 +2,7 @@ package dynoapps.exchange_rates.server
 
 import dynoapps.exchange_rates.api.RatesJson
 import dynoapps.exchange_rates.api.RatesResponse
+import dynoapps.exchange_rates.api.SourcesResponse
 import dynoapps.exchange_rates.api.toDto
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
@@ -22,10 +23,14 @@ import io.ktor.server.routing.routing
 import java.security.MessageDigest
 import java.util.Base64
 import kotlin.time.Duration.Companion.minutes
+import kotlinx.serialization.SerializationStrategy
 import kotlinx.serialization.Serializable
 
-/** The time clients and caches may reuse a response before asking again. */
-private const val MAX_AGE_SECONDS = 5
+/** The time clients and caches may reuse the rates before asking again. */
+private const val RATES_MAX_AGE_SECONDS = 5
+
+/** The same for the source list, which only changes with a deploy. */
+private const val SOURCES_MAX_AGE_SECONDS = 300
 
 /**
  * Requests a minute per client address. The app polls at most every 3 s, about 20 a minute; phones
@@ -83,17 +88,16 @@ fun Application.ratesApi(
             }
             val latest = rates.latest()
             val response = RatesResponse(latest.events.values.sortedBy { it.source.id }.map { it.toDto() })
-            val body = RatesJson.encodeToString(RatesResponse.serializer(), response)
-            // A hash of the body, not the cache's version: the version restarts with each new
-            // instance, so an old ETag could match different rates after Cloud Run restarts.
-            val etag = "\"${sha256(body)}\""
-            call.response.header(HttpHeaders.ETag, etag)
-            call.response.header(HttpHeaders.CacheControl, "public, max-age=$MAX_AGE_SECONDS")
-            if (call.request.header(HttpHeaders.IfNoneMatch) == etag) {
-                call.respond(HttpStatusCode.NotModified)
-            } else {
-                call.respondText(body, ContentType.Application.Json)
-            }
+            call.respondCacheable(RatesResponse.serializer(), response, RATES_MAX_AGE_SECONDS)
+        }
+
+        // The sources and how to show them. Clients ask for it first and keep no list of their own,
+        // so a new source needs no new app. Only the ones this server has rates for. It needs no App
+        // Check token: it is fixed text, and costs no fetch.
+        get("/v1/sources") {
+            val served = rates.sourceTypes.map { it.name }.toSet()
+            val response = SourcesResponse(SOURCE_CATALOG.filter { it.source in served })
+            call.respondCacheable(SourcesResponse.serializer(), response, SOURCES_MAX_AGE_SECONDS)
         }
 
         // Refreshes the sources that are due, like a client, so it checks they can be reached.
@@ -115,6 +119,21 @@ fun Application.ratesApi(
             val ok = events.isNotEmpty()
             call.respond(if (ok) HttpStatusCode.OK else HttpStatusCode.ServiceUnavailable, Health(ok, sources, appCheck.stats))
         }
+    }
+}
+
+/** Answers with [value] as JSON and its ETag, or a body-less 304 if the client already has it. */
+private suspend fun <T> ApplicationCall.respondCacheable(serializer: SerializationStrategy<T>, value: T, maxAgeSeconds: Int) {
+    val body = RatesJson.encodeToString(serializer, value)
+    // A hash of the body, not the cache's version: the version restarts with each new instance, so
+    // an old ETag could match different rates after Cloud Run restarts.
+    val etag = "\"${sha256(body)}\""
+    response.header(HttpHeaders.ETag, etag)
+    response.header(HttpHeaders.CacheControl, "public, max-age=$maxAgeSeconds")
+    if (request.header(HttpHeaders.IfNoneMatch) == etag) {
+        respond(HttpStatusCode.NotModified)
+    } else {
+        respondText(body, ContentType.Application.Json)
     }
 }
 

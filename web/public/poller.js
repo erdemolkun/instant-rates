@@ -5,19 +5,20 @@ const MAX_RETRY_MS = 60_000;
 const TIMEOUT_MS = 15_000;
 
 /**
- * Asks the server for the rates every `intervalMs()` while the page is visible, one request at a
- * time. After a failure it waits longer each time, or as long as the server's Retry-After says.
+ * Asks the server for the source list, then for the rates every `intervalMs()`, one request at a
+ * time. It asks for the rates only once it has the list, which it gets once per page. After a failure it waits longer each time, or as long as the server's Retry-After says.
  */
 export class Poller {
   #options;
   #timer = null;
   #busy = false;
+  #hasSources = false;
   #running = false;
   #failures = 0;
   #lastTry = -Infinity;
   #retryAfterMs = 0;
 
-  /** `options`: `{ intervalMs, onRates(response), onError(error), fetch, now }`. */
+  /** `options`: `{ intervalMs, onSources(response), onRates(response), onError(error), fetch, now }`. */
   constructor(options) {
     this.#options = { fetch: (...args) => fetch(...args), now: () => Date.now(), ...options };
   }
@@ -51,18 +52,26 @@ export class Poller {
     this.#timer = setTimeout(() => this.#poll(), Math.max(wait, 0));
   }
 
+  async #get(path) {
+    // no-cache: always ask, but with the last answer's ETag, so an unchanged answer costs a 304.
+    const response = await this.#options.fetch(path, { cache: 'no-cache', signal: AbortSignal.timeout(TIMEOUT_MS) });
+    if (!response.ok) {
+      this.#retryAfterMs = (Number(response.headers.get('Retry-After')) || 0) * 1000;
+      throw new Error(`The rates server answered ${response.status}`);
+    }
+    return response.json();
+  }
+
   async #poll() {
     this.#busy = true;
     this.#lastTry = this.#options.now();
     this.#retryAfterMs = 0;
     try {
-      // no-cache: always ask, but with the last answer's ETag, so unchanged rates cost a 304.
-      const response = await this.#options.fetch('v1/rates', { cache: 'no-cache', signal: AbortSignal.timeout(TIMEOUT_MS) });
-      if (!response.ok) {
-        this.#retryAfterMs = (Number(response.headers.get('Retry-After')) || 0) * 1000;
-        throw new Error(`The rates server answered ${response.status}`);
+      if (!this.#hasSources) {
+        this.#options.onSources(await this.#get('v1/sources'));
+        this.#hasSources = true;
       }
-      const rates = await response.json();
+      const rates = await this.#get('v1/rates');
       this.#failures = 0;
       this.#options.onRates(rates);
     } catch (error) {

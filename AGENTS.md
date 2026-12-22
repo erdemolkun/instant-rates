@@ -13,7 +13,7 @@ live USD, EUR, EUR/USD and gold (ONS) rates from Turkish sources, with charts an
   this server. See `docs/server.md`.
 - `web/`: the website the rates server serves at `/`: plain JavaScript modules with no build step or
   dependencies. It has the app's rates, chart, sources, interval and theme, but no alarms. Its
-  sources, colours and texts are copies of the app's: change both. See `docs/web.md`.
+  texts and theme colours are copies of the app's: change both. It gets the sources from the server. See `docs/web.md`.
 - `baselineprofile/`: startup benchmark and baseline profile generation.
 - `docs/`: `testing.md` (what is tested where, how to run it), `server.md`; `docs/plans/` holds
   past design plans, kept as history.

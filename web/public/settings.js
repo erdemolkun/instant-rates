@@ -1,4 +1,4 @@
-import { DEFAULT_INTERVAL, INTERVALS, SOURCES } from './rates.js';
+import { DEFAULT_INTERVAL, INTERVALS } from './rates.js';
 
 /** The reader's choices, saved in this browser. `storage` may be unavailable or hold anything. */
 export class Settings {
@@ -10,9 +10,8 @@ export class Settings {
     this.interval = INTERVALS.includes(interval) ? interval : DEFAULT_INTERVAL;
     const theme = this.#read('theme');
     this.theme = theme === 'light' || theme === 'dark' ? theme : 'system';
-    // Sources removed since they were saved are dropped; with none left, use the defaults.
-    const saved = (this.#read('sources') ?? '').split(',').filter((id) => SOURCES.some((s) => s.id === id));
-    this.sources = new Set(saved.length ? saved : SOURCES.filter((s) => s.enabled).map((s) => s.id));
+    /** The ids of the chosen sources; empty until the reader chooses. */
+    this.sources = (this.#read('sources') ?? '').split(',').filter(Boolean);
   }
 
   setInterval(seconds) {
@@ -28,8 +27,21 @@ export class Settings {
   /** Ignores an empty selection: the page needs at least one source. */
   setSources(ids) {
     if (ids.length === 0) return;
-    this.sources = new Set(ids);
+    this.sources = ids;
     this.#write('sources', ids.join(','));
+  }
+
+  /** The server's last source list, so the page can show it at once; null if there is none. */
+  get sourceList() {
+    try {
+      return JSON.parse(this.#read('sourceList'));
+    } catch {
+      return null;
+    }
+  }
+
+  setSourceList(response) {
+    this.#write('sourceList', JSON.stringify(response));
   }
 
   #read(key) {
