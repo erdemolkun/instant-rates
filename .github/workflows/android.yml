@@ -129,9 +129,9 @@ jobs:
 
   apksim:
     # Runs the app without an emulator or KVM, next to the build: apksim, the Android CLI's
-    # experimental runner, launches the debug and minified release builds, then runs the device
-    # tests.
-    name: apksim launch check and device tests
+    # experimental runner, launches the debug and minified release builds, taps through their
+    # screens, then runs the device tests.
+    name: apksim launch check, smoke test and device tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -160,6 +160,10 @@ jobs:
 
       - name: Launch both builds in apksim
         run: bash .github/scripts/apksim-launch.sh app/build/outputs/apk/debug/*.apk app/build/outputs/apk/release/*.apk
+
+      # Taps through every screen and dialog of both builds, the minified one included.
+      - name: Smoke test both builds in apksim
+        run: bash .github/scripts/apksim-smoke.sh app/build/outputs/apk/debug/*.apk app/build/outputs/apk/release/*.apk
 
       - name: Run the device tests in apksim
         run: bash .github/scripts/apksim-device-tests.sh app/build/outputs/apk/debug/*.apk app/build/outputs/apk/androidTest/debug/*.apk
