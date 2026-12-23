@@ -257,6 +257,7 @@ private fun chartLine(name: String, color: SourceColor, base: Float, phase: Int,
 @Composable
 private fun Chart() = ChartScreen(
     title = "Dollar / TL Graph",
+    interval = "10 secs",
     isRefreshing = false,
     onRefresh = {},
     onBack = {},

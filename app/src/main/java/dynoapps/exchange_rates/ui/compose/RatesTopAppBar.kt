@@ -24,17 +24,17 @@ fun RatesTopAppBar(
 ) {
     TopAppBar(
         title = { Text(title) },
-        navigationIcon = {
-            IconButton(onClick = onBack) {
-                Icon(painterResource(R.drawable.ic_arrow_back_black_24dp), stringResource(R.string.back))
-            }
-        },
+        navigationIcon = { BackButton(onBack) },
         actions = actions,
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     )
 }
 
-/** An icon button for a top or bottom bar action. */
+/** The back button of a top bar. */
+@Composable
+fun BackButton(onClick: () -> Unit) = BarAction(R.drawable.ic_arrow_back_black_24dp, stringResource(R.string.back), onClick)
+
+/** An icon button for an action in a top bar or toolbar. */
 @Composable
 fun BarAction(icon: Int, label: String, onClick: () -> Unit) {
     IconButton(onClick = onClick) {
@@ -45,7 +45,7 @@ fun BarAction(icon: Int, label: String, onClick: () -> Unit) {
 @Preview
 @Composable
 private fun RatesTopAppBarPreview() = RatesTheme {
-    RatesTopAppBar(title = "Graph", onBack = {}) {
+    RatesTopAppBar(title = "Alarms", onBack = {}) {
         BarAction(R.drawable.ic_sources_24dp, "Sources") {}
     }
 }

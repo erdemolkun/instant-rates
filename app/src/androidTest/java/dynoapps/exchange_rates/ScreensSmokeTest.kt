@@ -45,7 +45,7 @@ class ScreensSmokeTest {
     @Test
     fun chartScreen_opens_andBackReturns() {
         openFromMenu("USD")
-        composeRule.onNodeWithText("Graph").assertExists()
+        composeRule.onNodeWithText("Dollar / TL Graph").assertExists()
         Thread.sleep(3_000)
         assertResumed()
         Screenshots.take("chart_usd")

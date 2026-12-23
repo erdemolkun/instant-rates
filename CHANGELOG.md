@@ -18,6 +18,7 @@ What changed for users in each version, newest first. The Release workflow
 - All screens are redesigned, with a new live chart. Sell lines are dashed.
 - New colours and text styles, easier to read in both themes, in the app and on the website.
 - Redesigned main screen, with a floating toolbar. Wide windows show all of a rate's cards.
+- Redesigned chart screen, with the update interval under the title.
 - Redesigned alarms screen, with a labelled switch for all alarms.
 - Redesigned dialogs and menu. Mistakes are explained in the dialog itself.
 - Source colours are clearer, with lighter ones in the dark theme.

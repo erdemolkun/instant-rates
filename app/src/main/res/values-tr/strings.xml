@@ -35,7 +35,6 @@
     <string name="alarms">Alarmlar</string>
     <string name="use_alarms">Alarmları kullan</string>
     <string name="alarms_off_hint">Bu kapalıyken hiçbir alarm sizi uyaramaz.</string>
-    <string name="graphic">Grafik</string>
     <string name="graph_types">Grafik Tipleri</string>
     <string name="others">Diğerleri</string>
     <string name="have_no_alarms">Kayıtlı Alarmınız bulunmamaktadır</string>

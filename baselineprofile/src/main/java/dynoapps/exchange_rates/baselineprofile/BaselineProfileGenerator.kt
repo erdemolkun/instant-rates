@@ -29,9 +29,9 @@ class BaselineProfileGenerator {
     @Test
     fun chart() = rule.collect(packageName = PACKAGE_NAME) {
         if (!launchToRates()) return@collect
-        // Tapping a rate opens its chart, titled "Graph" (the emulator runs in English).
+        // Tapping a rate opens its chart, titled e.g. "Dollar / TL Graph" (the emulator runs in English).
         device.findObject(RATE)?.click()
-        if (device.wait(Until.hasObject(By.text("Graph")), SCREEN_TIMEOUT_MILLIS)) {
+        if (device.wait(Until.hasObject(By.textEndsWith("Graph")), SCREEN_TIMEOUT_MILLIS)) {
             // Let the chart draw the rates it already has before leaving.
             Thread.sleep(CHART_DRAW_MILLIS)
         }

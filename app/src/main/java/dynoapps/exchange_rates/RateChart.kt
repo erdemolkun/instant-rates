@@ -79,7 +79,7 @@ fun RateChart(
     modifier: Modifier = Modifier,
 ) {
 
-    ProvideVicoTheme(rememberM3VicoTheme(textColor = MaterialTheme.colorScheme.onSurface)) {
+    ProvideVicoTheme(rememberM3VicoTheme(lineColor = MaterialTheme.colorScheme.outlineVariant, textColor = MaterialTheme.colorScheme.onSurface)) {
         val rateFormat = remember { RateValueFormat() }
         val legendLabel = rememberTextComponent(
             style = MaterialTheme.typography.labelMedium.copy(color = MaterialTheme.colorScheme.onSurface),
