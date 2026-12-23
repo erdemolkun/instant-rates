@@ -1,0 +1,81 @@
+name: Release
+
+# Publishes the version in gradle.properties as a GitHub release, with the APK and its section of
+# CHANGELOG.md. Started by hand from the Actions tab; see docs/releasing.md. There is no release
+# branch: the release tags the commit of develop that it is built from.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write  # to create the tag and the release
+  actions: read  # to see whether Android CI passed
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Release only develop
+        if: github.ref != 'refs/heads/develop'
+        run: |
+          echo "::error::Run this workflow from develop, not $GITHUB_REF_NAME."
+          exit 1
+
+      - uses: actions/checkout@v7
+
+      # The tests ran there, so they aren't repeated here.
+      - name: Check that Android CI passed for this commit
+        run: |
+          passed=$(gh run list --workflow android.yml --commit "$GITHUB_SHA" --status success --json databaseId --jq length)
+          if [ "$passed" = 0 ]; then
+            echo "::error::Android CI hasn't passed for $GITHUB_SHA. Wait for it, then run this again."
+            exit 1
+          fi
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Check the version and its changelog
+        run: |
+          version=$(./gradlew -q help | sed -n 's/^Version : //p' | head -1)
+          [ -n "$version" ] || { echo "::error::Couldn't read the version."; exit 1; }
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v/$version" > /dev/null 2>&1; then
+            echo "::error::Version $version is already released. Raise it in gradle.properties first."
+            exit 1
+          fi
+          bash .github/scripts/release-notes.sh "$version" > notes.md
+          cat >> notes.md <<'NOTES'
+
+          ### Installing the APK
+          Download the `.apk` file below on your phone and open it. It is signed with a different key than
+          the Play version, so Android won't install it over that one: uninstall the Play version first,
+          which also deletes its alarms and settings.
+          NOTES
+          echo "VERSION_NAME=$version" >> "$GITHUB_ENV"
+
+      - name: Assemble release APK
+        run: ./gradlew assembleRelease
+
+      # Creates the tag too. GitHub adds the merged pull requests since the last release.
+      - name: Publish the release
+        run: |
+          gh release create "v/$VERSION_NAME" app/build/outputs/apk/release/*.apk \
+            --target "$GITHUB_SHA" \
+            --title "$VERSION_NAME" \
+            --notes-file notes.md \
+            --generate-notes \
+            --latest
+          gh release view "v/$VERSION_NAME" --json url --jq '"Released: " + .url' >> "$GITHUB_STEP_SUMMARY"

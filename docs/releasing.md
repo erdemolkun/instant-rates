@@ -1,0 +1,31 @@
+# Releasing
+
+A release is a tag on `develop`, such as `v/0.5`, with a GitHub release holding the APK and the
+changelog. There is no release branch, because only the latest version is maintained. If an old
+version ever needs a fix that can't include newer work, branch from its tag then.
+
+## Steps
+
+1. In a pull request, raise `versionMinor` or `versionPatch` in `gradle.properties` if that version
+   is already released, and add its section to `CHANGELOG.md`, headed `## 0.6` or `## 0.6.1`.
+   A patch of 0 is left out: `0.6`, not `0.6.0`.
+2. Merge it, and wait until Android CI passes on `develop`.
+3. Actions → **Release** → Run workflow, on `develop`.
+
+The workflow checks that CI passed for that commit, the version isn't released yet and the
+changelog has its section. Then it builds the APK, creates the tag and publishes the release at
+https://github.com/erdemolkun/instant-rates/releases. GitHub adds the merged pull requests to the
+notes.
+
+## Signing
+
+The APK is the `release` build: minified like the Play one, but signed with the shared debug key in
+`signing/debug.keystore`, because CI has no release key. That means:
+
+- it can't be installed over the Play version, or the other way round;
+- the key is public, so only install APKs from the releases page.
+
+Signing it with the real key needs the `RELEASE_PATH_ENCODED` (the keystore, in base64),
+`RELEASE_STORE_PASSWORD`, `RELEASE_ALIAS` and `RELEASE_PASSWORD` repository secrets, which Android
+CI already reads for the app bundle, and the workflow building the `production` APK instead.
+Phones with a debug-signed APK then have to uninstall it once.
