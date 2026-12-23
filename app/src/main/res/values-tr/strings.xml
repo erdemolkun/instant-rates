@@ -23,7 +23,7 @@
     <string name="theme_dark">Koyu</string>
     <string name="theme_system">Sistem varsayılanı</string>
     <string name="menu">Menü</string>
-    <string name="interval_hint"> • Veri yenileme sıklığı <b>%s</b></string>
+    <string name="interval_hint">Veri yenileme sıklığı %s</string>
     <string name="add_alarm">Alarm Ekle</string>
     <string name="add">Ekle</string>
     <string name="enter_value">Değer Giriniz</string>

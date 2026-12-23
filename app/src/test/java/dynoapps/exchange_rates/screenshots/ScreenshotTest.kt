@@ -149,7 +149,10 @@ class ScreenshotTest(private val case: Case) {
         @Parameters(name = "{0}")
         fun cases(): List<Case> =
             screen("LandingScreen") { Landing() } +
-                screenStates("LandingScreenLoading") { Landing(SourcesStatus.LOADING) } +
+                screenStates("LandingScreenLoading") {
+                    // Stops the loading indicator, which would never let the capture start.
+                    CompositionLocalProvider(LocalInspectionMode provides true) { Landing(SourcesStatus.LOADING) }
+                } +
                 screenStates("LandingScreenFailed") { Landing(SourcesStatus.FAILED) } +
                 screen("ChartScreen") { Chart() } +
                 screen("AlarmsScreen") { Alarms() } +
