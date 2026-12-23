@@ -14,6 +14,7 @@ import com.github.takahirom.roborazzi.RoborazziComposeOptions
 import com.github.takahirom.roborazzi.background
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.fontScale
+import com.github.takahirom.roborazzi.locale
 import com.github.takahirom.roborazzi.size
 import com.github.takahirom.roborazzi.uiMode
 import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartModelProducer
@@ -74,13 +75,14 @@ class ScreenshotTest(private val case: Case) {
         override fun toString() = "${name}_${variant.name}"
     }
 
-    /** A window size, theme or font scale. */
+    /** A window size, theme, font scale or language. */
     class Variant(
         val name: String,
         val widthDp: Int = 0,
         val heightDp: Int = 0,
         val dark: Boolean = false,
         val fontScale: Float = 1f,
+        val locale: String? = null,
     )
 
     @OptIn(ExperimentalRoborazziApi::class)
@@ -94,6 +96,7 @@ class ScreenshotTest(private val case: Case) {
                 background(showBackground = true)
                 if (variant.dark) uiMode(Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL)
                 if (variant.fontScale != 1f) fontScale(variant.fontScale)
+                variant.locale?.let { locale(it) }
                 addOption(PlatformDialogWidth)
             },
         ) {
@@ -118,6 +121,9 @@ class ScreenshotTest(private val case: Case) {
             Variant("dark", widthDp = 400, heightDp = 800, dark = true),
             Variant("font150", widthDp = 400, heightDp = 800, fontScale = 1.5f),
         )
+
+        /** The joined buttons have the least room to spare for longer words. */
+        private val turkishVariant = Variant("tr-font150", widthDp = 400, heightDp = 800, fontScale = 1.5f, locale = "tr")
 
         private fun screen(name: String, content: @Composable () -> Unit) =
             (sizes + screenVariants).map { Case(name, it, content) }
@@ -157,7 +163,8 @@ class ScreenshotTest(private val case: Case) {
                 open("LandingScreen_SourcesDialog", { Landing() }) { SourcesDialog(sources, onApply = {}, onDismiss = {}) } +
                 open("LandingScreen_IntervalDialog", { Landing() }) { Interval() } +
                 open("LandingScreen_AddAlarmDialog", { Landing() }) { AddAlarm() } +
-                open("AlarmsScreen_AddAlarmDialog", { Alarms() }) { AddAlarm() }
+                open("AlarmsScreen_AddAlarmDialog", { Alarms() }) { AddAlarm() } +
+                Case("AddAlarmDialog", turkishVariant) { AddAlarm() }
     }
 }
 

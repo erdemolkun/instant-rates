@@ -1,73 +1,96 @@
 package dynoapps.exchange_rates.ui.compose
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.toMutableStateList
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dynoapps.exchange_rates.data.SourceColor
 
 /**
  * A dialog with a checkbox per item, or [emptyText] when there are none. [onConfirm] gets the
- * checked state of every item.
+ * checked state of every item; with none checked, the dialog shows [noneCheckedError] instead.
+ * [dots] has a colour to show for each item.
  */
 @Composable
 fun MultiChoiceDialog(
     title: String,
     items: List<String>,
+    dots: List<SourceColor>,
     initialChecked: List<Boolean>,
     confirmText: String,
     dismissText: String,
+    noneCheckedError: String,
+    emptyText: String,
     onConfirm: (checked: List<Boolean>) -> Unit,
     onDismiss: () -> Unit,
-    emptyText: String = "",
 ) {
     // Starts over if the items change while the dialog is open.
     val checked = remember(items) { initialChecked.toMutableStateList() }
+    var showError by remember(items) { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
+            Column {
                 if (items.isEmpty()) Text(emptyText)
-                items.forEachIndexed { index, item ->
-                    ChoiceRow(
-                        text = item,
-                        modifier = Modifier.toggleable(
-                            value = checked[index],
-                            role = Role.Checkbox,
-                            onValueChange = { checked[index] = it },
-                        ),
-                    ) {
-                        Checkbox(checked = checked[index], onCheckedChange = null)
+                ChoiceList(Modifier.weight(1f, fill = false)) {
+                    items.forEachIndexed { index, item ->
+                        SegmentedListItem(
+                            checked = checked[index],
+                            onCheckedChange = {
+                                checked[index] = it
+                                showError = false
+                            },
+                            shapes = ListItemDefaults.segmentedShapes(index, items.size),
+                            leadingContent = { Checkbox(checked = checked[index], onCheckedChange = null) },
+                            trailingContent = { SourceDot(dots[index]) },
+                        ) {
+                            Text(item)
+                        }
                     }
+                }
+                // Below the list rather than in it, so it shows however far the list is scrolled.
+                if (showError) {
+                    Text(
+                        text = noneCheckedError,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier
+                            .padding(top = 12.dp)
+                            .semantics { liveRegion = LiveRegionMode.Polite },
+                    )
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { onConfirm(checked.toList()) }) { Text(confirmText) } },
+        confirmButton = {
+            Button(onClick = { if (checked.any { it }) onConfirm(checked.toList()) else showError = items.isNotEmpty() }) {
+                Text(confirmText)
+            }
+        },
         dismissButton = { TextButton(onClick = onDismiss) { Text(dismissText) } },
     )
 }
@@ -87,23 +110,8 @@ fun SingleChoiceDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
-        text = {
-            Column(Modifier.selectableGroup().verticalScroll(rememberScrollState())) {
-                items.forEachIndexed { index, item ->
-                    ChoiceRow(
-                        text = item,
-                        modifier = Modifier.selectable(
-                            selected = index == selected,
-                            role = Role.RadioButton,
-                            onClick = { selected = index },
-                        ),
-                    ) {
-                        RadioButton(selected = index == selected, onClick = null)
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = { onConfirm(selected) }) { Text(confirmText) } },
+        text = { SingleChoiceList(items, selected, onSelect = { selected = it }) },
+        confirmButton = { Button(onClick = { onConfirm(selected) }) { Text(confirmText) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(dismissText) } },
     )
 }
@@ -125,38 +133,35 @@ fun InstantChoiceDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
-        text = {
-            Column(Modifier.selectableGroup().verticalScroll(rememberScrollState())) {
-                items.forEachIndexed { index, item ->
-                    ChoiceRow(
-                        text = item,
-                        modifier = Modifier.selectable(
-                            selected = index == selected,
-                            role = Role.RadioButton,
-                            onClick = { onSelect(index) },
-                        ),
-                    ) {
-                        RadioButton(selected = index == selected, onClick = null)
-                    }
-                }
-            }
-        },
+        text = { SingleChoiceList(items, selected, onSelect) },
         confirmButton = { TextButton(onClick = onDismiss) { Text(confirmText) } },
     )
 }
 
 @Composable
-private fun ChoiceRow(text: String, modifier: Modifier, control: @Composable () -> Unit) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .padding(horizontal = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
+private fun SingleChoiceList(items: List<String>, selected: Int, onSelect: (index: Int) -> Unit) {
+    ChoiceList(Modifier.selectableGroup()) {
+        items.forEachIndexed { index, item ->
+            SegmentedListItem(
+                selected = index == selected,
+                onClick = { onSelect(index) },
+                shapes = ListItemDefaults.segmentedShapes(index, items.size),
+                leadingContent = { RadioButton(selected = index == selected, onClick = null) },
+            ) {
+                Text(item)
+            }
+        }
+    }
+}
+
+/** The items of a choice dialog, which scroll when they don't fit. */
+@Composable
+private fun ChoiceList(modifier: Modifier = Modifier, items: @Composable () -> Unit) {
+    Column(
+        modifier = modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
     ) {
-        control()
-        Spacer(Modifier.width(16.dp))
-        Text(text, style = MaterialTheme.typography.bodyLarge)
+        items()
     }
 }
 
@@ -166,9 +171,12 @@ private fun MultiChoiceDialogPreview() = RatesTheme {
     MultiChoiceDialog(
         title = "Select sources",
         items = listOf("Source A", "Source B", "Source C", "Source D"),
+        dots = List(4) { SourceColor(0xFFBD1B2D.toInt(), 0xFFF19AA4.toInt()) },
         initialChecked = listOf(true, false, false, true),
         confirmText = "Apply",
         dismissText = "Dismiss",
+        noneCheckedError = "Select at least one source.",
+        emptyText = "",
         onConfirm = {},
         onDismiss = {},
     )

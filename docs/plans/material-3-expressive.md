@@ -1,6 +1,6 @@
 # Plan: move the whole app to Material 3 Expressive
 
-Status: in progress, steps 1 to 3 done · Written 2026-12-23
+Status: in progress, steps 1 to 3 and 7 done · Written 2026-12-23
 
 The app is all Compose and Material 3, but it uses the components as they were before Expressive,
 and overrides most of their colours, type and shapes by hand. This plan lists what has to change, in
@@ -207,8 +207,7 @@ Tried on 2026-12-23 with the recommended option and the new import, on top of `d
 - **Choice lists** (sources, interval, theme): replace `ChoiceRow` with the `selected` and `checked`
   overloads of `SegmentedListItem`. This changes all three dialogs in one place, and keeps the radio
   and checkbox semantics. Pass each source's colour as a dot.
-- **Theme:** three short choices suit a connected button group, but only if the Turkish labels fit at
-  1.5× font. Otherwise use the list.
+- **Theme:** uses the list too. "Sistem varsayılanı" is too long for a third of a button group.
 - **Add alarm:** "above" and "below" become a connected group of two `ToggleButton`s, using
   `ButtonGroupDefaults.connectedLeadingButtonShapes()` and its trailing counterpart. Give them the
   radio button role, as now. Update the dropdowns to the 1.5.0 menu shapes.

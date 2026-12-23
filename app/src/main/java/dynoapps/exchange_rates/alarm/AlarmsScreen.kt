@@ -1,6 +1,5 @@
 package dynoapps.exchange_rates.alarm
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -47,6 +45,7 @@ import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.data.SourceColor
 import dynoapps.exchange_rates.ui.compose.RatesTheme
 import dynoapps.exchange_rates.ui.compose.RatesTopAppBar
+import dynoapps.exchange_rates.ui.compose.SourceDot
 import dynoapps.exchange_rates.ui.compose.tabularNumbers
 
 /** Test tags for [AlarmsScreen]. */
@@ -188,9 +187,8 @@ fun AlarmItem(
                     }
                     Text(item.value, style = MaterialTheme.typography.titleMediumEmphasized.tabularNumbers)
                     Spacer(Modifier.width(12.dp))
-                    // The sources' colours suit chart lines; some are too light for text.
                     item.sourceColor?.let {
-                        Spacer(Modifier.size(10.dp).background(RatesTheme.color(it), CircleShape))
+                        SourceDot(it)
                         Spacer(Modifier.width(6.dp))
                     }
                     Text(

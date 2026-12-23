@@ -17,6 +17,7 @@ What changed for users in each version, newest first. The Release workflow
 ### Changed
 - All screens are redesigned, with a new live chart. Sell lines are dashed.
 - New colours and text styles, easier to read in both themes, in the app and on the website.
+- Redesigned dialogs and menu. Mistakes are explained in the dialog itself.
 - Source colours are clearer, with lighter ones in the dark theme.
 - Tapping an alarm notification opens the alarms.
 - Rates update, and alarms are checked, only while the app is open. It no longer runs in the
