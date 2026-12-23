@@ -35,6 +35,8 @@
     <string name="below">Below</string>
     <string name="above">Above</string>
     <string name="alarms">Alarms</string>
+    <string name="use_alarms">Use alarms</string>
+    <string name="alarms_off_hint">No alarm can alert you while this is off.</string>
     <string name="graphic">Graph</string>
     <string name="graph_types">Graph Types</string>
     <string name="others">Others</string>

@@ -6,15 +6,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.unit.width
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.data.SourceColor
 import dynoapps.exchange_rates.ui.compose.RatesTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -69,6 +74,30 @@ class AlarmsScreenTest {
         composeRule.onNodeWithTag(AlarmsScreenTags.itemSwitch(1)).assertIsOn().performClick()
 
         composeRule.onNodeWithTag(AlarmsScreenTags.itemSwitch(1)).assertIsOff()
+    }
+
+    @Test
+    fun theMasterSwitchSaysWhatOffMeans_andAlarmsCanStillBeChanged() {
+        showScreen(listOf(item(1)))
+        val hint = composeRule.onNodeWithText("No alarm can alert you while this is off.")
+        hint.assertDoesNotExist()
+
+        composeRule.onNodeWithTag(AlarmsScreenTags.MASTER_SWITCH).assertIsOn().performClick().assertIsOff()
+
+        composeRule.onNodeWithText("No alarm can alert you while this is off.").assertIsDisplayed()
+        composeRule.onNodeWithTag(AlarmsScreenTags.itemSwitch(1)).assertIsOn().performClick().assertIsOff()
+    }
+
+    @Test
+    fun theAddButtonShrinksToItsIconWhenTheListScrolls() {
+        showScreen((1L..30L).map { item(it) })
+        val button = composeRule.onNodeWithContentDescription("Add Alarm").assertIsDisplayed()
+        val fullWidth = button.getBoundsInRoot().width
+
+        composeRule.onNodeWithTag(AlarmsScreenTags.LIST).performScrollToIndex(20)
+
+        button.assertIsDisplayed()
+        assertTrue(button.getBoundsInRoot().width < fullWidth)
     }
 
     @Test

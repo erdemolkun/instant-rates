@@ -1,6 +1,6 @@
 # Plan: move the whole app to Material 3 Expressive
 
-Status: in progress, steps 1 to 3 and 7 done · Written 2026-12-23
+Status: in progress, steps 1 to 3, 6 and 7 done · Written 2026-12-23
 
 The app is all Compose and Material 3, but it uses the components as they were before Expressive,
 and overrides most of their colours, type and shapes by hand. This plan lists what has to change, in
@@ -186,7 +186,7 @@ Tried on 2026-12-23 with the recommended option and the new import, on top of `d
   and `SegmentedGap` between them: rate icon leading, value as the content, source and direction as
   supporting text, switch and delete trailing. Keep `animateItem()`, with specs from the motion
   scheme.
-- **Master switch:** move it from the top bar into a labelled "Alarms" row at the top of the list.
+- **Master switch:** move it from the top bar into a labelled "Use alarms" row at the top of the list.
   An unlabelled switch in a coloured bar isn't clear, and it loses its background colour in step 2.
   When off, disable the look of the items rather than fading everything to 40%, which also
   makes text unreadable. Individual alarms can still be edited then, so they must still look
@@ -194,9 +194,10 @@ Tried on 2026-12-23 with the recommended option and the new import, on top of `d
 - **Direction arrow:** add up and down arrow icons instead of rotating the back arrow.
 - **Switches:** drop the white thumb overrides (1.8:1 on amber) and use the default colours with a
   check icon in the thumb.
-- **Add button:** `MediumExtendedFloatingActionButton` with the text "Add Alarm", shrinking to its icon
-  on scroll. Same colours as on the main screen.
-- **Empty state:** a large icon in a `MaterialShapes` container, the text, and an add button.
+- **Add button:** `ExtendedFloatingActionButton`, as the medium one covers too much of a short list,
+  with the text "Add Alarm", shrinking to its icon on scroll. Same colours as on the main screen.
+- **Empty state:** a large icon in a `MaterialShapes` container and the text. The labelled add button
+  is already on screen.
 - **Delete:** consider an undo snackbar; deleting has no confirmation today.
 
 ### 7. Dialogs and the navigation sheet

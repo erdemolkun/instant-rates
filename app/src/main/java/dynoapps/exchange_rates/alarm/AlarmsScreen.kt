@@ -1,8 +1,10 @@
 package dynoapps.exchange_rates.alarm
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,30 +17,43 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ListItemShapes
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dynoapps.exchange_rates.R
@@ -60,8 +75,8 @@ object AlarmsScreenTags {
 }
 
 /**
- * The alarms list with a master switch in the top bar. When alarms are off, the list is dimmed;
- * individual alarms can still be edited.
+ * The alarms under a switch for all of them. While it's off the alarms look inactive, but can still
+ * be changed.
  */
 @Composable
 fun AlarmsScreen(
@@ -75,70 +90,61 @@ fun AlarmsScreen(
     notificationsOff: Boolean = false,
     onTurnOnNotifications: () -> Unit = {},
 ) {
+    val listState = rememberLazyListState()
+    val atTop by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0 } }
     Scaffold(
-        topBar = {
-            RatesTopAppBar(title = stringResource(R.string.alarms), onBack = onBack) {
-                val label = stringResource(R.string.alarms)
-                Switch(
-                    checked = alarmsEnabled,
-                    onCheckedChange = onAlarmsEnabledChange,
-                    modifier = Modifier
-                        .padding(end = 12.dp)
-                        .testTag(AlarmsScreenTags.MASTER_SWITCH)
-                        .semantics { contentDescription = label },
-                )
-            }
-        },
-        floatingActionButton = {
-            FloatingActionButton(onClick = onAdd) {
-                Icon(painterResource(R.drawable.ic_add_alarm_white_24dp), stringResource(R.string.add_alarm))
-            }
-        },
+        topBar = { RatesTopAppBar(title = stringResource(R.string.alarms), onBack = onBack) },
+        floatingActionButton = { AddAlarmButton(expanded = atTop || items.isEmpty(), onClick = onAdd) },
     ) { padding ->
         val layoutDirection = LocalLayoutDirection.current
+        val contentPadding = PaddingValues(
+            start = padding.calculateStartPadding(layoutDirection) + 16.dp,
+            top = padding.calculateTopPadding() + 16.dp,
+            end = padding.calculateEndPadding(layoutDirection) + 16.dp,
+            // Room for the add button below the last alarm.
+            bottom = padding.calculateBottomPadding() + 88.dp,
+        )
         if (items.isEmpty()) {
-            Box(
+            Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(padding),
-                contentAlignment = Alignment.Center,
+                    .verticalScroll(rememberScrollState())
+                    .padding(contentPadding),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(
-                    text = stringResource(R.string.have_no_alarms),
-                    color = MaterialTheme.colorScheme.secondary,
-                    style = MaterialTheme.typography.titleMedium,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    modifier = Modifier
-                        .padding(24.dp)
-                        .testTag(AlarmsScreenTags.EMPTY),
-                )
+                MasterSwitch(alarmsEnabled, onAlarmsEnabledChange)
+                NoAlarms(Modifier.padding(vertical = 32.dp))
             }
         } else {
+            val motion = MaterialTheme.motionScheme
             LazyColumn(
+                state = listState,
                 modifier = Modifier
                     .fillMaxSize()
-                    .alpha(if (alarmsEnabled) 1f else 0.4f)
                     .testTag(AlarmsScreenTags.LIST),
-                // Room for the FAB below the last alarm.
-                contentPadding = PaddingValues(
-                    start = padding.calculateStartPadding(layoutDirection),
-                    top = padding.calculateTopPadding() + 4.dp,
-                    end = padding.calculateEndPadding(layoutDirection),
-                    bottom = padding.calculateBottomPadding() + 88.dp,
-                ),
+                contentPadding = contentPadding,
+                verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
             ) {
                 if (notificationsOff) {
                     item(key = "notifications_off", contentType = "notice") {
-                        NotificationsOffNotice(onTurnOnNotifications)
+                        NotificationsOffNotice(onTurnOnNotifications, Modifier.padding(bottom = 14.dp))
                     }
                 }
-                items(items, key = { it.id }, contentType = { "alarm" }) { item ->
+                item(key = "master_switch", contentType = "master_switch") {
+                    MasterSwitch(alarmsEnabled, onAlarmsEnabledChange, Modifier.padding(bottom = 14.dp))
+                }
+                itemsIndexed(items, key = { _, item -> item.id }, contentType = { _, _ -> "alarm" }) { index, item ->
                     AlarmItem(
                         item = item,
+                        isActive = alarmsEnabled && item.isEnabled,
+                        shapes = ListItemDefaults.segmentedShapes(index, items.size),
                         onEnabledChange = { onAlarmEnabledChange(item.id, it) },
                         onDelete = { onDelete(item.id) },
-                        modifier = Modifier.animateItem(),
+                        modifier = Modifier.animateItem(
+                            fadeInSpec = motion.defaultEffectsSpec(),
+                            placementSpec = motion.defaultSpatialSpec(),
+                            fadeOutSpec = motion.defaultEffectsSpec(),
+                        ),
                     )
                 }
             }
@@ -146,80 +152,178 @@ fun AlarmsScreen(
     }
 }
 
-/** One alarm: whether it's on, the rate and value it watches, its source and its direction. */
+/** Adds an alarm. Shrinks to its icon when not [expanded], to cover less of the list. */
 @Composable
-fun AlarmItem(
+private fun AddAlarmButton(expanded: Boolean, onClick: () -> Unit) {
+    val label = stringResource(R.string.add_alarm)
+    ExtendedFloatingActionButton(
+        text = { Text(label) },
+        // Needed next to the text too: Material hides the text from screen readers.
+        icon = { Icon(painterResource(R.drawable.ic_add_alarm_white_24dp), contentDescription = label) },
+        onClick = onClick,
+        expanded = expanded,
+    )
+}
+
+/** Turns all alarms on or off, and says what off means. */
+@Composable
+private fun MasterSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+    SegmentedListItem(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
+        modifier = modifier
+            .testTag(AlarmsScreenTags.MASTER_SWITCH)
+            .semantics { role = Role.Switch },
+        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        supportingContent = if (checked) null else {
+            { Text(stringResource(R.string.alarms_off_hint)) }
+        },
+        verticalAlignment = Alignment.CenterVertically,
+        // The whole row is the switch.
+        trailingContent = { AlarmSwitch(checked = checked, onCheckedChange = null) },
+    ) {
+        Text(stringResource(R.string.use_alarms), style = MaterialTheme.typography.titleMediumEmphasized)
+    }
+}
+
+/** A switch with a check mark while it's on, so the colour isn't the only sign. Muted when not [isActive]. */
+@Composable
+private fun AlarmSwitch(
+    checked: Boolean,
+    onCheckedChange: ((Boolean) -> Unit)?,
+    modifier: Modifier = Modifier,
+    isActive: Boolean = true,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Switch(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        modifier = modifier,
+        colors = if (isActive) {
+            // The default check mark hardly shows on the thumb in the dark theme.
+            SwitchDefaults.colors(checkedIconColor = scheme.primary)
+        } else {
+            SwitchDefaults.colors(
+                checkedTrackColor = scheme.outline,
+                checkedThumbColor = scheme.surface,
+                checkedIconColor = scheme.onSurface,
+            )
+        },
+        thumbContent = if (!checked) null else {
+            { Icon(painterResource(R.drawable.ic_check_24dp), contentDescription = null, Modifier.size(SwitchDefaults.IconSize)) }
+        },
+    )
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun NoAlarms(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(96.dp)
+                .background(MaterialTheme.colorScheme.secondaryContainer, MaterialShapes.Cookie9Sided.toShape()),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painterResource(R.drawable.ic_alarm_24dp),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.size(40.dp),
+            )
+        }
+        Text(
+            text = stringResource(R.string.have_no_alarms),
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.testTag(AlarmsScreenTags.EMPTY),
+        )
+    }
+}
+
+/**
+ * One alarm: the rate and value it watches, its source and direction, and whether it's on. An alarm
+ * that can't alert, not being [isActive], has muted colours that can still be read.
+ */
+@Composable
+private fun AlarmItem(
     item: AlarmItemState,
+    isActive: Boolean,
+    shapes: ListItemShapes,
     onEnabledChange: (Boolean) -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val secondary = MaterialTheme.colorScheme.secondary
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(8.dp)
-            .testTag(AlarmsScreenTags.item(item.id)),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-    ) {
-        Row(modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 4.dp)) {
-            Switch(
-                checked = item.isEnabled,
-                onCheckedChange = onEnabledChange,
-                modifier = Modifier.testTag(AlarmsScreenTags.itemSwitch(item.id)),
-            )
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 12.dp, top = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+    val scheme = MaterialTheme.colorScheme
+    val muted = scheme.onSurfaceVariant
+    SegmentedListItem(
+        shapes = shapes,
+        modifier = modifier.testTag(AlarmsScreenTags.item(item.id)),
+        colors = ListItemDefaults.segmentedColors(containerColor = scheme.surfaceContainerHigh),
+        verticalAlignment = Alignment.CenterVertically,
+        leadingContent = item.rateIcon?.let {
+            {
+                Icon(
+                    painterResource(it),
+                    contentDescription = null,
+                    tint = if (isActive) scheme.secondary else muted,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+        },
+        supportingContent = {
+            // Side by side, or below each other when a long name or a large font needs the room.
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (item.rateIcon != null) {
-                        Icon(
-                            painterResource(item.rateIcon),
-                            contentDescription = null,
-                            tint = secondary,
-                            modifier = Modifier.size(24.dp),
-                        )
-                        Spacer(Modifier.width(12.dp))
-                    }
-                    Text(item.value, style = MaterialTheme.typography.titleMediumEmphasized.tabularNumbers)
-                    Spacer(Modifier.width(12.dp))
                     item.sourceColor?.let {
                         SourceDot(it)
                         Spacer(Modifier.width(6.dp))
                     }
-                    Text(
-                        text = item.sourceName ?: "-",
-                        style = MaterialTheme.typography.bodyMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    Text(item.sourceName ?: "-")
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    // The back arrow, turned to point up for "above" and down for "below".
                     Icon(
-                        painterResource(R.drawable.ic_arrow_back_black_24dp),
+                        painterResource(if (item.isAbove) R.drawable.ic_arrow_up_24dp else R.drawable.ic_arrow_down_24dp),
                         contentDescription = null,
-                        tint = if (item.isAbove) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error,
-                        modifier = Modifier.rotate(if (item.isAbove) 90f else 270f),
+                        tint = if (!isActive) muted else if (item.isAbove) scheme.tertiary else scheme.error,
+                        modifier = Modifier.size(18.dp),
                     )
-                    Spacer(Modifier.width(12.dp))
-                    Text(
-                        text = stringResource(if (item.isAbove) R.string.above else R.string.below),
-                        color = secondary,
-                        style = MaterialTheme.typography.bodyMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text(stringResource(if (item.isAbove) R.string.above else R.string.below))
                 }
             }
-            IconButton(onClick = onDelete, modifier = Modifier.testTag(AlarmsScreenTags.itemDelete(item.id))) {
-                Icon(painterResource(R.drawable.ic_close_black_20dp), contentDescription = stringResource(R.string.remove))
+        },
+        trailingContent = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                val label = listOfNotNull(item.value, item.sourceName).joinToString()
+                AlarmSwitch(
+                    checked = item.isEnabled,
+                    onCheckedChange = onEnabledChange,
+                    isActive = isActive,
+                    modifier = Modifier
+                        .testTag(AlarmsScreenTags.itemSwitch(item.id))
+                        .semantics { contentDescription = label },
+                )
+                IconButton(onClick = onDelete, modifier = Modifier.testTag(AlarmsScreenTags.itemDelete(item.id))) {
+                    Icon(painterResource(R.drawable.ic_close_black_20dp), contentDescription = stringResource(R.string.remove))
+                }
             }
-        }
+        },
+    ) {
+        Text(
+            text = item.value,
+            color = if (isActive) scheme.onSurface else muted,
+            style = MaterialTheme.typography.titleMediumEmphasized.tabularNumbers,
+        )
     }
 }
 
@@ -230,12 +334,12 @@ private val previewItems = listOf(
 
 /** Tells the user why alarms can't alert them, with a way to turn notifications on. */
 @Composable
-private fun NotificationsOffNotice(onTurnOn: () -> Unit) {
+private fun NotificationsOffNotice(onTurnOn: () -> Unit, modifier: Modifier = Modifier) {
     Card(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 8.dp)
             .testTag(AlarmsScreenTags.NOTIFICATIONS_OFF),
+        shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.errorContainer,
             contentColor = MaterialTheme.colorScheme.onErrorContainer,
