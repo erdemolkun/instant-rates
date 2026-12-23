@@ -60,16 +60,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
 import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.model.rates.ValueType
 import dynoapps.exchange_rates.ui.compose.BarAction
 import dynoapps.exchange_rates.ui.compose.RatesTheme
+import dynoapps.exchange_rates.ui.compose.tabularNumbers
 
 /** Test tags for [LandingScreen]. */
 object LandingScreenTags {
@@ -96,10 +95,9 @@ fun LandingScreen(
     onSourcesClick: () -> Unit,
     onAddAlarmClick: () -> Unit,
 ) {
-    val colors = RatesTheme.colors
     Scaffold(
         bottomBar = {
-            BottomAppBar(containerColor = colors.bar, contentColor = colors.onBar) {
+            BottomAppBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                 BarAction(R.drawable.ic_hamburger, stringResource(R.string.menu), onMenuClick)
                 Spacer(Modifier.weight(1f))
                 BarAction(R.drawable.ic_update_white_24dp, stringResource(R.string.time_interval), onIntervalClick)
@@ -107,7 +105,7 @@ fun LandingScreen(
             }
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onAddAlarmClick, containerColor = colors.bar, contentColor = colors.onBar) {
+            FloatingActionButton(onClick = onAddAlarmClick) {
                 Icon(painterResource(R.drawable.ic_add_alarm_white_24dp), stringResource(R.string.add_alarm))
             }
         },
@@ -124,8 +122,7 @@ fun LandingScreen(
                 Text(
                     text = stringResource(R.string.interval_hint, intervalSelection),
                     color = MaterialTheme.colorScheme.secondary,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleSmallEmphasized,
                     modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 12.dp),
                 )
                 if (sourcesStatus != SourcesStatus.READY) SourcesNotice(failed = sourcesStatus == SourcesStatus.FAILED)
@@ -153,7 +150,7 @@ private fun SourcesNotice(failed: Boolean) {
     Text(
         text = stringResource(if (failed) R.string.sources_failed else R.string.sources_loading),
         color = MaterialTheme.colorScheme.secondary,
-        fontSize = 15.sp,
+        style = MaterialTheme.typography.bodyLarge,
         modifier = Modifier
             .padding(horizontal = 16.dp, vertical = 12.dp)
             .testTag(LandingScreenTags.SOURCES_NOTICE),
@@ -239,7 +236,6 @@ private fun RateIcon(@DrawableRes icon: Int, inset: Boolean) {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun RateCard(card: RateCardState, onClick: () -> Unit, onLongClick: () -> Unit, modifier: Modifier = Modifier) {
-    val colors = RatesTheme.colors
     val valueAlpha = remember { Animatable(1f) }
     var shownValue by remember { mutableStateOf(card.value) }
     LaunchedEffect(card.value) {
@@ -251,23 +247,23 @@ fun RateCard(card: RateCardState, onClick: () -> Unit, onLongClick: () -> Unit, 
     }
     Card(
         modifier = modifier.padding(4.dp),
-        colors = CardDefaults.cardColors(containerColor = colors.card),
+        shape = MaterialTheme.shapes.largeIncreased,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
     ) {
         Column(
             modifier = Modifier
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick)
                 .defaultMinSize(minWidth = 100.dp, minHeight = 72.dp)
-                .padding(4.dp),
+                .padding(horizontal = 12.dp, vertical = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Text(card.title, color = colors.cardTitle, fontSize = 15.sp, modifier = Modifier.padding(4.dp))
+            Text(card.title, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 4.dp))
             Text(
                 text = card.value,
                 color = MaterialTheme.colorScheme.primary,
-                fontSize = 17.sp,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleLargeEmphasized.tabularNumbers,
                 modifier = Modifier.graphicsLayer { alpha = valueAlpha.value },
             )
         }
@@ -310,7 +306,7 @@ fun NoProviderLabel(onSourcesClick: () -> Unit, modifier: Modifier = Modifier) {
         text = text,
         inlineContent = inlineContent,
         color = color,
-        fontSize = 15.sp,
+        style = MaterialTheme.typography.bodyLarge,
         modifier = modifier
             .heightIn(min = 72.dp)
             .wrapContentHeight(Alignment.CenterVertically)

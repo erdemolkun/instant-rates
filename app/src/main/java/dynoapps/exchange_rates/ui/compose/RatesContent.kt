@@ -4,6 +4,7 @@ import android.graphics.Color
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.drawable.toDrawable
 
 
@@ -20,5 +21,5 @@ fun ComponentActivity.applyRatesWindowTheme(dark: Boolean, navigationBarContrast
     )
     // enableEdgeToEdge turns the scrim on, so this goes after it.
     window.isNavigationBarContrastEnforced = navigationBarContrast
-    window.setBackgroundDrawable((if (dark) Color.rgb(0x12, 0x12, 0x12) else Color.WHITE).toDrawable())
+    window.setBackgroundDrawable((if (dark) DarkColors else LightColors).background.toArgb().toDrawable())
 }

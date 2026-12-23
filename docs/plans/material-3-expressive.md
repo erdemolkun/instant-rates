@@ -1,10 +1,10 @@
 # Plan: move the whole app to Material 3 Expressive
 
-Status: proposed · Written 2026-12-23
+Status: in progress, steps 1 to 3 done · Written 2026-12-23
 
 The app is all Compose and Material 3, but it uses the components as they were before Expressive,
 and overrides most of their colours, type and shapes by hand. This plan lists what has to change, in
-an order where every step can be merged on its own. Nothing here is implemented yet.
+an order where every step can be merged on its own.
 
 ## What Expressive means here
 
@@ -85,8 +85,7 @@ Two more, from the same cause:
   `@OptIn(ExperimentalMaterial3ExpressiveApi::class)`: `LoadingIndicator`,
   `ContainedLoadingIndicator`, `PullToRefreshDefaults.LoadingIndicator` and
   `RoundedPolygon.toShape()`. Opt in where they are used, not for the whole module.
-- Two new deprecation warnings: the `RippleConfiguration` constructor in `RatesTheme.kt`, which step 2
-  removes, and `rememberModalBottomSheetState` in `NavigationBottomSheet.kt`, for step 7.
+- Two new deprecation warnings: the `RippleConfiguration` constructor in `RatesTheme.kt`, for step 2, and `rememberModalBottomSheetState` in `NavigationBottomSheet.kt`, for step 7.
 
 Tried on 2026-12-23 with the recommended option and the new import, on top of `develop`
 (`c1b8c1d`): `verifyRoborazziDebug` passes all 155 tests with no screenshot changed, and the minified
@@ -111,8 +110,9 @@ Tried on 2026-12-23 with the recommended option and the new import, on top of `d
   `surfaceContainerHigh`, and `cardTitle` becomes `onSurfaceVariant`.
 - Move the colours into Kotlin and delete `themedColors()`. `window_background` stays in XML for
   `themes.xml`, and must match `background` in both themes, or the app flashes on start.
-- Remove `DarkRipple`: it exists because the bars are near-black, which they no longer are. Check
-  presses are visible in the dark theme, and replace `RippleTest` with a contrast test (step 9).
+- Keep `DarkRipple` and `RippleTest`. The dark surfaces are still near-black, where Material's own press
+  feedback is barely visible. 1.5.0 deprecates setting its strength without offering a replacement, so
+  suppress the warning.
 - Keep `sourceColors`. Check the server's source colours against the new card surfaces: the light
   gold `#D4AF37` is already weak as text on light cards. Use it for a dot next to the name and
   `onSurface` for the name itself. The colours come from the server, so the app must not
@@ -277,7 +277,7 @@ mix both looks.
 
 ## Done when
 
-- `RatesColors`, `DarkRipple` and `themedColors()` are gone, and no screen sets a hex colour,
+- `RatesColors` and `themedColors()` are gone, and no screen sets a hex colour,
   `fontSize` or `fontWeight` outside the theme and previews.
 - The contrast test passes for both themes.
 - No part of either theme shows Material's default purple.

@@ -25,10 +25,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.ui.compose.RatesTheme
 import kotlinx.coroutines.launch
@@ -83,13 +81,12 @@ private fun NavigationSheetContent(
             Column {
                 Text(
                     text = stringResource(R.string.app_name),
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleMediumEmphasized,
                     color = MaterialTheme.colorScheme.secondary,
                 )
                 Text(
                     text = stringResource(R.string.version_placeholder, version),
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.secondary,
                 )
             }
@@ -113,7 +110,7 @@ private fun NavigationSheetContent(
 private fun SectionTitle(text: String) {
     Text(
         text = text,
-        style = MaterialTheme.typography.bodyMedium,
+        style = MaterialTheme.typography.titleSmallEmphasized,
         modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 6.dp),
     )
 }
@@ -130,7 +127,7 @@ private fun NavigationItem(@DrawableRes icon: Int, text: String, onClick: () -> 
     ) {
         Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
         Spacer(Modifier.width(16.dp))
-        Text(text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Text(text, style = MaterialTheme.typography.titleMediumEmphasized)
     }
 }
 

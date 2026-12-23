@@ -1,5 +1,6 @@
 package dynoapps.exchange_rates.alarm
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -24,7 +26,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -32,26 +33,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.data.SourceColor
 import dynoapps.exchange_rates.ui.compose.RatesTheme
 import dynoapps.exchange_rates.ui.compose.RatesTopAppBar
-
-private val AboveColor = Color(0xFF99CC00)
-private val BelowColor = Color(0xFFFF4444)
+import dynoapps.exchange_rates.ui.compose.tabularNumbers
 
 /** Test tags for [AlarmsScreen]. */
 object AlarmsScreenTags {
@@ -91,20 +87,12 @@ fun AlarmsScreen(
                         .padding(end = 12.dp)
                         .testTag(AlarmsScreenTags.MASTER_SWITCH)
                         .semantics { contentDescription = label },
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = Color.White,
-                        uncheckedTrackColor = Color.White.copy(alpha = 0.3f),
-                    ),
                 )
             }
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onAdd, containerColor = MaterialTheme.colorScheme.primary) {
-                Icon(
-                    painterResource(R.drawable.ic_add_alarm_white_24dp),
-                    contentDescription = stringResource(R.string.add_alarm),
-                    tint = MaterialTheme.colorScheme.secondary,
-                )
+            FloatingActionButton(onClick = onAdd) {
+                Icon(painterResource(R.drawable.ic_add_alarm_white_24dp), stringResource(R.string.add_alarm))
             }
         },
     ) { padding ->
@@ -119,7 +107,7 @@ fun AlarmsScreen(
                 Text(
                     text = stringResource(R.string.have_no_alarms),
                     color = MaterialTheme.colorScheme.secondary,
-                    fontSize = 18.sp,
+                    style = MaterialTheme.typography.titleMedium,
                     textAlign = TextAlign.Center,
                     maxLines = 2,
                     modifier = Modifier
@@ -173,7 +161,7 @@ fun AlarmItem(
             .fillMaxWidth()
             .padding(8.dp)
             .testTag(AlarmsScreenTags.item(item.id)),
-        colors = CardDefaults.cardColors(containerColor = RatesTheme.colors.card),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
     ) {
         Row(modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 4.dp)) {
@@ -181,7 +169,6 @@ fun AlarmItem(
                 checked = item.isEnabled,
                 onCheckedChange = onEnabledChange,
                 modifier = Modifier.testTag(AlarmsScreenTags.itemSwitch(item.id)),
-                colors = SwitchDefaults.colors(checkedThumbColor = Color.White),
             )
             Column(
                 modifier = Modifier
@@ -199,13 +186,16 @@ fun AlarmItem(
                         )
                         Spacer(Modifier.width(12.dp))
                     }
-                    Text(item.value, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text(item.value, style = MaterialTheme.typography.titleMediumEmphasized.tabularNumbers)
                     Spacer(Modifier.width(12.dp))
+                    // The sources' colours suit chart lines; some are too light for text.
+                    item.sourceColor?.let {
+                        Spacer(Modifier.size(10.dp).background(RatesTheme.color(it), CircleShape))
+                        Spacer(Modifier.width(6.dp))
+                    }
                     Text(
                         text = item.sourceName ?: "-",
-                        color = item.sourceColor?.let { RatesTheme.color(it) } ?: secondary,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.bodyMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -215,15 +205,14 @@ fun AlarmItem(
                     Icon(
                         painterResource(R.drawable.ic_arrow_back_black_24dp),
                         contentDescription = null,
-                        tint = if (item.isAbove) AboveColor else BelowColor,
+                        tint = if (item.isAbove) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error,
                         modifier = Modifier.rotate(if (item.isAbove) 90f else 270f),
                     )
                     Spacer(Modifier.width(12.dp))
                     Text(
                         text = stringResource(if (item.isAbove) R.string.above else R.string.below),
                         color = secondary,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.bodyMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -255,11 +244,11 @@ private fun NotificationsOffNotice(onTurnOn: () -> Unit) {
         ),
     ) {
         Column(modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 4.dp)) {
-            Text(stringResource(R.string.alarm_notifications_off), fontSize = 15.sp)
+            Text(stringResource(R.string.alarm_notifications_off), style = MaterialTheme.typography.bodyMedium)
             TextButton(
                 onClick = onTurnOn,
                 modifier = Modifier.align(Alignment.End),
-                // The accent colour is hard to read on the error container.
+                // The primary colour is hard to read on the error container.
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onErrorContainer),
             ) {
                 Text(stringResource(R.string.turn_on))

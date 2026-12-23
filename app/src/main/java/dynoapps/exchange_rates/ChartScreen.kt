@@ -24,7 +24,6 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import dynoapps.exchange_rates.ui.compose.BarAction
 import dynoapps.exchange_rates.ui.compose.RatesTheme
 import dynoapps.exchange_rates.ui.compose.RatesTopAppBar
@@ -80,7 +79,7 @@ fun ChartScreen(
                 Text(
                     text = title,
                     color = MaterialTheme.colorScheme.secondary,
-                    fontSize = 14.sp,
+                    style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.padding(vertical = 12.dp),
                 )
                 chart(

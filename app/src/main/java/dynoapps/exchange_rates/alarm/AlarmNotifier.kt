@@ -60,7 +60,7 @@ class NotificationAlarmNotifier @Inject constructor(
             .setContentTitle(context.getString(R.string.app_name))
             .setDefaults(Notification.DEFAULT_SOUND or Notification.DEFAULT_VIBRATE or Notification.DEFAULT_LIGHTS)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))
-            .setColor(ContextCompat.getColor(context, R.color.colorPrimary))
+            .setColor(ContextCompat.getColor(context, R.color.notification))
             .setContentIntent(openAlarms)
             .setContentText(message)
             .setAutoCancel(true)

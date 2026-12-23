@@ -1,7 +1,6 @@
 package dynoapps.exchange_rates
 
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -9,15 +8,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
 import com.patrykandpatrick.vico.compose.cartesian.CartesianMeasuringContext
 import com.patrykandpatrick.vico.compose.cartesian.Zoom
 import com.patrykandpatrick.vico.compose.cartesian.axis.Axis
 import com.patrykandpatrick.vico.compose.cartesian.axis.HorizontalAxis
 import com.patrykandpatrick.vico.compose.cartesian.axis.VerticalAxis
+import com.patrykandpatrick.vico.compose.cartesian.axis.rememberAxisLabelComponent
 import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartModelProducer
 import com.patrykandpatrick.vico.compose.cartesian.data.CartesianLayerRangeProvider
 import com.patrykandpatrick.vico.compose.cartesian.data.CartesianValueFormatter
@@ -43,6 +41,7 @@ import com.patrykandpatrick.vico.compose.m3.common.rememberM3VicoTheme
 import dynoapps.exchange_rates.data.SourceColor
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.ui.compose.RatesTheme
+import dynoapps.exchange_rates.ui.compose.tabularNumbers
 import dynoapps.exchange_rates.util.RateValueFormat
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -83,13 +82,16 @@ fun RateChart(
     ProvideVicoTheme(rememberM3VicoTheme(textColor = MaterialTheme.colorScheme.onSurface)) {
         val rateFormat = remember { RateValueFormat() }
         val legendLabel = rememberTextComponent(
-            style = TextStyle(color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp),
+            style = MaterialTheme.typography.labelMedium.copy(color = MaterialTheme.colorScheme.onSurface),
             padding = Insets(end = 8.dp),
         )
+        val axisLabel = rememberAxisLabelComponent(
+            style = MaterialTheme.typography.labelMedium.tabularNumbers.copy(color = MaterialTheme.colorScheme.onSurface),
+        )
         val markerLabel = rememberTextComponent(
-            style = TextStyle(color = Color.White, fontSize = 12.sp),
+            style = MaterialTheme.typography.labelMedium.tabularNumbers.copy(color = MaterialTheme.colorScheme.inverseOnSurface),
             padding = Insets(horizontal = 6.dp, vertical = 4.dp),
-            background = rememberShapeComponent(Fill(MaterialTheme.colorScheme.inverseSurface), RoundedCornerShape(4.dp)),
+            background = rememberShapeComponent(Fill(MaterialTheme.colorScheme.inverseSurface), MaterialTheme.shapes.extraSmall),
         )
         // Looked up here, so the lines change with the theme.
         val color = RatesTheme.sourceColors
@@ -104,12 +106,14 @@ fun RateChart(
                     rangeProvider = WindowRange,
                 ),
                 endAxis = VerticalAxis.rememberEnd(
+                    label = axisLabel,
                     valueFormatter = remember(rateType) {
                         CartesianValueFormatter { _, value, _ -> rateFormat.format(value.toFloat(), rateType) }
                     },
                     itemPlacer = remember { VerticalAxis.ItemPlacer.count(count = { 5 }) },
                 ),
                 bottomAxis = HorizontalAxis.rememberBottom(
+                    label = axisLabel,
                     valueFormatter = timeFormat,
                     itemPlacer = remember {
                         HorizontalAxis.ItemPlacer.aligned(
