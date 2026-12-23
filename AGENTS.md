@@ -86,6 +86,8 @@ computer); otherwise it uses the Cloud Run server. Release builds only allow `ht
   - `feature/<short-topic>` for feature work, e.g. `feature/sources-icon`.
 - Commit subjects are short imperative sentences in sentence case, with no prefix, e.g. "Dash every
   sell line in the chart". The body says why.
+- A user-visible change gets a line in `CHANGELOG.md`, under the next version to release. Releases
+  are tags on `develop`, made by the Release workflow: see `docs/releasing.md`.
 - A pull request description says what changed, why, and how it was tested.
 - Never commit secrets: `signing/release.jks`, `signing/*.signing.properties`, `local.properties`
   (all git-ignored). `signing/debug.keystore` is the shared debug key and is meant to be tracked.
