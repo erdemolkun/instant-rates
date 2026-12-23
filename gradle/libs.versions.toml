@@ -12,6 +12,9 @@ minSdk = "33"
 activity = "1.13.0"
 benchmark = "1.5.0"
 composeBom = "2026.09.00"
+# Newer than the BOM's 1.4.0, which has no Material 3 Expressive components. The BOMs that include
+# 1.5.0 also bring Compose 1.13, which needs compileSdk 37.1; remove this once the app has that.
+material3 = "1.5.0"
 annotation = "1.11.0"
 core = "1.19.1"
 datastore = "1.3.0"
@@ -47,7 +50,7 @@ robolectric = "4.18.1"
 androidx-activity = { module = "androidx.activity:activity", version.ref = "activity" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
 androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
-androidx-compose-material3 = { module = "androidx.compose.material3:material3" }
+androidx-compose-material3 = { module = "androidx.compose.material3:material3", version.ref = "material3" }
 androidx-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
 androidx-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
 androidx-compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
