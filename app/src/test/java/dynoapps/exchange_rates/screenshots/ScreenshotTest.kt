@@ -122,7 +122,7 @@ class ScreenshotTest(private val case: Case) {
             Variant("font150", widthDp = 400, heightDp = 800, fontScale = 1.5f),
         )
 
-        /** The joined buttons have the least room to spare for longer words. */
+        /** Turkish words are often longer: for the places with the least room to spare. */
         private val turkishVariant = Variant("tr-font150", widthDp = 400, heightDp = 800, fontScale = 1.5f, locale = "tr")
 
         private fun screen(name: String, content: @Composable () -> Unit) =
@@ -164,7 +164,8 @@ class ScreenshotTest(private val case: Case) {
                 open("LandingScreen_IntervalDialog", { Landing() }) { Interval() } +
                 open("LandingScreen_AddAlarmDialog", { Landing() }) { AddAlarm() } +
                 open("AlarmsScreen_AddAlarmDialog", { Alarms() }) { AddAlarm() } +
-                Case("AddAlarmDialog", turkishVariant) { AddAlarm() }
+                Case("AddAlarmDialog", turkishVariant) { AddAlarm() } +
+                Case("AlarmsScreen", turkishVariant) { Alarms(enabled = false) }
     }
 }
 
