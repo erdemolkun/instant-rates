@@ -1,12 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#607D8B</color>
-    <color name="colorAccent">@color/colorOrange</color>
-
-    <!-- Rate cards, alarm cards and the chart. -->
-    <color name="card_background">#f3f3f3</color>
-    <color name="window_background">#ffffff</color>
-
-    <color name="colorOrange">#FFB300</color>
-
+    <!-- Shown until the first frame: the theme's background, from RatesColorSchemes.kt. -->
+    <color name="window_background">#F8F9FB</color>
+    <!-- The app name and icon on alarm notifications. -->
+    <color name="notification">#607D8B</color>
 </resources>

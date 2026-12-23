@@ -1,21 +1,17 @@
 package dynoapps.exchange_rates.alarm
 
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -23,22 +19,27 @@ import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
@@ -91,7 +92,6 @@ fun AddAlarmDialog(
     onAdd: (value: Float, isAbove: Boolean, source: SourceType, rateType: RateType) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val context = LocalContext.current
     var value by remember { mutableStateOf(TextFieldValue(initialValue, TextRange(initialValue.length))) }
     var showError by remember { mutableStateOf(false) }
     var isAbove by remember { mutableStateOf(true) }
@@ -141,9 +141,20 @@ fun AddAlarmDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Row(Modifier.selectableGroup()) {
-                    DirectionOption(stringResource(R.string.above), selected = isAbove) { isAbove = true }
-                    DirectionOption(stringResource(R.string.below), selected = !isAbove) { isAbove = false }
+                Row(
+                    modifier = Modifier.selectableGroup(),
+                    horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+                ) {
+                    DirectionOption(
+                        text = stringResource(R.string.above),
+                        selected = isAbove,
+                        shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
+                    ) { isAbove = true }
+                    DirectionOption(
+                        text = stringResource(R.string.below),
+                        selected = !isAbove,
+                        shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
+                    ) { isAbove = false }
                 }
                 DropdownField(
                     label = stringResource(R.string.sources),
@@ -164,14 +175,13 @@ fun AddAlarmDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            Button(
                 onClick = {
                     val alarmValue = parseAlarmInput(value.text)
                     val alarmSource = source
                     val alarmRateType = rateType
                     if (alarmValue == null || alarmSource == null || alarmRateType == null) {
                         showError = true
-                        Toast.makeText(context, R.string.check_value, Toast.LENGTH_SHORT).show()
                     } else {
                         onAdd(alarmValue, isAbove, alarmSource.type, alarmRateType)
                     }
@@ -182,22 +192,25 @@ fun AddAlarmDialog(
     )
 }
 
+/** One of two joined buttons, of which one is always selected. */
 @Composable
 private fun RowScope.DirectionOption(
     text: String,
     selected: Boolean,
+    shapes: ToggleButtonShapes,
     onClick: () -> Unit,
 ) {
-    Row(
+    ToggleButton(
+        checked = selected,
+        onCheckedChange = { onClick() },
+        shapes = shapes,
+        // The default hardly shows on a dialog; this is what its lists use.
+        colors = ToggleButtonDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
         modifier = Modifier
             .weight(1f)
-            .heightIn(min = 48.dp)
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
-        verticalAlignment = Alignment.CenterVertically,
+            .semantics { role = Role.RadioButton },
     ) {
-        RadioButton(selected = selected, onClick = null)
-        Spacer(Modifier.width(8.dp))
-        Text(text, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+        Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -223,15 +236,26 @@ private fun <T> DropdownField(
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                 .fillMaxWidth(),
         )
-        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            items.forEach { item ->
-                DropdownMenuItem(
+        ExposedDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            shape = MenuDefaults.standaloneGroupShape,
+            containerColor = MenuDefaults.groupStandardContainerColor,
+        ) {
+            items.forEachIndexed { index, item ->
+                SelectableDropdownMenuItem(
+                    selected = item == selected,
+                    shapes = MenuDefaults.itemShape(index, items.size),
+                    // As in the app's other lists; the default is the green that stands for "above".
+                    colors = MenuDefaults.selectableItemColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        selectedTextColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    ),
                     text = { Text(itemText(item)) },
                     onClick = {
                         onSelected(item)
                         expanded = false
                     },
-                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
                 )
             }
         }

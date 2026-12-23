@@ -1,8 +1,6 @@
 package dynoapps.exchange_rates.ui.compose
 
-import android.widget.Toast
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.data.CurrencySource
@@ -21,22 +19,19 @@ fun SourcesDialog(
     onApply: (enabledTypes: Set<SourceType>) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val context = LocalContext.current
     MultiChoiceDialog(
         title = stringResource(R.string.select_sources),
         items = sources.map { it.name },
+        dots = sources.map { it.color },
         initialChecked = sources.map { it.isEnabled },
         confirmText = stringResource(R.string.apply),
         dismissText = stringResource(R.string.dismiss),
+        noneCheckedError = stringResource(R.string.select_at_least_one_source),
+        emptyText = stringResource(R.string.sources_loading),
         onConfirm = { checked ->
-            if (checked.none { it }) {
-                Toast.makeText(context, R.string.select_at_least_one_source, Toast.LENGTH_SHORT).show()
-            } else {
-                onApply(sources.filterIndexed { index, _ -> checked[index] }.map { it.type }.toSet())
-            }
+            onApply(sources.filterIndexed { index, _ -> checked[index] }.map { it.type }.toSet())
         },
         onDismiss = onDismiss,
-        emptyText = stringResource(R.string.sources_loading),
     )
 }
 

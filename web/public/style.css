@@ -1,48 +1,47 @@
-/* Colours follow the app's: res/values/colors.xml, res/values-night/colors.xml and RatesTheme.kt. */
+/* Colours follow the app's: RatesColorSchemes.kt. */
 :root {
-  --bar: #607d8b;
-  --background: #fff;
-  --text: #1c1c1c;
-  --muted: #546e7a;
-  --card: #f3f3f3;
-  --card-title: #546e7a;
-  /* The app's accent is hard to read as text on the light cards, so text uses a darker one. */
-  --accent: #ffb300;
-  --accent-text: #8f5a00;
-  --surface: #fff;
-  --outline: #bdbdbd;
-  --error: #b3261e;
+  --bar: #edeef0;
+  --background: #f8f9fb;
+  --text: #191c1e;
+  --muted: #4d616c;
+  --card: #e7e8ea;
+  --card-title: #40484c;
+  /* Amber is hard to read as text on light surfaces, so text uses a darker one. */
+  --accent-text: #7e5700;
+  --surface: #e7e8ea;
+  --outline: #c0c8cd;
+  --error: #ba1a1a;
   color-scheme: light;
 }
 
 /* The dark colours twice: for the device's theme and for the theme chosen on the page. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bar: #222;
-    --background: #121212;
-    --text: #e6e6e6;
-    --muted: #bdbdbd;
-    --card: #2c2c2c;
-    --card-title: #e6e6e6;
+    --bar: #1d2022;
+    --background: #111415;
+    --text: #e1e2e4;
+    --muted: #b4cad6;
+    --card: #272a2c;
+    --card-title: #c0c8cd;
     --accent-text: #ffb300;
-    --surface: #2c2c2c;
-    --outline: #424242;
-    --error: #f2b8b5;
+    --surface: #272a2c;
+    --outline: #40484c;
+    --error: #ffb4ab;
     color-scheme: dark;
   }
 }
 
 :root[data-theme='dark'] {
-  --bar: #222;
-  --background: #121212;
-  --text: #e6e6e6;
-  --muted: #bdbdbd;
-  --card: #2c2c2c;
-  --card-title: #e6e6e6;
+  --bar: #1d2022;
+  --background: #111415;
+  --text: #e1e2e4;
+  --muted: #b4cad6;
+  --card: #272a2c;
+  --card-title: #c0c8cd;
   --accent-text: #ffb300;
-  --surface: #2c2c2c;
-  --outline: #424242;
-  --error: #f2b8b5;
+  --surface: #272a2c;
+  --outline: #40484c;
+  --error: #ffb4ab;
   color-scheme: dark;
 }
 
@@ -61,7 +60,7 @@ body {
 
 .icon { width: 24px; height: 24px; fill: currentColor; flex: none; }
 
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
 
 header {
   position: sticky;
@@ -73,7 +72,7 @@ header {
   min-height: 56px;
   padding: 4px max(12px, calc((100vw - 1280px) / 2));
   background: var(--bar);
-  color: #fff;
+  color: var(--text);
 }
 
 h1 { flex: 1; min-width: 0; margin: 0 4px; overflow: hidden; font-size: clamp(16px, 4.6vw, 20px); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
@@ -96,9 +95,9 @@ header a {
 }
 
 header button:hover,
-header a:hover { background: rgb(255 255 255 / 0.12); }
+header a:hover { background: rgb(128 128 128 / 0.15); }
 header button:active,
-header a:active { background: rgb(255 255 255 / 0.24); }
+header a:active { background: rgb(128 128 128 / 0.3); }
 header button:disabled { opacity: 0.5; cursor: default; }
 header button span { display: none; }
 
@@ -143,15 +142,15 @@ main { max-width: 1280px; margin: 0 auto; padding: 0 0 32px; }
   min-width: 112px;
   min-height: 72px;
   padding: 8px 12px;
-  border-radius: 12px;
+  border-radius: 20px;
   background: var(--card);
   color: inherit;
   text-decoration: none;
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
 }
 .card:hover { box-shadow: 0 2px 8px rgb(0 0 0 / 0.35); }
-.card .title { color: var(--card-title); font-size: 15px; }
-.card .value { color: var(--accent-text); font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.card .title { color: var(--card-title); font-size: 14px; font-weight: 500; }
+.card .value { color: var(--accent-text); font-size: 22px; font-weight: 500; font-variant-numeric: tabular-nums; }
 
 .empty { margin: 0; padding: 12px 16px; }
 
@@ -187,7 +186,7 @@ main { max-width: 1280px; margin: 0 auto; padding: 0 0 32px; }
   position: absolute;
   top: 8px;
   padding: 8px 10px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--text);
   color: var(--background);
   font-size: 13px;
@@ -213,9 +212,9 @@ dialog {
 }
 dialog::backdrop { background: rgb(0 0 0 / 0.5); }
 dialog form { padding: 24px; }
-dialog h2 { margin: 0 0 12px; font-size: 22px; font-weight: 400; }
+dialog h2 { margin: 0 0 12px; font-size: 24px; font-weight: 400; }
 dialog label { display: flex; align-items: center; gap: 16px; min-height: 44px; cursor: pointer; }
-dialog input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+dialog input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent-text); }
 dialog .error { min-height: 1.4em; margin: 4px 0; color: var(--error); font-size: 14px; }
 .buttons { display: flex; justify-content: flex-end; gap: 8px; }
 .buttons button {
@@ -245,7 +244,7 @@ dialog .error { min-height: 1.4em; margin: 4px 0; color: var(--error); font-size
   #chart-panel { position: sticky; top: 64px; padding: 16px; }
   .cards { flex-wrap: wrap; }
   .row { border-left: 4px solid transparent; }
-  .row.selected { border-left-color: var(--accent); }
+  .row.selected { border-left-color: var(--accent-text); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
