@@ -3,6 +3,23 @@
 What changed for users in each version, newest first. The Release workflow
 (`docs/releasing.md`) puts a version's section in its GitHub release, so add one before releasing.
 
+## 0.6
+
+A new look for the whole app, in Google's Material 3 Expressive style.
+
+### New
+- A "Use alarms" switch turns all alarms on or off, and says what off means.
+- The main screen shows all of a rate's cards on wide windows, such as tablets.
+
+### Changed
+- New colours, text styles and icons, easier to read in both themes, in the app and on the website.
+- The main screen has a floating toolbar, which shrinks to the add alarm button as you scroll.
+- The chart has a surface of its own, with the rate and the update interval in the title.
+- The dialogs and the menu are clearer, and explain mistakes in the dialog itself.
+- Long source names are no longer cut off in the alarms at large text sizes.
+- Screens slide and fade as you move between them.
+- Screen readers say which alarm a switch is for, and that a long press on a rate adds an alarm.
+
 ## 0.5
 
 **Needs Android 13 or later.**
@@ -16,12 +33,6 @@ What changed for users in each version, newest first. The Release workflow
 
 ### Changed
 - All screens are redesigned, with a new live chart. Sell lines are dashed.
-- New colours and text styles, easier to read in both themes, in the app and on the website.
-- Redesigned main screen, with a floating toolbar. Wide windows show all of a rate's cards.
-- Redesigned chart screen, with the update interval under the title.
-- Redesigned alarms screen, with a labelled switch for all alarms.
-- New icons, and livelier transitions between screens.
-- Redesigned dialogs and menu. Mistakes are explained in the dialog itself.
 - Source colours are clearer, with lighter ones in the dark theme.
 - Tapping an alarm notification opens the alarms.
 - Rates update, and alarms are checked, only while the app is open. It no longer runs in the
