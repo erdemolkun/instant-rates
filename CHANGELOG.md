@@ -3,6 +3,11 @@
 What changed for users in each version, newest first. The Release workflow
 (`docs/releasing.md`) puts a version's section in its GitHub release, so add one before releasing.
 
+## 0.7
+
+### New
+- Swipe an alarm to the left to delete it.
+
 ## 0.6.2
 
 The app is the same as 0.6. Releases now have the screenshots as files too. This is what 0.6 brought:
