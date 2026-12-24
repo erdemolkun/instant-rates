@@ -4,18 +4,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dynoapps.exchange_rates.data.CurrencySource
 import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.data.SourcesRepository
-import dynoapps.exchange_rates.di.ApplicationScope
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.model.rates.ValueType
 import dynoapps.exchange_rates.util.launchLogging
-import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
+import org.koin.compose.viewmodel.koinViewModel
 
 /** What the add-alarm dialog preselects; null leaves a field to the dialog's default. */
 data class AddAlarmRequest(
@@ -48,11 +45,10 @@ data class AddAlarmRequest(
 }
 
 /** The enabled sources for the add-alarm dialog, and saving the alarm the user enters. */
-@HiltViewModel
-class AddAlarmViewModel @Inject constructor(
+class AddAlarmViewModel(
     private val sourcesRepository: SourcesRepository,
     private val alarmsRepository: AlarmsRepository,
-    @ApplicationScope private val applicationScope: CoroutineScope,
+    private val applicationScope: CoroutineScope,
 ) : ViewModel() {
 
     fun enabledSources(): List<CurrencySource> = sourcesRepository.sources.value.filter { it.isEnabled }
@@ -78,7 +74,7 @@ fun AddAlarmHost(
     request: AddAlarmRequest,
     onClose: () -> Unit,
     onAdded: () -> Unit,
-    viewModel: AddAlarmViewModel = hiltViewModel(),
+    viewModel: AddAlarmViewModel = koinViewModel(),
 ) {
     // Read once: a list arriving from the server shouldn't change the dialog under the user.
     val sources = remember(viewModel) { viewModel.enabledSources() }

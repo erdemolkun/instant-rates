@@ -7,10 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import dynoapps.exchange_rates.di.ApplicationScope
 import java.io.IOException
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -28,10 +25,9 @@ import timber.log.Timber
  * for the disk; screens hold their first frame until [isLoaded] (see `MainActivity`). Writes are
  * asynchronous too.
  */
-@Singleton
-class DataStoreSettingsRepository @Inject constructor(
+class DataStoreSettingsRepository(
     private val dataStore: DataStore<Preferences>,
-    @ApplicationScope private val scope: CoroutineScope,
+    private val scope: CoroutineScope,
 ) : SettingsRepository {
 
     private val _sources = MutableStateFlow<String?>(null)

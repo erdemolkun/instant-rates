@@ -6,7 +6,7 @@ live USD, EUR, EUR/USD and gold (ONS) rates from Turkish sources, with charts an
 ## Layout
 
 - `app/`: the Android app, Kotlin, Jetpack Compose, Navigation 3 (routes in
-  `navigation/Routes.kt`), Hilt, Room for alarms and DataStore for settings.
+  `navigation/Routes.kt`), Koin (modules in `di/`), Room for alarms and DataStore for settings.
 - `core/`: plain Kotlin (JVM) shared by the app and the server: models, the rates server's API and
   client (`api/`), alarms logic.
 - `server/`: the rates server (Kotlin, JVM). It fetches the sources' sites; the app only talks to
@@ -70,7 +70,7 @@ computer); otherwise it uses the Cloud Run server. Release builds only allow `ht
 
 - Follow the existing style (`code_style.xml`), and match the surrounding code.
 - Tests use fakes, not a mocking library: see `app/src/test/.../TestData.kt`. Repositories and
-  settings are interfaces bound with Hilt.
+  settings are interfaces bound in the Koin modules.
 - Behaviour that depends on the app being paused or left belongs in Robolectric tests; apksim
   doesn't pause the app on Home.
 - User-facing strings go in `res/values/strings.xml` with a Turkish translation in

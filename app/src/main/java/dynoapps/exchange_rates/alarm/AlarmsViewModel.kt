@@ -3,15 +3,12 @@ package dynoapps.exchange_rates.alarm
 import androidx.annotation.DrawableRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dynoapps.exchange_rates.data.CurrencySource
 import dynoapps.exchange_rates.data.SourceColor
 import dynoapps.exchange_rates.data.SourcesRepository
-import dynoapps.exchange_rates.di.ApplicationScope
 import dynoapps.exchange_rates.model.rates.icon
 import dynoapps.exchange_rates.util.RateFormatter
 import dynoapps.exchange_rates.util.launchLogging
-import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -43,11 +40,10 @@ data class AlarmsUiState(
  *
  * Writes run in [applicationScope], so leaving the screen right away doesn't cancel them.
  */
-@HiltViewModel
-class AlarmsViewModel @Inject constructor(
+class AlarmsViewModel(
     private val repository: AlarmsRepository,
     private val sourcesRepository: SourcesRepository,
-    @ApplicationScope private val applicationScope: CoroutineScope,
+    private val applicationScope: CoroutineScope,
     private val formatter: RateFormatter,
     private val notificationAccess: AlarmNotificationAccess,
 ) : ViewModel() {

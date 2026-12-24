@@ -2,7 +2,6 @@ package dynoapps.exchange_rates.util
 
 import dynoapps.exchange_rates.model.rates.RateType
 import java.util.Locale
-import javax.inject.Inject
 
 /** Formats a rate value for display, such as "41,8500 TL" or "3.733,41 $". */
 fun interface RateFormatter {
@@ -34,4 +33,4 @@ class RateValueFormat(locale: Locale = Locale.getDefault()) : RateFormatter {
 }
 
 /** [RateFormatter] in the device's locale. */
-class DefaultRateFormatter @Inject constructor() : RateFormatter by RateValueFormat()
+class DefaultRateFormatter : RateFormatter by RateValueFormat()

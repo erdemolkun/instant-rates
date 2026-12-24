@@ -23,8 +23,10 @@ How the app is tested, checked against Google's
 
 Frameworks: JUnit 4, kotlinx-coroutines-test, Robolectric, Roborazzi, the Compose testing APIs and
 AndroidX Test. There is no mocking library: tests use fakes (`app/src/test/.../TestData.kt`) for
-the repositories and settings, which are all interfaces bound with Hilt. Dependency injection is
-Hilt; device tests reach the real graph through `AppEntryPoint`.
+the repositories and settings, which are all interfaces bound in the Koin
+modules (`di/`). Koin only looks a dependency up when it is needed, so `AppModulesTest` creates every
+definition to catch a missing one before a screen does. Device tests get the real graph from
+`KoinPlatform.getKoin()`.
 
 ## apksim
 
@@ -100,8 +102,8 @@ The chart is the app's own `RateChart`, filled with fixed sample rates instead o
 The skill suggests these too; they are left for later because each needs a decision or changes
 how tests run:
 
-- **Hilt test runner and fakes in device tests.** A `HiltTestRunner` with `@HiltAndroidTest` would
-  let device tests replace the rates server with a fake, so they don't depend on it and the rate
+- **Fakes in device tests.** Loading a Koin module that overrides the real definitions would let
+  device tests replace the rates server with a fake, so they don't depend on it and the rate
   sites being up. Today the device tests use the deployed server on purpose, as a live check.
 - **Compose UI tests on Robolectric.** Robolectric is set up now; moving the behaviour tests to
   the JVM would make them part of the build job.

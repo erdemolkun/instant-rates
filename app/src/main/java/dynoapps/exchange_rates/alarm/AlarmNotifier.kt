@@ -9,7 +9,6 @@ import android.content.pm.PackageManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dynoapps.exchange_rates.MainActivity
 import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.data.SourcesRepository
@@ -17,7 +16,6 @@ import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.notification.NotificationChannels
 import dynoapps.exchange_rates.util.Formatter
 import java.util.Locale
-import javax.inject.Inject
 
 /** Tells the user an alarm fired. */
 fun interface AlarmNotifier {
@@ -28,8 +26,8 @@ fun interface AlarmNotifier {
  * [AlarmNotifier] that shows a system notification, which opens the app. Shows nothing if the
  * notification permission was denied.
  */
-class NotificationAlarmNotifier @Inject constructor(
-    @ApplicationContext private val context: Context,
+class NotificationAlarmNotifier(
+    private val context: Context,
     private val sourcesRepository: SourcesRepository,
 ) : AlarmNotifier {
 

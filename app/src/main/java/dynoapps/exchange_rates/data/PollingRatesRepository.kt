@@ -1,14 +1,11 @@
 package dynoapps.exchange_rates.data
 
-import dynoapps.exchange_rates.di.ApplicationScope
 import dynoapps.exchange_rates.event.RatesEvent
 import dynoapps.exchange_rates.model.rates.Rate
 import dynoapps.exchange_rates.provider.PollingProvider
 import dynoapps.exchange_rates.provider.RateSourceFactory
 import dynoapps.exchange_rates.settings.SettingsRepository
 import dynoapps.exchange_rates.time.PollingIntervals
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,13 +24,12 @@ import timber.log.Timber
  * switched on or off or the enabled sources change, and re-applies the polling interval when it
  * changes. Nothing polls in the background. Everything runs in [scope], on the main thread, as the providers expect.
  */
-@Singleton
-class PollingRatesRepository @Inject constructor(
+class PollingRatesRepository(
     sourcesRepository: SourcesRepository,
     private val intervals: PollingIntervals,
     rateSources: RateSourceFactory,
     settings: SettingsRepository,
-    @ApplicationScope scope: CoroutineScope,
+    scope: CoroutineScope,
 ) : RatesRepository {
 
     private val _latestRates = MutableStateFlow<Map<SourceType, RatesEvent>>(emptyMap())

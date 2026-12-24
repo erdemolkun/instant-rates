@@ -1,12 +1,9 @@
 package dynoapps.exchange_rates.alarm
 
 import dynoapps.exchange_rates.data.SourceType
-import dynoapps.exchange_rates.di.ApplicationScope
 import dynoapps.exchange_rates.event.RatesEvent
 import dynoapps.exchange_rates.model.rates.rateOf
 import dynoapps.exchange_rates.util.launchLogging
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -19,10 +16,9 @@ data class TriggeredAlarm(val alarm: Alarm, val crossedAbove: Boolean)
  * enabled alarm fires when the rate crosses its value in the alarm's direction. A fired alarm is
  * deleted and passed to [notifier]. Nothing fires while the master switch is off.
  */
-@Singleton
-class AlarmChecker @Inject constructor(
+class AlarmChecker(
     private val alarmsRepository: AlarmsRepository,
-    @ApplicationScope private val scope: CoroutineScope,
+    private val scope: CoroutineScope,
     private val notifier: AlarmNotifier,
 ) {
 

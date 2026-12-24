@@ -5,12 +5,9 @@ import android.os.SystemClock
 import dynoapps.exchange_rates.BuildConfig
 import dynoapps.exchange_rates.api.RatesServerClient
 import dynoapps.exchange_rates.api.SourcesResponse
-import dynoapps.exchange_rates.di.ApplicationScope
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.settings.SettingsRepository
 import java.io.IOException
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -27,7 +24,6 @@ import timber.log.Timber
  * user's selection, so the app starts with it and also works when the server can't be reached.
  * [fetch] gets the list, and [clock] gives the milliseconds since some fixed time.
  */
-@Singleton
 class DefaultSourcesRepository internal constructor(
     private val settings: SettingsRepository,
     private val scope: CoroutineScope,
@@ -35,10 +31,9 @@ class DefaultSourcesRepository internal constructor(
     private val clock: () -> Long,
 ) : SourcesRepository {
 
-    @Inject
     constructor(
         settings: SettingsRepository,
-        @ApplicationScope scope: CoroutineScope,
+        scope: CoroutineScope,
         server: RatesServerClient,
     ) : this(settings, scope, { server.sources(BuildConfig.RATES_SERVER_URL) }, SystemClock::elapsedRealtime)
 

@@ -21,7 +21,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -52,6 +51,8 @@ import dynoapps.exchange_rates.ui.compose.PickerDialog
 import dynoapps.exchange_rates.ui.compose.PickerDialogs
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 import timber.log.Timber
 
 /**
@@ -112,7 +113,7 @@ private fun LandingRoute(
     themeMode: ThemeMode,
     onThemeSelected: (ThemeMode) -> Unit,
     onAlarmAdded: () -> Unit,
-    viewModel: LandingViewModel = hiltViewModel(),
+    viewModel: LandingViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var openPicker by rememberSaveable { mutableStateOf<PickerDialog?>(null) }
@@ -174,7 +175,7 @@ private fun LandingRoute(
 /** The live chart of [route]'s rate type, with the pickers. */
 @Composable
 private fun ChartRoute(route: Chart, onBack: () -> Unit) {
-    val viewModel = hiltViewModel<ChartViewModel, ChartViewModel.Factory>(creationCallback = { it.create(route) })
+    val viewModel = koinViewModel<ChartViewModel> { parametersOf(route) }
     val sources by viewModel.sources.collectAsStateWithLifecycle()
     val selectedInterval by viewModel.selectedIntervalIndex.collectAsStateWithLifecycle()
     var openPicker by rememberSaveable { mutableStateOf<PickerDialog?>(null) }
@@ -227,7 +228,7 @@ private fun ChartRoute(route: Chart, onBack: () -> Unit) {
 
 /** The app's version and its sources, whose sites open in the browser. */
 @Composable
-private fun AboutRoute(onBack: () -> Unit, viewModel: AboutViewModel = hiltViewModel()) {
+private fun AboutRoute(onBack: () -> Unit, viewModel: AboutViewModel = koinViewModel()) {
     val sources by viewModel.sources.collectAsStateWithLifecycle()
     val browser = LocalUriHandler.current
     AboutScreen(
@@ -242,7 +243,7 @@ private fun AboutRoute(onBack: () -> Unit, viewModel: AboutViewModel = hiltViewM
 
 /** The alarms, with the add-alarm dialog. */
 @Composable
-private fun AlarmsRoute(onBack: () -> Unit, onAlarmAdded: () -> Unit, viewModel: AlarmsViewModel = hiltViewModel()) {
+private fun AlarmsRoute(onBack: () -> Unit, onAlarmAdded: () -> Unit, viewModel: AlarmsViewModel = koinViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var addAlarm by rememberSaveable(stateSaver = AddAlarmRequest.Saver) { mutableStateOf<AddAlarmRequest?>(null) }
     // Checked again on resume: the user may have just turned notifications on in the settings.
