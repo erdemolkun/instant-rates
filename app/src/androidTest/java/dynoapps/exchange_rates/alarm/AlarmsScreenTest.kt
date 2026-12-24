@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -13,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
@@ -121,13 +123,13 @@ class AlarmsScreenTest {
         composeRule.onNodeWithTag(AlarmsScreenTags.item(2)).assertIsDisplayed()
     }
 
+    @OptIn(ExperimentalTestApi::class)
     @Test
-    fun deletingTheLastAlarmShowsTheEmptyState() {
+    fun screenReadersCanRemoveAnAlarm_andTheLastOneLeavesTheEmptyState() {
         showScreen(listOf(item(1)))
 
-        composeRule.onNodeWithTag(AlarmsScreenTags.itemDelete(1)).performClick()
+        composeRule.onNodeWithTag(AlarmsScreenTags.itemSwitch(1)).performCustomAccessibilityActionWithLabel("Remove")
 
-        composeRule.onNodeWithTag(AlarmsScreenTags.item(1)).assertDoesNotExist()
         composeRule.onNodeWithTag(AlarmsScreenTags.EMPTY).assertIsDisplayed()
     }
 

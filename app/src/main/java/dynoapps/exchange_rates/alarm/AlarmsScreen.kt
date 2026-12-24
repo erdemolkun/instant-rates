@@ -27,7 +27,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialShapes
@@ -54,7 +53,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -75,7 +76,6 @@ object AlarmsScreenTags {
     const val EMPTY = "alarms_empty"
     fun item(id: Long) = "alarm_$id"
     fun itemSwitch(id: Long) = "alarm_switch_$id"
-    fun itemDelete(id: Long) = "alarm_delete_$id"
 }
 
 /**
@@ -345,20 +345,23 @@ private fun AlarmItem(
             }
         },
         trailingContent = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                val label = listOfNotNull(item.value, item.sourceName).joinToString()
-                AlarmSwitch(
-                    checked = item.isEnabled,
-                    onCheckedChange = onEnabledChange,
-                    isActive = isActive,
-                    modifier = Modifier
-                        .testTag(AlarmsScreenTags.itemSwitch(item.id))
-                        .semantics { contentDescription = label },
-                )
-                IconButton(onClick = onDelete, modifier = Modifier.testTag(AlarmsScreenTags.itemDelete(item.id))) {
-                    Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.remove))
-                }
+            val label = listOfNotNull(item.value, item.sourceName).joinToString()
+            val remove = CustomAccessibilityAction(stringResource(R.string.remove)) {
+                onDelete()
+                true
             }
+            AlarmSwitch(
+                checked = item.isEnabled,
+                onCheckedChange = onEnabledChange,
+                isActive = isActive,
+                modifier = Modifier
+                    .testTag(AlarmsScreenTags.itemSwitch(item.id))
+                    .semantics {
+                        contentDescription = label
+                        // For screen readers, which can't swipe the alarm away.
+                        customActions = listOf(remove)
+                    },
+            )
         },
     ) {
         Text(
