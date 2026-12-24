@@ -1,6 +1,6 @@
 # Plan: move the whole app to Material 3 Expressive
 
-Status: in progress, all steps done, except the optional value in step 5 and the baseline profile · Written 2026-12-23
+Status: done, except the optional value in step 5 · Written 2026-12-23, carried out by 2026-12-24
 
 The app is all Compose and Material 3, but it uses the components as they were before Expressive,
 and overrides most of their colours, type and shapes by hand. This plan lists what has to change, in

@@ -214,6 +214,15 @@ base {
 // out a build type's version name suffix such as " Debug". AGP's public variant API can't rename
 // outputs; VariantOutputImpl is internal but the usual way to.
 androidComponents {
+    // The baseline profile is recorded from this copy of the release build, which has to keep the real
+    // class names. The plugin only turns off isMinifyEnabled, not the newer optimization setting.
+    finalizeDsl { extension ->
+        extension.buildTypes.named("nonMinifiedRelease") {
+            optimization {
+                enable = false
+            }
+        }
+    }
     onVariants { variant ->
         variant.outputs.forEach { output ->
             (output as com.android.build.api.variant.impl.VariantOutputImpl).outputFileName.set(
