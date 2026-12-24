@@ -33,6 +33,8 @@ data class SourceInfo(
     /** The rate types it provides, by name, such as "USD". */
     val rates: List<String>,
     val color: SourceColors,
+    /** The source's own site, for people to visit. Missing from older servers and saved lists. */
+    val website: String? = null,
 )
 
 /** The source's colour in the light and dark themes, as "#RRGGBB". */

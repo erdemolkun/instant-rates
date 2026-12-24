@@ -64,6 +64,14 @@ class ScreensSmokeTest {
     }
 
     @Test
+    fun aboutScreen_opens() {
+        openFromMenu("About")
+        composeRule.onNodeWithText("Rate sources").assertExists()
+        assertResumed()
+        Screenshots.take("about")
+    }
+
+    @Test
     fun alarmNotificationIntent_opensAlarms_andBackReturns() {
         // What tapping an alarm notification sends; the activity is singleTask, so it arrives in
         // onNewIntent of the running activity.

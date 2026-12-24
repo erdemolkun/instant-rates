@@ -161,6 +161,12 @@ step_theme() {
     back && wait_gone "System default" && wait_for "Menu"
 }
 
+step_about() {
+  STEP="About screen (Menu → About)"
+  tap "Menu" && wait_for "About" && tap "About" && wait_for "Rate sources" && wait_gone "Menu" && shot about &&
+    back && wait_for "Menu"
+}
+
 step_sources() {
   STEP="Sources dialog (bottom bar)"
   tap "Sources" && wait_for "Select Sources" && shot sources &&
@@ -209,7 +215,7 @@ for apk in "$@"; do
   fi
 
   ok=1
-  for step in step_landing step_chart step_alarms step_theme step_sources step_alarm_intent; do
+  for step in step_landing step_chart step_alarms step_theme step_about step_sources step_alarm_intent; do
     if $step; then
       echo "$INSTANCE: ✓ $STEP"
     else

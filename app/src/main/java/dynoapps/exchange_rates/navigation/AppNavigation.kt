@@ -19,6 +19,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -31,6 +32,8 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import dynoapps.exchange_rates.AboutScreen
+import dynoapps.exchange_rates.AboutViewModel
 import dynoapps.exchange_rates.ChartScreen
 import dynoapps.exchange_rates.ChartViewModel
 import dynoapps.exchange_rates.LandingScreen
@@ -49,6 +52,7 @@ import dynoapps.exchange_rates.ui.compose.PickerDialog
 import dynoapps.exchange_rates.ui.compose.PickerDialogs
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import timber.log.Timber
 
 /**
  * The app's screens on [backStack]. Each screen gets its own ViewModels, scoped to its back stack
@@ -89,6 +93,7 @@ fun AppNavigation(
             }
             entry<Chart> { route -> ChartRoute(route, onBack = pop) }
             entry<Alarms> { AlarmsRoute(onBack = pop, onAlarmAdded = onAlarmAdded) }
+            entry<About> { AboutRoute(onBack = pop) }
         },
     )
 }
@@ -154,6 +159,7 @@ private fun LandingRoute(
             onChartSelected = openChart,
             onAlarmsSelected = { if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) navigate(Alarms) },
             onThemeSelected = { showTheme = true },
+            onAboutSelected = { if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) navigate(About) },
             onDismiss = { showMenu = false },
         )
     }
@@ -216,6 +222,21 @@ private fun ChartRoute(route: Chart, onBack: () -> Unit) {
         onSourcesApply = viewModel::setEnabledSources,
         onIntervalApply = viewModel::selectInterval,
         onClose = { openPicker = null },
+    )
+}
+
+/** The app's version and its sources, whose sites open in the browser. */
+@Composable
+private fun AboutRoute(onBack: () -> Unit, viewModel: AboutViewModel = hiltViewModel()) {
+    val sources by viewModel.sources.collectAsStateWithLifecycle()
+    val browser = LocalUriHandler.current
+    AboutScreen(
+        sources = sources,
+        onOpenWebsite = { website ->
+            // Throws when no app can open it.
+            runCatching { browser.openUri(website) }.onFailure { Timber.tag("About").e(it, "Opening $website failed") }
+        },
+        onBack = onBack,
     )
 }
 

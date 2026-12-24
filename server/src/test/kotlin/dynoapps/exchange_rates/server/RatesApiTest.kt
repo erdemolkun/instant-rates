@@ -83,9 +83,11 @@ class RatesApiTest {
         assertEquals(
             """{"sources":[""" +
                 """{"id":1,"source":"ALTININ","name":"Altın.in","average":true,"enabledByDefault":true,""" +
-                """"rates":["USD","EUR","EUR_USD","ONS"],"color":{"light":"#D4AF37","dark":"#D4AF37"}},""" +
+                """"rates":["USD","EUR","EUR_USD","ONS"],"color":{"light":"#D4AF37","dark":"#D4AF37"},""" +
+                """"website":"https://altin.in/"},""" +
                 """{"id":5,"source":"YAPIKREDI","name":"Yapı Kredi","average":false,"enabledByDefault":false,""" +
-                """"rates":["USD","EUR","ONS_TRY"],"color":{"light":"#3F51B5","dark":"#A2AEF2"}}]}""",
+                """"rates":["USD","EUR","ONS_TRY"],"color":{"light":"#3F51B5","dark":"#A2AEF2"},""" +
+                """"website":"https://www.yapikredi.com.tr/"}]}""",
             response.bodyAsText(),
         )
         val again = client.get("/v1/sources") { header(HttpHeaders.IfNoneMatch, response.headers[HttpHeaders.ETag]!!) }
@@ -98,6 +100,7 @@ class RatesApiTest {
         assertEquals(SOURCE_CATALOG.size, SOURCE_CATALOG.map { it.id }.distinct().size)
         val color = Regex("#[0-9A-F]{6}")
         assertTrue(SOURCE_CATALOG.all { it.rates.isNotEmpty() && color.matches(it.color.light) && color.matches(it.color.dark) })
+        assertTrue(SOURCE_CATALOG.all { it.website.orEmpty().startsWith("https://") })
     }
 
     @Test

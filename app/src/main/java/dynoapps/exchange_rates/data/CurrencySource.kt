@@ -20,6 +20,8 @@ data class CurrencySource(
     val isAverage: Boolean = false,
     /** The first chart line of this source: average sources take one line, buy/sell sources two. */
     val chartIndex: Int = 0,
+    /** Its own web site, if the server said. */
+    val website: String? = null,
 ) {
     fun isRateSupported(rateType: RateType): Boolean = rateType in supportedRates
 
