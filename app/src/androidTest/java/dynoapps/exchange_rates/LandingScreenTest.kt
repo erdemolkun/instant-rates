@@ -1,12 +1,17 @@
 package dynoapps.exchange_rates
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.model.rates.RateType
@@ -34,7 +39,7 @@ class LandingScreenTest {
     private var longClicked: Pair<RateType, RateCardState>? = null
     private var sourcesClicks = 0
 
-    private fun showScreen() {
+    private fun showScreen(rows: List<RateRowState> = this.rows) {
         composeRule.setContent {
             RatesTheme {
                 LandingScreen(
@@ -71,6 +76,19 @@ class LandingScreenTest {
 
         assertEquals(RateType.USD, clickedRate)
         assertEquals(RateType.USD to altinUsd, longClicked)
+    }
+
+    @Test
+    fun theToolbarCollapsesToTheAddButtonOnScrollingDown_andOpensOnScrollingUp() {
+        showScreen(List(20) { rows.first() })
+        composeRule.onNodeWithContentDescription("Menu").assertIsDisplayed()
+
+        composeRule.onRoot().performTouchInput { swipeUp() }
+        composeRule.onNodeWithContentDescription("Menu").assertIsNotDisplayed()
+        composeRule.onNodeWithContentDescription("Add Alarm").assertIsDisplayed()
+
+        composeRule.onRoot().performTouchInput { swipeDown(startY = centerY, endY = bottom - 1) }
+        composeRule.onNodeWithContentDescription("Menu").assertIsDisplayed()
     }
 
     @Test

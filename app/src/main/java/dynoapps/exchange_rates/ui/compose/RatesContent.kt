@@ -10,16 +10,13 @@ import androidx.core.graphics.drawable.toDrawable
 
 /**
  * Draws edge-to-edge with system bar icons that suit a [dark] or light app, and paints the window
- * background to match, so no light window shows behind a dark screen. With [navigationBarContrast],
- * Android keeps a translucent scrim behind 3-button navigation; screens with a bottom bar turn it
- * off.
+ * background to match, so no light window shows behind a dark screen. Android keeps a translucent
+ * scrim behind 3-button navigation, as content scrolls behind it.
  */
-fun ComponentActivity.applyRatesWindowTheme(dark: Boolean, navigationBarContrast: Boolean = true) {
+fun ComponentActivity.applyRatesWindowTheme(dark: Boolean) {
     enableEdgeToEdge(
         statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark },
         navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark },
     )
-    // enableEdgeToEdge turns the scrim on, so this goes after it.
-    window.isNavigationBarContrastEnforced = navigationBarContrast
     window.setBackgroundDrawable((if (dark) DarkColors else LightColors).background.toArgb().toDrawable())
 }

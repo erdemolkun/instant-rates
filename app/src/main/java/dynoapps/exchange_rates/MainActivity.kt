@@ -57,10 +57,7 @@ class MainActivity : ComponentActivity() {
                 if (backStack.lastOrNull() != route) backStack.add(route)
                 requestedRoute = null
             }
-            // The landing screen's bottom bar reaches the bottom edge; on the other screens
-            // Android keeps a scrim behind 3-button navigation.
-            val navigationBarContrast = backStack.lastOrNull() != Landing
-            SideEffect { applyRatesWindowTheme(dark, navigationBarContrast) }
+            SideEffect { applyRatesWindowTheme(dark) }
             RatesTheme(darkTheme = dark) {
                 AppNavigation(
                     backStack = backStack,

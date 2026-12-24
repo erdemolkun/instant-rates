@@ -1,6 +1,6 @@
 # Plan: move the whole app to Material 3 Expressive
 
-Status: in progress, steps 1 to 3, 6 and 7 done · Written 2026-12-23
+Status: in progress, steps 1 to 4, 6 and 7 done · Written 2026-12-23
 
 The app is all Compose and Material 3, but it uses the components as they were before Expressive,
 and overrides most of their colours, type and shapes by hand. This plan lists what has to change, in
@@ -144,15 +144,15 @@ Tried on 2026-12-23 with the recommended option and the new import, on top of `d
 `LandingScreen.kt`
 
 - **Bars:** `BottomAppBar` and the centred FAB become a `HorizontalFloatingToolbar` with its
-  `floatingActionButton` slot. Menu, interval and sources go in the toolbar. Its scroll behaviour
-  can hide it while scrolling; it stays visible with TalkBack on by itself. Content needs enough
+  `floatingActionButton` slot. Menu, interval and sources go in the toolbar. It
+  collapses to the add button on scrolling down, but not with TalkBack on. Content needs enough
   bottom padding to scroll clear of it.
 - **Rate cards:** use the clickable surface with `MaterialTheme.shapes` and no shadow, separated by
   colour instead. `Card`'s own `onClick` has no long press, so keep `combinedClickable`, and
   animate the corner shape on press from its `interactionSource`. Add an `onLongClickLabel`: nothing
   tells screen reader users today that a long press adds an alarm.
 - **Rate icons:** put each in a container using a `MaterialShapes` shape. Give each rate type one
-  shape and use it wherever that type appears.
+  shape. The alarms and the navigation sheet keep plain icons, which are too small there for one.
 - **Value changes:** replace the 900 ms fade out and in with `MotionScheme` effects specs. Rates
   arrive every few seconds, so keep it subtle and don't move or resize the card.
 - **Loading and failure:** show a `LoadingIndicator` above "Loading the sources…". Give the failed
