@@ -2,7 +2,9 @@ package dynoapps.exchange_rates.time
 
 import android.content.Context
 import dynoapps.exchange_rates.settings.SettingsRepository
-import java.util.concurrent.TimeUnit
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,14 +21,14 @@ import kotlinx.coroutines.launch
 class PollingIntervalManager internal constructor(
     private val settings: SettingsRepository,
     scope: CoroutineScope,
-    label: (TimeInterval) -> String,
+    label: (Duration) -> String,
 ) : PollingIntervals {
 
     constructor(
         settings: SettingsRepository,
         scope: CoroutineScope,
         context: Context,
-    ) : this(settings, scope, { it.label(context.resources) })
+    ) : this(settings, scope, { it.intervalLabel(context.resources) })
 
     /** The index in [intervals] the user picked, or -1 if they never picked one. */
     private var userIndex: Int = savedIndex()
@@ -57,18 +59,18 @@ class PollingIntervalManager internal constructor(
 
     /** The saved interval's index in [intervals], or -1. */
     private fun savedIndex(): Int = settings.pollingIntervalMillis.value
-        ?.let { saved -> intervals.indexOfFirst { it.to(TimeUnit.MILLISECONDS) == saved } }
+        ?.let { saved -> intervals.indexOfFirst { it.inWholeMilliseconds == saved } }
         ?: -1
 
     override fun select(index: Int) {
         if (index == effectiveIndex()) return
         userIndex = index.coerceIn(0, intervals.lastIndex)
-        settings.setPollingIntervalMillis(intervals[userIndex].to(TimeUnit.MILLISECONDS))
+        settings.setPollingIntervalMillis(intervals[userIndex].inWholeMilliseconds)
         publishSelection()
         _intervalUpdates.tryEmit(false)
     }
 
-    override fun getPollingInterval(): Long = intervals[effectiveIndex()].to(TimeUnit.MILLISECONDS)
+    override fun getPollingInterval(): Long = intervals[effectiveIndex()].inWholeMilliseconds
 
     private fun publishSelection() {
         val index = effectiveIndex()
@@ -84,14 +86,6 @@ class PollingIntervalManager internal constructor(
     private companion object {
         const val DEFAULT_INTERVAL_INDEX = 2
 
-        val intervals = listOf(
-            TimeInterval(3, TimeUnit.SECONDS),
-            TimeInterval(5, TimeUnit.SECONDS),
-            TimeInterval(10, TimeUnit.SECONDS),
-            TimeInterval(15, TimeUnit.SECONDS),
-            TimeInterval(20, TimeUnit.SECONDS),
-            TimeInterval(30, TimeUnit.SECONDS),
-            TimeInterval(1, TimeUnit.MINUTES),
-        )
+        val intervals = listOf(3.seconds, 5.seconds, 10.seconds, 15.seconds, 20.seconds, 30.seconds, 1.minutes)
     }
 }

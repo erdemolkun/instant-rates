@@ -43,9 +43,13 @@ import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.ui.compose.RatesTheme
 import dynoapps.exchange_rates.ui.compose.tabularNumbers
 import dynoapps.exchange_rates.util.RateValueFormat
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import kotlin.time.Instant
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.format
+import kotlinx.datetime.format.char
+import kotlinx.datetime.toLocalDateTime
 
 /**
  * Shows [state] in this chart model. Runs the conversion off the main thread; call it for each
@@ -213,11 +217,23 @@ private object WindowRange : CartesianLayerRangeProvider {
 
 /** Chart times, which are seconds since [startMillis], as clock times such as "14:05:30". */
 private class TimeLabels(private val startMillis: Long) : CartesianValueFormatter {
-    private val format = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
+    private val timeZone = TimeZoneContext.System.currentTimeZone()
 
     override fun format(
         context: CartesianMeasuringContext,
         value: Double,
         verticalAxisPosition: Axis.Position.Vertical?,
-    ): CharSequence = format.format(Date(startMillis + value.toLong() * 1000))
+    ): CharSequence = clockTime(startMillis + value.toLong() * 1000, timeZone)
 }
+
+private val ClockTimeFormat = LocalTime.Format {
+    hour()
+    char(':')
+    minute()
+    char(':')
+    second()
+}
+
+/** The time of day at [epochMillis] in [timeZone], on a 24-hour clock with seconds, such as "14:05:30". */
+internal fun clockTime(epochMillis: Long, timeZone: TimeZone): String =
+    Instant.fromEpochMilliseconds(epochMillis).toLocalDateTime(timeZone).time.format(ClockTimeFormat)
