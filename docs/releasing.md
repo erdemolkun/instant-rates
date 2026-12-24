@@ -25,6 +25,15 @@ After publishing, the **Project page** workflow copies the current screenshots t
 https://erdemolkun.github.io/instant-rates/. That page is the `gh-pages` branch: change its text there.
 The workflow can also be run by itself, from the Actions tab.
 
+## Baseline profile
+
+The APK includes the baseline profile in `app/src/main/generated/baselineProfiles`, which tells Android
+what to compile ahead of time for a faster start. Releasing doesn't record a new one. After changes to
+the main screens or the libraries, run Actions → **Baseline profile** on `develop` before releasing. If
+the profile changed, it opens a pull request with it, or updates the open one, and starts Android CI
+there. It needs **Allow GitHub Actions to create and approve pull requests**, in Settings → Actions →
+General.
+
 ## Signing
 
 The APK is the `release` build: minified like the Play one, but signed with the shared debug key in

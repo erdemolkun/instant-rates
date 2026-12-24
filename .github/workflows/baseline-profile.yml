@@ -1,9 +1,14 @@
 name: Baseline profile
 
-# Generates the app's baseline profile on an emulator and uploads it as the "baseline-profile"
-# artifact; commit its files to app/src/main/generated/baselineProfiles to ship them. Then
-# benchmarks cold startup with and without the profile. Emulator timings are noisy: compare the
-# two modes of one run, not runs with each other.
+# Generates the app's baseline profile on an emulator and benchmarks cold startup with and without
+# it. Emulator timings are noisy: compare the two modes of one run, not runs with each other.
+#
+# Run on develop, it opens a pull request with the new profile, or updates the one that is open. It
+# never merges: review it and merge it like any other. Opening one needs "Allow GitHub Actions to
+# create and approve pull requests" in the repository's Actions settings. Run on another branch, it
+# only uploads the "baseline-profile" artifact, whose files go in
+# app/src/main/generated/baselineProfiles.
+#
 # It takes 15-20 minutes of emulator time, so it runs only when asked: from the Actions tab, or
 # when the "baseline-profile" label is added to a pull request (once per labelling; remove and
 # re-add the label to run it again). Worth doing after changes to the main screens' code paths,
@@ -17,6 +22,9 @@ on:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   generate:
@@ -108,3 +116,73 @@ jobs:
             baselineprofile/build/outputs/
             app/build/outputs/
           if-no-files-found: ignore
+
+  # Its own job, so that the emulator job can't write to the repository.
+  pull-request:
+    needs: generate
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # to push the branch
+      pull-requests: write  # to open the pull request
+      actions: write  # to start Android CI on it
+
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: feature/update-baseline-profile
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download the profile
+        uses: actions/download-artifact@v8
+        with:
+          name: baseline-profile
+          path: app/src/main/generated/baselineProfiles/
+
+      - name: Push it to a branch if it changed
+        id: push
+        run: |
+          git add app/src/main/generated/baselineProfiles
+          if git diff --cached --quiet; then
+            echo "develop already has this profile." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update the baseline profile" -m "Recorded from $GITHUB_SHA by $RUN_URL."
+          # Only this workflow uses the branch, so a newer profile replaces the one on it.
+          git push --force origin "HEAD:refs/heads/$BRANCH"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Open the pull request
+        if: steps.push.outputs.changed == 'true'
+        run: |
+          url=$(gh pr list --head "$BRANCH" --base develop --state open --json url --jq '.[0].url // empty')
+          if [ -z "$url" ]; then
+            cat > "$RUNNER_TEMP/body.md" <<EOF
+          ## What changed
+
+          A new baseline profile, recorded from develop at $GITHUB_SHA. It tells Android which code to
+          compile ahead of time, so that the app starts faster.
+
+          ## How it was tested
+
+          [The run]($RUN_URL) checked that the profile has the main and chart screens, and its summary has
+          the startup times with and without it. Android CI was started on this branch.
+          EOF
+            url=$(gh pr create --head "$BRANCH" --base develop --title "Update the baseline profile" --body-file "$RUNNER_TEMP/body.md") || {
+              echo "::error::The profile is on $BRANCH, but the pull request couldn't be opened. Check that Settings > Actions > General allows GitHub Actions to create pull requests."
+              exit 1
+            }
+          else
+            gh pr comment "$url" --body "Updated with the profile from $RUN_URL, recorded from $GITHUB_SHA."
+          fi
+          echo "Pull request: $url" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # GitHub doesn't run workflows for a pull request that a workflow's token opened or pushed to,
+      # but it does run one that the token starts.
+      - name: Start Android CI on it
+        if: steps.push.outputs.changed == 'true'
+        run: gh workflow run android.yml --ref "$BRANCH"
