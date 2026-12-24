@@ -70,10 +70,14 @@ jobs:
       - name: Assemble release APK
         run: ./gradlew assembleRelease
 
+      # The ones the notes show as separate files, and all of them, in every size, in a zip.
+      - name: Collect the screenshots
+        run: bash .github/scripts/release-screenshot-files.sh "$VERSION_NAME" screenshots
+
       # Creates the tag too. GitHub adds the merged pull requests since the last release.
       - name: Publish the release
         run: |
-          gh release create "v/$VERSION_NAME" app/build/outputs/apk/release/*.apk \
+          gh release create "v/$VERSION_NAME" app/build/outputs/apk/release/*.apk screenshots/* \
             --target "$GITHUB_SHA" \
             --title "$VERSION_NAME" \
             --notes-file notes.md \

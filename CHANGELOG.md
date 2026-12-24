@@ -3,6 +3,25 @@
 What changed for users in each version, newest first. The Release workflow
 (`docs/releasing.md`) puts a version's section in its GitHub release, so add one before releasing.
 
+## 0.6.2
+
+The app is the same as 0.6. Releases now have the screenshots as files too. This is what 0.6 brought:
+
+A new look for the whole app, in Google's Material 3 Expressive style.
+
+### New
+- A "Use alarms" switch turns all alarms on or off, and says what off means.
+- The main screen shows all of a rate's cards on wide windows, such as tablets.
+
+### Changed
+- New colours, text styles and icons, easier to read in both themes, in the app and on the website.
+- The main screen has a floating toolbar, which shrinks to the add alarm button as you scroll.
+- The chart has a surface of its own, with the rate and the update interval in the title.
+- The dialogs and the menu are clearer, and explain mistakes in the dialog itself.
+- Long source names are no longer cut off in the alarms at large text sizes.
+- Screens slide and fade as you move between them.
+- Screen readers say which alarm a switch is for, and that a long press on a rate adds an alarm.
+
 ## 0.6.1
 
 The app is the same as 0.6. Releases now show screenshots of it.
