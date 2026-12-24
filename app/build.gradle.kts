@@ -256,7 +256,7 @@ dependencies {
     // Installs the baseline profile on sideloaded installs too; Play does it on its own.
     implementation(libs.androidx.profileinstaller)
 
-    implementation(libs.okhttp)
+    implementation(libs.ktor.client.okhttp)
 
     implementation(libs.kotlinx.coroutines.android)
 
@@ -280,6 +280,7 @@ dependencies {
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
     testImplementation(libs.junit)
+    testImplementation(libs.ktor.client.mock)
     testImplementation(libs.kotlinx.coroutines.test)
 
     // Compose's test library brings Espresso 3.5, whose input injection looks up a hidden

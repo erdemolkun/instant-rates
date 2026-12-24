@@ -13,7 +13,7 @@ How the app is tested, checked against Google's
 | Website: rates, formatting, chart axis, polling, settings and texts | `web/test`; serving it in `server/.../WebsiteTest.kt` | Node, JVM | build job |
 | Unit test coverage (JaCoCo, built into AGP) | `createDebugUnitTestCoverageReport` | JVM | build job, summary in the job page |
 | Launch check: the debug and minified release APKs start and run 20 s without crashing or an ANR | `.github/scripts/apksim-launch.sh` | apksim | apksim job |
-| Smoke test: taps through every screen and dialog (except the notification permission one) of the debug and minified release APKs, and back | `.github/scripts/apksim-smoke.sh` | apksim | apksim job |
+| Smoke test: taps through every screen and dialog (except the notification permission one) of the debug and minified release APKs, and back; reports whether live rates showed | `.github/scripts/apksim-smoke.sh` | apksim | apksim job |
 | Compose UI behaviour tests: landing, alarms, theme dialog | `app/src/androidTest` | apksim | apksim job |
 | Room tests on an in-memory database | `app/src/androidTest/.../alarm/AlarmDatabaseTest.kt` | apksim | apksim job |
 | Settings migration from SharedPreferences | `app/src/androidTest/.../settings` | apksim | apksim job |

@@ -31,6 +31,8 @@ dependencies {
     implementation(project(":core"))
     implementation(libs.org.json)
     implementation(libs.retrofit)
+    // Newer than the one Retrofit brings.
+    implementation(libs.okhttp)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.ktor.server.core)
@@ -46,4 +48,5 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.ktor.server.test.host)
+    testImplementation(libs.ktor.client.okhttp)
 }

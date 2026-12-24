@@ -131,10 +131,28 @@ back() { sim input "$INSTANCE" key BACK > /dev/null || broken "press Back"; }
 
 shot() { sim screenshot "$INSTANCE" "$OUT/$INSTANCE-$1.png" > /dev/null 2>&1; }
 
+# Says whether a rate from the live server, such as "41.8500 TL", shows within 15 seconds. The minified
+# build could fail to read the server's answers while its screens still open. Only warns without one:
+# the server or the network being down must not break CI.
+report_rates() {
+  local end=$((SECONDS + 15)) rate
+  while [ $SECONDS -lt $end ] && alive; do
+    rate=$(read_screen && jq -r '[.. | objects | (.text?, .desc?) | strings | select(test("[0-9] TL"))] | first // empty' <<< "$VIEWS")
+    if [ -n "$rate" ]; then
+      echo "$INSTANCE: ✓ Rates from the server, such as $rate"
+      echo "- ✅ \`$INSTANCE\`: rates from the server, such as $rate" >> "$SUMMARY"
+      return 0
+    fi
+    sleep 0.5
+  done
+  echo "::warning title=apksim smoke $INSTANCE::No rates from the server. It may be down, or the app can't read its answers."
+  echo "- ⚠️ \`$INSTANCE\`: no rates from the server" >> "$SUMMARY"
+}
+
 # Each step starts and ends on the landing screen.
 step_landing() {
   STEP="Landing screen"
-  wait_for "Menu" 30 && wait_for "Sources" && shot landing
+  wait_for "Menu" 30 && wait_for "Sources" && { report_rates; shot landing; }
 }
 
 step_chart() {
