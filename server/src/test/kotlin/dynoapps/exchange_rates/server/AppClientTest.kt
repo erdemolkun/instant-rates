@@ -7,6 +7,8 @@ import dynoapps.exchange_rates.model.rates.BuySellRate
 import dynoapps.exchange_rates.model.rates.Rate
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.provider.RateSource
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.netty.Netty
 import kotlin.time.Duration.Companion.seconds
@@ -15,7 +17,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
-import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -42,10 +43,10 @@ class AppClientTest {
         try {
             val port = server.engine.resolvedConnectors().first().port
             val codes = mutableListOf<Int>()
-            val http = OkHttpClient.Builder()
-                .addNetworkInterceptor { chain -> chain.proceed(chain.request()).also { codes += it.code } }
-                .build()
-            val client = RatesServerClient(http, reuseForMillis = 0)
+            val http = HttpClient(OkHttp) {
+                engine { addNetworkInterceptor { chain -> chain.proceed(chain.request()).also { codes += it.code } } }
+            }
+            val client = RatesServerClient({ http }, reuseForMillis = 0)
             val base = "http://localhost:$port/"
 
             assertEquals(listOf(AvgRate(RateType.USD, 41.5f)), client.rates(base, Sources.ALTININ))

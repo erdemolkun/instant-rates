@@ -4,14 +4,14 @@ import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.model.rates.AvgRate
 import dynoapps.exchange_rates.model.rates.BuySellRate
 import dynoapps.exchange_rates.model.rates.RateType
-import java.io.IOException
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
-import okhttp3.Interceptor
-import okhttp3.OkHttpClient
-import okhttp3.Protocol
-import okhttp3.Request
-import okhttp3.Response
-import okhttp3.ResponseBody.Companion.toResponseBody
+import kotlinx.io.IOException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -25,27 +25,23 @@ class RatesServerClientTest {
         {"source":"TCMB","fetchedAt":2,"rates":[{"type":"EUR","buy":48.1,"sell":48.3}]}]}"""
 
     /** Answers like the server: 304 when the ETag matches, else [status] with [body]. */
-    private inner class FakeServer : Interceptor {
-        val requests = mutableListOf<Request>()
+    private inner class FakeServer {
         var status = 200
         var answer = body
         var etag = "\"7\""
 
-        override fun intercept(chain: Interceptor.Chain): Response {
-            val request = chain.request()
-            requests += request
-            val notModified = status == 200 && request.header("If-None-Match") == etag
+        val engine = MockEngine { request ->
+            val notModified = status == 200 && request.headers["If-None-Match"] == etag
             val code = if (notModified) 304 else status
-            return Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(code).message("")
-                .header("ETag", etag)
-                .body((if (code == 200) answer else "").toResponseBody())
-                .build()
+            respond(if (code == 200) answer else "", HttpStatusCode.fromValue(code), headersOf(HttpHeaders.ETag, etag))
         }
+        val requests get() = engine.requestHistory
     }
 
     private val server = FakeServer()
     private var now = 0L
-    private val client = RatesServerClient(OkHttpClient.Builder().addInterceptor(server).build(), reuseForMillis = 2_000) { now }
+    private val http = HttpClient(server.engine)
+    private val client = RatesServerClient({ http }, reuseForMillis = 2_000) { now }
 
     @Test
     fun ratesOfEachSource_comeFromOneResponse() = runTest {
@@ -62,8 +58,8 @@ class RatesServerClientTest {
         val second = client.latest("http://host/")
 
         assertEquals(2, server.requests.size)
-        assertNull(server.requests[0].header("If-None-Match"))
-        assertEquals("\"7\"", server.requests[1].header("If-None-Match"))
+        assertNull(server.requests[0].headers["If-None-Match"])
+        assertEquals("\"7\"", server.requests[1].headers["If-None-Match"])
         assertEquals(2, second.sources.size)
     }
 
@@ -97,5 +93,7 @@ class RatesServerClientTest {
         assertTrue(RatesServerClient.isValidBaseUrl("http://10.0.2.2:8080/"))
         assertFalse(RatesServerClient.isValidBaseUrl("rates.example.com"))
         assertFalse(RatesServerClient.isValidBaseUrl(""))
+        assertFalse(RatesServerClient.isValidBaseUrl("ftp://example.com"))
+        assertFalse(RatesServerClient.isValidBaseUrl("http://"))
     }
 }
