@@ -21,6 +21,10 @@ The notes also show the app's screens. Those are the `Release_` images in `app/s
 which `ScreenshotTest` keeps up to date with the app like the others, so there is nothing to do for
 them. They are also attached as files, next to the APK, with a zip of all the test's screenshots.
 
+After publishing, the **Project page** workflow copies the current screenshots to
+https://erdemolkun.github.io/instant-rates/. That page is the `gh-pages` branch: change its text there.
+The workflow can also be run by itself, from the Actions tab.
+
 ## Signing
 
 The APK is the `release` build: minified like the Play one, but signed with the shared debug key in

@@ -84,3 +84,11 @@ jobs:
             --generate-notes \
             --latest
           gh release view "v/$VERSION_NAME" --json url --jq '"Released: " + .url' >> "$GITHUB_STEP_SUMMARY"
+
+  # After the release, so a problem with the page can't stop one.
+  project-page:
+    needs: release
+    permissions:
+      contents: write
+      pages: write
+    uses: ./.github/workflows/project-page.yml
