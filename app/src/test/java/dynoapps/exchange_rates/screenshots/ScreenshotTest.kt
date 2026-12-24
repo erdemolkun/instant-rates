@@ -18,6 +18,7 @@ import com.github.takahirom.roborazzi.locale
 import com.github.takahirom.roborazzi.size
 import com.github.takahirom.roborazzi.uiMode
 import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartModelProducer
+import dynoapps.exchange_rates.AboutScreen
 import dynoapps.exchange_rates.ChartData
 import dynoapps.exchange_rates.ChartPoint
 import dynoapps.exchange_rates.ChartScreen
@@ -165,6 +166,8 @@ class ScreenshotTest(private val case: Case) {
                 screenStates("AlarmsScreenEmpty") { Alarms(items = emptyList()) } +
                 screenStates("AlarmsScreenSwitchedOff") { Alarms(enabled = false) } +
                 screenStates("AlarmsScreenNotificationsOff") { Alarms(notificationsOff = true) } +
+                screenStates("AboutScreen") { About() } +
+                Case("AboutScreen", Variant("light", widthDp = 400, heightDp = 720)) { About() } +
                 open("LandingScreen_NavigationSheet", { Landing() }) { MenuSheet() } +
                 open("LandingScreen_ThemeDialog", { Landing() }) {
                     ThemeDialog(selected = ThemeMode.SYSTEM, onSelect = {}, onDismiss = {})
@@ -315,6 +318,15 @@ private fun Chart() = ChartScreen(
     },
 )
 
+/** The sources with made-up sites. */
+@Composable
+private fun About() = AboutScreen(
+    sources = sources.map { it.copy(website = "https://www.${it.type.name.lowercase()}.example/") },
+    onOpenWebsite = {},
+    onBack = {},
+    version = "0.7",
+)
+
 /** The navigation sheet as the app opens it: the bottom sheet itself, expanded. */
 @Composable
 private fun MenuSheet() = NavigationBottomSheet(
@@ -322,6 +334,7 @@ private fun MenuSheet() = NavigationBottomSheet(
     onChartSelected = {},
     onAlarmsSelected = {},
     onThemeSelected = {},
+    onAboutSelected = {},
     onDismiss = {},
 )
 

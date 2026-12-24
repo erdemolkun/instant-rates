@@ -24,7 +24,7 @@ rates it gets from the server and shows a local notification.
 | Request | Answer |
 |---|---|
 | `GET /v1/rates` | The latest rates of every source, as JSON. Sends an `ETag`, a hash of the response, which changes only when a rate changes; a request with that value in `If-None-Match` gets an empty `304`. `Cache-Control: public, max-age=5`. |
-| `GET /v1/sources` | The sources the server has rates for, in display order, each with its `id`, `source` (its name in `/v1/rates`), `name` to show, `average`, `enabledByDefault`, `rates` it provides and `color` for the light and dark themes. Also with an `ETag`; `Cache-Control: public, max-age=300`. It needs no App Check token. |
+| `GET /v1/sources` | The sources the server has rates for, in display order, each with its `id`, `source` (its name in `/v1/rates`), `name` to show, `average`, `enabledByDefault`, `rates` it provides, `color` for the light and dark themes and `website`, its own site. Also with an `ETag`; `Cache-Control: public, max-age=300`. It needs no App Check token. |
 | `GET /` | The website, from `web/public` (`docs/web.md`). |
 | `GET /health` | Each source's age in seconds and last error, and the App Check counts (below). `200` while at least one source has rates, else `503`. It fetches the sources that are due, like `/v1/rates`. |
 

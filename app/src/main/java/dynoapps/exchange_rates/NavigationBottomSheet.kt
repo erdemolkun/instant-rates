@@ -41,6 +41,7 @@ fun NavigationBottomSheet(
     onChartSelected: (rateType: RateType) -> Unit,
     onAlarmsSelected: () -> Unit,
     onThemeSelected: () -> Unit,
+    onAboutSelected: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberBottomSheetState(
@@ -59,6 +60,7 @@ fun NavigationBottomSheet(
             onChartSelected = { rateType -> navigate { onChartSelected(rateType) } },
             onAlarmsSelected = { navigate(onAlarmsSelected) },
             onThemeSelected = { navigate(onThemeSelected) },
+            onAboutSelected = { navigate(onAboutSelected) },
         )
     }
 }
@@ -69,6 +71,7 @@ private fun NavigationSheetContent(
     onChartSelected: (rateType: RateType) -> Unit,
     onAlarmsSelected: () -> Unit,
     onThemeSelected: () -> Unit,
+    onAboutSelected: () -> Unit,
 ) {
     Column(Modifier.verticalScroll(rememberScrollState())) {
         Row(
@@ -107,6 +110,7 @@ private fun NavigationSheetContent(
         NavigationGroup(
             NavigationItem(R.drawable.ic_alarm, stringResource(R.string.alarms), onAlarmsSelected),
             NavigationItem(R.drawable.ic_theme, stringResource(R.string.theme), onThemeSelected),
+            NavigationItem(R.drawable.ic_info, stringResource(R.string.about), onAboutSelected),
         )
         Spacer(Modifier.height(16.dp))
     }
@@ -148,5 +152,5 @@ private fun NavigationGroup(vararg items: NavigationItem) {
 @Preview(showBackground = true)
 @Composable
 private fun NavigationSheetContentPreview() = RatesTheme {
-    NavigationSheetContent(version = "0.4.10", onChartSelected = {}, onAlarmsSelected = {}, onThemeSelected = {})
+    NavigationSheetContent(version = "0.4.10", onChartSelected = {}, onAlarmsSelected = {}, onThemeSelected = {}, onAboutSelected = {})
 }

@@ -18,3 +18,7 @@ data class Chart(val rateType: RateType) : NavKey
 /** The list of alarms. */
 @Serializable
 data object Alarms : NavKey
+
+/** The app's version and where its rates come from. */
+@Serializable
+data object About : NavKey

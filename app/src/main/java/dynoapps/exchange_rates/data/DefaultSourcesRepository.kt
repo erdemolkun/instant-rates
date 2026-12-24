@@ -146,6 +146,8 @@ class DefaultSourcesRepository internal constructor(
                     supportedRates = rates,
                     isAverage = info.average,
                     chartIndex = chartIndex,
+                    // It is opened in the browser, so nothing but a web address.
+                    website = info.website?.takeIf { it.startsWith("https://") },
                 ).also { chartIndex += if (it.isAverage) 1 else 2 }
             }
         }

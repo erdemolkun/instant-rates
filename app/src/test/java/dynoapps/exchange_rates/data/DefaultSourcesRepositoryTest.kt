@@ -31,9 +31,11 @@ class DefaultSourcesRepositoryTest {
 
     private val altinIn = SourceInfo(
         1, "ALTININ", "Altın.in", average = true, enabledByDefault = true, listOf("USD", "GBP"), SourceColors("#D4AF37", "#D4AF38"),
+        website = "https://altin.example/",
     )
     private val yapiKredi = SourceInfo(
         5, "YAPIKREDI", "Yapı Kredi", average = false, enabledByDefault = false, listOf("USD", "ONS_TRY"), SourceColors("#3F51B5", "nonsense"),
+        website = "intent://not-a-web-site",
     )
 
     private var answer: () -> SourcesResponse = { SourcesResponse(listOf(altinIn, yapiKredi)) }
@@ -62,6 +64,7 @@ class DefaultSourcesRepositoryTest {
         assertEquals(SourceColor(0xFFD4AF37.toInt(), 0xFFD4AF38.toInt()), first.color)
         assertEquals(listOf(true, false), listOf(first.isEnabled, second.isEnabled))
         assertEquals(listOf(true, false), listOf(first.isAverage, second.isAverage))
+        assertEquals("only web sites are kept", listOf("https://altin.example/", null), listOf(first.website, second.website))
         assertEquals("average sources take one chart line", listOf(0, 1), listOf(first.chartIndex, second.chartIndex))
     }
 
