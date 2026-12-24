@@ -31,8 +31,8 @@ class LandingScreenTest {
     private val altinUsd = RateCardState(source = SourceType(1, "ALTININ"), valueType = ValueType.AVG, title = "Altın.in", value = "50.2553 TL")
 
     private val rows = listOf(
-        RateRowState(RateType.USD, R.drawable.ic_dollar, insetIcon = true, cards = listOf(altinUsd)),
-        RateRowState(RateType.ONS_TRY, R.drawable.ic_gold, insetIcon = false, cards = emptyList()),
+        RateRowState(RateType.USD, R.drawable.ic_dollar, cards = listOf(altinUsd)),
+        RateRowState(RateType.ONS_TRY, R.drawable.ic_gold, cards = emptyList()),
     )
 
     private var clickedRate: RateType? = null

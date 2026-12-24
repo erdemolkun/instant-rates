@@ -20,6 +20,7 @@ What changed for users in each version, newest first. The Release workflow
 - Redesigned main screen, with a floating toolbar. Wide windows show all of a rate's cards.
 - Redesigned chart screen, with the update interval under the title.
 - Redesigned alarms screen, with a labelled switch for all alarms.
+- New icons, and livelier transitions between screens.
 - Redesigned dialogs and menu. Mistakes are explained in the dialog itself.
 - Source colours are clearer, with lighter ones in the dark theme.
 - Tapping an alarm notification opens the alarms.

@@ -34,7 +34,7 @@ class RippleTest {
 
     private fun pressedAlpha(dark: Boolean): Float {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
-        activity.setContent { RatesTheme(darkTheme = dark) { BarAction(R.drawable.ic_sources_24dp, "Sources") {} } }
+        activity.setContent { RatesTheme(darkTheme = dark) { BarAction(R.drawable.ic_sources, "Sources") {} } }
         shadowOf(Looper.getMainLooper()).idle()
         val now = SystemClock.uptimeMillis()
         val root = activity.window.decorView

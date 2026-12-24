@@ -10,6 +10,6 @@ val RateType.icon: Int?
         RateType.EUR -> R.drawable.ic_euro
         RateType.ONS -> R.drawable.ic_gold
         RateType.USD -> R.drawable.ic_dollar
-        RateType.EUR_USD -> R.drawable.ic_exchange_eur_usd
+        RateType.EUR_USD -> R.drawable.ic_euro_dollar
         RateType.ONS_TRY -> null
     }

@@ -134,7 +134,7 @@ fun LandingScreen(
                     label = { Text(stringResource(R.string.interval_hint, intervalSelection)) },
                     leadingIcon = {
                         Icon(
-                            painterResource(R.drawable.ic_update_white_24dp),
+                            painterResource(R.drawable.ic_interval),
                             contentDescription = null,
                             modifier = Modifier.size(AssistChipDefaults.IconSize),
                         )
@@ -193,7 +193,7 @@ private fun LandingToolbar(
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             ) {
-                Icon(painterResource(R.drawable.ic_add_alarm_white_24dp), stringResource(R.string.add_alarm))
+                Icon(painterResource(R.drawable.ic_alarm_add), stringResource(R.string.add_alarm))
             }
         },
         modifier = modifier,
@@ -202,9 +202,9 @@ private fun LandingToolbar(
             toolbarContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         ),
     ) {
-        BarAction(R.drawable.ic_hamburger, stringResource(R.string.menu), onMenuClick)
-        BarAction(R.drawable.ic_update_white_24dp, stringResource(R.string.time_interval), onIntervalClick)
-        BarAction(R.drawable.ic_sources_24dp, stringResource(R.string.sources), onSourcesClick)
+        BarAction(R.drawable.ic_menu, stringResource(R.string.menu), onMenuClick)
+        BarAction(R.drawable.ic_interval, stringResource(R.string.time_interval), onIntervalClick)
+        BarAction(R.drawable.ic_sources, stringResource(R.string.sources), onSourcesClick)
     }
 }
 
@@ -245,7 +245,7 @@ private fun SourcesFailed() {
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(painterResource(R.drawable.ic_cloud_off_24dp), contentDescription = null)
+            Icon(painterResource(R.drawable.ic_cloud_off), contentDescription = null)
             Text(
                 text = stringResource(R.string.sources_failed),
                 style = MaterialTheme.typography.bodyLarge,
@@ -300,7 +300,7 @@ fun RateRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RateIcon(row.rateType, row.icon, row.insetIcon)
+        RateIcon(row.rateType, row.icon)
         when {
             row.cards.isEmpty() -> NoProviderLabel(
                 onSourcesClick = onSourcesClick,
@@ -321,7 +321,7 @@ fun RateRow(
 /** The rate type's icon, on a shape of its own that makes it easier to find. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun RateIcon(rateType: RateType, @DrawableRes icon: Int, inset: Boolean) {
+private fun RateIcon(rateType: RateType, @DrawableRes icon: Int) {
     val shape = when (rateType) {
         RateType.USD -> MaterialShapes.Cookie9Sided
         RateType.EUR -> MaterialShapes.Cookie4Sided
@@ -339,7 +339,7 @@ private fun RateIcon(rateType: RateType, @DrawableRes icon: Int, inset: Boolean)
             painter = painterResource(icon),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSecondaryContainer,
-            modifier = Modifier.size(if (inset) 24.dp else 32.dp),
+            modifier = Modifier.size(28.dp),
         )
     }
 }
@@ -415,7 +415,7 @@ fun NoProviderLabel(onSourcesClick: () -> Unit, modifier: Modifier = Modifier) {
     val inlineContent = mapOf(
         SOURCES_ICON_ID to InlineTextContent(Placeholder(1.4.em, 1.4.em, PlaceholderVerticalAlign.TextCenter)) {
             Icon(
-                painter = painterResource(R.drawable.ic_sources_24dp),
+                painter = painterResource(R.drawable.ic_sources),
                 contentDescription = null,
                 tint = color,
                 modifier = Modifier
@@ -446,17 +446,17 @@ fun NoProviderLabel(onSourcesClick: () -> Unit, modifier: Modifier = Modifier) {
 
 private val previewRows = listOf(
     RateRowState(
-        RateType.USD, R.drawable.ic_dollar, insetIcon = true,
+        RateType.USD, R.drawable.ic_dollar,
         cards = listOf(
             RateCardState(SourceType(1), ValueType.AVG, "Source A", "50.2553 TL"),
             RateCardState(SourceType(2), ValueType.BUY, "Source B Buy", "50.2494 TL"),
             RateCardState(SourceType(2), ValueType.SELL, "Source B Sell", ""),
         ),
     ),
-    RateRowState(RateType.EUR, R.drawable.ic_euro, insetIcon = true, cards = listOf(RateCardState(SourceType(1), ValueType.AVG, "Source A", "55.7324 TL"))),
-    RateRowState(RateType.ONS_TRY, R.drawable.ic_gold, insetIcon = false, cards = emptyList()),
-    RateRowState(RateType.EUR_USD, R.drawable.ic_exchange_eur_usd, insetIcon = false, cards = listOf(RateCardState(SourceType(1), ValueType.AVG, "Source A", "1.1093"))),
-    RateRowState(RateType.ONS, R.drawable.ic_gold, insetIcon = false, cards = listOf(RateCardState(SourceType(1), ValueType.AVG, "Source A", "3,947.89 $"))),
+    RateRowState(RateType.EUR, R.drawable.ic_euro, cards = listOf(RateCardState(SourceType(1), ValueType.AVG, "Source A", "55.7324 TL"))),
+    RateRowState(RateType.ONS_TRY, R.drawable.ic_gold, cards = emptyList()),
+    RateRowState(RateType.EUR_USD, R.drawable.ic_euro_dollar, cards = listOf(RateCardState(SourceType(1), ValueType.AVG, "Source A", "1.1093"))),
+    RateRowState(RateType.ONS, R.drawable.ic_gold, cards = listOf(RateCardState(SourceType(1), ValueType.AVG, "Source A", "3,947.89 $"))),
 )
 
 @Preview

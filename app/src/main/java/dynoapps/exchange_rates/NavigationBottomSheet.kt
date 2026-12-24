@@ -76,7 +76,7 @@ private fun NavigationSheetContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                painter = painterResource(R.drawable.ic_store_icon_24dp),
+                painter = painterResource(R.drawable.ic_logo),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.size(44.dp),
@@ -99,14 +99,14 @@ private fun NavigationSheetContent(
         NavigationGroup(
             NavigationItem(R.drawable.ic_dollar, "USD") { onChartSelected(RateType.USD) },
             NavigationItem(R.drawable.ic_euro, "EURO") { onChartSelected(RateType.EUR) },
-            NavigationItem(R.drawable.ic_exchange_eur_usd, "EURO / USD") { onChartSelected(RateType.EUR_USD) },
+            NavigationItem(R.drawable.ic_euro_dollar, "EURO / USD") { onChartSelected(RateType.EUR_USD) },
             NavigationItem(R.drawable.ic_gold, "ONS") { onChartSelected(RateType.ONS) },
         )
 
         SectionTitle(stringResource(R.string.others))
         NavigationGroup(
-            NavigationItem(R.drawable.ic_alarm_24dp, stringResource(R.string.alarms), onAlarmsSelected),
-            NavigationItem(R.drawable.ic_theme_24dp, stringResource(R.string.theme), onThemeSelected),
+            NavigationItem(R.drawable.ic_alarm, stringResource(R.string.alarms), onAlarmsSelected),
+            NavigationItem(R.drawable.ic_theme, stringResource(R.string.theme), onThemeSelected),
         )
         Spacer(Modifier.height(16.dp))
     }

@@ -32,7 +32,7 @@ fun RatesTopAppBar(
 
 /** The back button of a top bar. */
 @Composable
-fun BackButton(onClick: () -> Unit) = BarAction(R.drawable.ic_arrow_back_black_24dp, stringResource(R.string.back), onClick)
+fun BackButton(onClick: () -> Unit) = BarAction(R.drawable.ic_arrow_back, stringResource(R.string.back), onClick)
 
 /** An icon button for an action in a top bar or toolbar. */
 @Composable
@@ -46,6 +46,6 @@ fun BarAction(icon: Int, label: String, onClick: () -> Unit) {
 @Composable
 private fun RatesTopAppBarPreview() = RatesTheme {
     RatesTopAppBar(title = "Alarms", onBack = {}) {
-        BarAction(R.drawable.ic_sources_24dp, "Sources") {}
+        BarAction(R.drawable.ic_sources, "Sources") {}
     }
 }

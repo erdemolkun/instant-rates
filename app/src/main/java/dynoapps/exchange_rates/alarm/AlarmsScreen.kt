@@ -159,7 +159,7 @@ private fun AddAlarmButton(expanded: Boolean, onClick: () -> Unit) {
     ExtendedFloatingActionButton(
         text = { Text(label) },
         // Needed next to the text too: Material hides the text from screen readers.
-        icon = { Icon(painterResource(R.drawable.ic_add_alarm_white_24dp), contentDescription = label) },
+        icon = { Icon(painterResource(R.drawable.ic_alarm_add), contentDescription = label) },
         onClick = onClick,
         expanded = expanded,
     )
@@ -211,7 +211,7 @@ private fun AlarmSwitch(
             )
         },
         thumbContent = if (!checked) null else {
-            { Icon(painterResource(R.drawable.ic_check_24dp), contentDescription = null, Modifier.size(SwitchDefaults.IconSize)) }
+            { Icon(painterResource(R.drawable.ic_check), contentDescription = null, Modifier.size(SwitchDefaults.IconSize)) }
         },
     )
 }
@@ -231,7 +231,7 @@ private fun NoAlarms(modifier: Modifier = Modifier) {
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                painterResource(R.drawable.ic_alarm_24dp),
+                painterResource(R.drawable.ic_alarm),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
                 modifier = Modifier.size(40.dp),
@@ -292,7 +292,7 @@ private fun AlarmItem(
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        painterResource(if (item.isAbove) R.drawable.ic_arrow_up_24dp else R.drawable.ic_arrow_down_24dp),
+                        painterResource(if (item.isAbove) R.drawable.ic_arrow_upward else R.drawable.ic_arrow_downward),
                         contentDescription = null,
                         tint = if (!isActive) muted else if (item.isAbove) scheme.tertiary else scheme.error,
                         modifier = Modifier.size(18.dp),
@@ -314,7 +314,7 @@ private fun AlarmItem(
                         .semantics { contentDescription = label },
                 )
                 IconButton(onClick = onDelete, modifier = Modifier.testTag(AlarmsScreenTags.itemDelete(item.id))) {
-                    Icon(painterResource(R.drawable.ic_close_black_20dp), contentDescription = stringResource(R.string.remove))
+                    Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.remove))
                 }
             }
         },

@@ -56,7 +56,7 @@ class NotificationAlarmNotifier @Inject constructor(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val notification = NotificationCompat.Builder(context, NotificationChannels.ALARM)
-            .setSmallIcon(R.drawable.ic_add_alarm_white_24dp)
+            .setSmallIcon(R.drawable.ic_alarm)
             .setContentTitle(context.getString(R.string.app_name))
             .setDefaults(Notification.DEFAULT_SOUND or Notification.DEFAULT_VIBRATE or Notification.DEFAULT_LIGHTS)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))
