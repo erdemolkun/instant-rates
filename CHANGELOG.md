@@ -3,10 +3,10 @@
 What changed for users in each version, newest first. The Release workflow
 (`docs/releasing.md`) puts a version's section in its GitHub release, so add one before releasing.
 
-## 0.7
+## 0.6.3
 
-### New
-- Swipe an alarm to the left to delete it.
+### Changed
+- Swipe an alarm to the left to delete it. This replaces the delete button.
 
 ## 0.6.2
 
