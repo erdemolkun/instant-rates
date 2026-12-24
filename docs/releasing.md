@@ -19,7 +19,7 @@ notes.
 
 The notes also show the app's screens. Those are the `Release_` images in `app/src/test/screenshots`,
 which `ScreenshotTest` keeps up to date with the app like the others, so there is nothing to do for
-them.
+them. They are also attached as files, next to the APK, with a zip of all the test's screenshots.
 
 ## Signing
 
