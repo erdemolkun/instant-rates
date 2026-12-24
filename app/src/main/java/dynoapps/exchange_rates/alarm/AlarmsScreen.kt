@@ -27,17 +27,19 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -45,12 +47,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -71,7 +76,6 @@ object AlarmsScreenTags {
     const val EMPTY = "alarms_empty"
     fun item(id: Long) = "alarm_$id"
     fun itemSwitch(id: Long) = "alarm_switch_$id"
-    fun itemDelete(id: Long) = "alarm_delete_$id"
 }
 
 /**
@@ -134,21 +138,59 @@ fun AlarmsScreen(
                     MasterSwitch(alarmsEnabled, onAlarmsEnabledChange, Modifier.padding(bottom = 14.dp))
                 }
                 itemsIndexed(items, key = { _, item -> item.id }, contentType = { _, _ -> "alarm" }) { index, item ->
-                    AlarmItem(
-                        item = item,
-                        isActive = alarmsEnabled && item.isEnabled,
-                        shapes = ListItemDefaults.segmentedShapes(index, items.size),
-                        onEnabledChange = { onAlarmEnabledChange(item.id, it) },
+                    val shapes = ListItemDefaults.segmentedShapes(index, items.size)
+                    SwipeToDelete(
+                        shape = shapes.shape,
                         onDelete = { onDelete(item.id) },
                         modifier = Modifier.animateItem(
                             fadeInSpec = motion.defaultEffectsSpec(),
                             placementSpec = motion.defaultSpatialSpec(),
                             fadeOutSpec = motion.defaultEffectsSpec(),
                         ),
-                    )
+                    ) {
+                        AlarmItem(
+                            item = item,
+                            isActive = alarmsEnabled && item.isEnabled,
+                            shapes = shapes,
+                            onEnabledChange = { onAlarmEnabledChange(item.id, it) },
+                            onDelete = { onDelete(item.id) },
+                        )
+                    }
                 }
             }
         }
+    }
+}
+
+/** Lets the user delete [content] by swiping it towards the start, over a delete icon in [shape]. */
+@Composable
+private fun SwipeToDelete(shape: Shape, onDelete: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val state = rememberSwipeToDismissBoxState(positionalThreshold = { width -> width * 0.4f })
+    SwipeToDismissBox(
+        state = state,
+        modifier = modifier,
+        enableDismissFromStartToEnd = false,
+        onDismiss = { onDelete() },
+        backgroundContent = {
+            // Nothing while at rest, or its colour would show around the corners.
+            if (state.dismissDirection != SwipeToDismissBoxValue.Settled) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.errorContainer, shape)
+                        .padding(horizontal = 24.dp),
+                    contentAlignment = Alignment.CenterEnd,
+                ) {
+                    Icon(
+                        painterResource(R.drawable.ic_delete),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onErrorContainer,
+                    )
+                }
+            }
+        },
+    ) {
+        content()
     }
 }
 
@@ -303,20 +345,23 @@ private fun AlarmItem(
             }
         },
         trailingContent = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                val label = listOfNotNull(item.value, item.sourceName).joinToString()
-                AlarmSwitch(
-                    checked = item.isEnabled,
-                    onCheckedChange = onEnabledChange,
-                    isActive = isActive,
-                    modifier = Modifier
-                        .testTag(AlarmsScreenTags.itemSwitch(item.id))
-                        .semantics { contentDescription = label },
-                )
-                IconButton(onClick = onDelete, modifier = Modifier.testTag(AlarmsScreenTags.itemDelete(item.id))) {
-                    Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.remove))
-                }
+            val label = listOfNotNull(item.value, item.sourceName).joinToString()
+            val remove = CustomAccessibilityAction(stringResource(R.string.remove)) {
+                onDelete()
+                true
             }
+            AlarmSwitch(
+                checked = item.isEnabled,
+                onCheckedChange = onEnabledChange,
+                isActive = isActive,
+                modifier = Modifier
+                    .testTag(AlarmsScreenTags.itemSwitch(item.id))
+                    .semantics {
+                        contentDescription = label
+                        // For screen readers, which can't swipe the alarm away.
+                        customActions = listOf(remove)
+                    },
+            )
         },
     ) {
         Text(

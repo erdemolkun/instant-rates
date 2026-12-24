@@ -3,6 +3,8 @@ package dynoapps.exchange_rates.alarm
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -12,10 +14,14 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.unit.width
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dynoapps.exchange_rates.R
+import dynoapps.exchange_rates.Screenshots
 import dynoapps.exchange_rates.data.SourceColor
 import dynoapps.exchange_rates.ui.compose.RatesTheme
 import org.junit.Assert.assertEquals
@@ -101,12 +107,29 @@ class AlarmsScreenTest {
     }
 
     @Test
-    fun deletingTheLastAlarmShowsTheEmptyState() {
+    fun swipingAnAlarmAcrossDeletesIt_butNotAShortSwipe() {
+        showScreen(listOf(item(1), item(2)))
+        val alarm = composeRule.onNodeWithTag(AlarmsScreenTags.item(1))
+
+        // Too short: it goes back.
+        alarm.performTouchInput { down(centerRight); moveBy(Offset(-width * 0.25f, 0f), delayMillis = 500) }
+        composeRule.waitForIdle()
+        Screenshots.take("alarm_swipe")
+        alarm.performTouchInput { advanceEventTime(500); up() }
+        alarm.assertIsDisplayed()
+
+        alarm.performTouchInput { swipeLeft() }
+        alarm.assertDoesNotExist()
+        composeRule.onNodeWithTag(AlarmsScreenTags.item(2)).assertIsDisplayed()
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun screenReadersCanRemoveAnAlarm_andTheLastOneLeavesTheEmptyState() {
         showScreen(listOf(item(1)))
 
-        composeRule.onNodeWithTag(AlarmsScreenTags.itemDelete(1)).performClick()
+        composeRule.onNodeWithTag(AlarmsScreenTags.itemSwitch(1)).performCustomAccessibilityActionWithLabel("Remove")
 
-        composeRule.onNodeWithTag(AlarmsScreenTags.item(1)).assertDoesNotExist()
         composeRule.onNodeWithTag(AlarmsScreenTags.EMPTY).assertIsDisplayed()
     }
 
