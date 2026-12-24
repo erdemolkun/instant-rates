@@ -1,141 +1,76 @@
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="X-UA-Compatible" content="chrome=1">
-  <title>Instant Rates</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Instant Rates: live dollar, euro and gold rates</title>
+  <meta name="description" content="An Android app with live dollar, euro and gold rates from Turkish sources, charts and price alarms.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f8f9fb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111415" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="Instant Rates">
+  <meta property="og:description" content="Live dollar, euro and gold rates from Turkish sources, with charts and price alarms.">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/android-icon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-icon-180x180.png">
+  <link rel="manifest" href="icons/manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <img src="playstore/store_icon.png" width="96" height="96" alt="">
+    <h1>Instant Rates</h1>
+    <p>Live dollar, euro and gold rates from Turkish sources, with charts and price alarms.</p>
+    <nav aria-label="Get the app">
+      <a class="main" href="https://github.com/erdemolkun/instant-rates/releases/latest">Download the latest APK</a>
+      <a href="https://play.google.com/store/apps/details?id=dynoapps.exchange_rates">Google Play</a>
+      <a href="https://rates-1019368434528.europe-west1.run.app">Rates on the web</a>
+    </nav>
+    <p class="note">The APK needs Android 13 or later.</p>
+  </header>
 
-  <link rel="stylesheet" href="stylesheets/styles.css">
+  <!-- The images are ScreenshotTest's from the develop branch (app/src/test/screenshots). Each one
+       follows the visitor's light or dark theme. -->
+  <main>
+    <figure>
+      <picture>
+        <source srcset="screenshots/rates-dark.png" media="(prefers-color-scheme: dark)">
+        <img src="screenshots/rates-light.png" width="800" height="1440" alt="Dollar, euro and gold rates, a row for each with a card per source">
+      </picture>
+      <figcaption><b>Every rate at a glance</b> Compare sources side by side, updated every few seconds.</figcaption>
+    </figure>
+    <figure>
+      <picture>
+        <source srcset="screenshots/chart-dark.png" media="(prefers-color-scheme: dark)">
+        <img src="screenshots/chart-light.png" width="800" height="1440" alt="A line chart of the dollar with a line per source">
+      </picture>
+      <figcaption><b>Live charts</b> See how each source moves while the app is open.</figcaption>
+    </figure>
+    <figure>
+      <picture>
+        <source srcset="screenshots/alarms-dark.png" media="(prefers-color-scheme: dark)">
+        <img src="screenshots/alarms-light.png" width="800" height="1440" alt="A list of three alarms, each with a switch">
+      </picture>
+      <figcaption><b>Price alarms</b> Get a notification when a rate crosses your value while the app is open.</figcaption>
+    </figure>
+    <figure>
+      <picture>
+        <source srcset="screenshots/add-alarm-dark.png" media="(prefers-color-scheme: dark)">
+        <img src="screenshots/add-alarm-light.png" width="800" height="1600" loading="lazy" alt="The add alarm dialog, with a value, above or below, a source and a rate">
+      </picture>
+      <figcaption><b>Set in seconds</b> Pick a value, a source, and above or below.</figcaption>
+    </figure>
+    <figure>
+      <picture>
+        <source srcset="screenshots/sources-dark.png" media="(prefers-color-scheme: dark)">
+        <img src="screenshots/sources-light.png" width="800" height="1600" loading="lazy" alt="A dialog to choose from five sources">
+      </picture>
+      <figcaption><b>Your sources</b> Show only the ones you follow.</figcaption>
+    </figure>
+  </main>
 
-  <!-- Owl Carousel Assets -->
-  <link href="owl-carousel/owl.carousel.css" rel="stylesheet">
-  <link href="owl-carousel/owl.theme.css" rel="stylesheet">
-
-
-  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-    <!--[if lt IE 9]>
-    <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
-    <![endif]-->
-
-    <link rel="apple-touch-icon" sizes="57x57" href="icons/apple-icon-57x57.png">
-    <link rel="apple-touch-icon" sizes="60x60" href="icons/apple-icon-60x60.png">
-    <link rel="apple-touch-icon" sizes="72x72" href="icons/apple-icon-72x72.png">
-    <link rel="apple-touch-icon" sizes="76x76" href="icons/apple-icon-76x76.png">
-    <link rel="apple-touch-icon" sizes="114x114" href="icons/apple-icon-114x114.png">
-    <link rel="apple-touch-icon" sizes="120x120" href="icons/apple-icon-120x120.png">
-    <link rel="apple-touch-icon" sizes="144x144" href="icons/apple-icon-144x144.png">
-    <link rel="apple-touch-icon" sizes="152x152" href="icons/apple-icon-152x152.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-icon-180x180.png">
-    <link rel="icon" type="image/png" sizes="192x192"  href="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png">
-    <link rel="icon" type="image/png" sizes="144x144"  href="app/src/main/res/mipmap-xxhdpi/ic_launcher.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="96x96" href="icons/favicon-96x96.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16x16.png">
-    <link rel="manifest" href="icons/manifest.json">
-    <meta name="msapplication-TileColor" content="#ffffff">
-    <meta name="msapplication-TileImage" content="icons/ms-icon-144x144.png">
-    <meta name="theme-color" content="#455A64">
-
-  </head>
-
-
-  <body>
-
-    <script src="assets/js/jquery-1.9.1.min.js"></script> 
-    <script src="owl-carousel/owl.carousel.js"></script>
-
-    <style>
-      body {
-        margin:0px;
-        padding: 0;
-      }
-
-
-      .div-footer{
-        display: flex;
-        padding: 32px;
-        margin-bottom: 32px;
-        background : #607D8B;
-        justify-content: center;
-        align-items: center;
-        flex-direction: column;
-      }
-      h1{
-        color: #fff;
-        margin: 0;
-        margin-top: 16px;
-      }
-
-
-      .img-icon{
-
-      }
-
-      #owl-item .item{
-        display: block;
-        cursor: pointer;
-        margin: 5px;
-        -webkit-border-radius: 3px;
-        -moz-border-radius: 3px;
-        border-radius: 3px;
-        text-align: center;
-        -webkit-tap-highlight-color: rgba(255, 255, 255, 0); 
-      }
-
-      #owl-item .item img {
-        max-width: 95%;
-      }
-      #owl-item .item:hover{
-        background: #ccc;
-      }
-
-      .version {
-        position: absolute;
-        top: 16px;
-        right: 16px;
-        color: #fff
-      }
-
-    </style>
-
-
-
-    <div class="div-footer">
-      <img class="img-icon" src="playstore/store_icon_white.png" width="96px" height="96px" alt="Icon"/>    
-      <h1>Instant Rates</h1>
-      <a class="version" href="https://play.google.com/store/apps/details?id=dynoapps.exchange_rates">v0.4.8</a>
-    </div>
-
-
-    <div id="owl-item">
-
-    
-      <div class="item"><img src="playstore/screens/en/landing_home.png" alt="Home Scren" Image"></div>
-      <div class="item"><img src="playstore/screens/en/bottom_menu.png" alt="Bottom Menu" Menu" Image"></div>
-      <div class="item"><img src="playstore/screens/en/alarm.png" alt="Add Alarm" Image"></div>
-      <div class="item"><img src="playstore/screens/en/alarms.png" alt="Alarms" Image"></div>
-      <div class="item"><img src="playstore/screens/en/source_selection.png" alt="Source Selection" Image"></div>
-      <div class="item"><img src="playstore/screens/en/interval_selection.png" alt="Interval Selection"></div>
-
-    </div>
-
-    <script src="javascripts/scale.fix.js"></script>
-    <script type="text/javascript">
-
-      $(document).ready(function() {
-
-        $("#owl-item").owlCarousel({
-
-        autoPlay: 4000, //Set AutoPlay to 4 seconds
-
-        items : 4,
-        itemsDesktop : [1199,3],
-        itemsDesktopSmall : [979,3],
-        navigation:true,
-
-    });
-
-      });
-    </script>
-  </body>
-  
-  </html>
+  <footer>
+    <p>The screenshots show sample rates. <a href="https://github.com/erdemolkun/instant-rates">Source code on GitHub</a></p>
+  </footer>
+</body>
+</html>
