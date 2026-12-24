@@ -2,6 +2,15 @@ package dynoapps.exchange_rates.navigation
 
 import android.content.Intent
 import android.provider.Settings
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,8 +62,17 @@ fun AppNavigation(
     onAlarmAdded: () -> Unit,
 ) {
     val pop: () -> Unit = { backStack.removeLastOrNull() }
+    val motion = MaterialTheme.motionScheme
     NavDisplay(
         backStack = backStack,
+        // A new screen moves in a little from the end, and back the same way when left.
+        transitionSpec = { slide(SlideDirection.Start, motion) },
+        popTransitionSpec = { slide(SlideDirection.End, motion) },
+        // The screen shrinks under the finger, showing the one it goes back to.
+        predictivePopTransitionSpec = {
+            fadeIn(motion.defaultEffectsSpec()) togetherWith
+                scaleOut(motion.defaultSpatialSpec(), targetScale = 0.85f) + fadeOut(motion.slowEffectsSpec())
+        },
         onBack = pop,
         entryDecorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
@@ -74,6 +92,11 @@ fun AppNavigation(
         },
     )
 }
+
+/** Slides both screens a quarter of the width [towards] a side, while one fades into the other. */
+private fun AnimatedContentTransitionScope<*>.slide(towards: SlideDirection, motion: MotionScheme): ContentTransform =
+    slideIntoContainer(towards, motion.defaultSpatialSpec()) { it / 4 } + fadeIn(motion.defaultEffectsSpec()) togetherWith
+        slideOutOfContainer(towards, motion.defaultSpatialSpec()) { it / 4 } + fadeOut(motion.defaultEffectsSpec())
 
 /**
  * The live rates, with the pickers, the navigation sheet and the add-alarm and theme dialogs.

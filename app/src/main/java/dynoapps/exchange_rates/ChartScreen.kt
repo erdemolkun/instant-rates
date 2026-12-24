@@ -69,8 +69,8 @@ fun ChartScreen(
                 },
                 navigationIcon = { BackButton(onBack) },
                 actions = {
-                    BarAction(R.drawable.ic_update_white_24dp, stringResource(R.string.time_interval), onIntervalClick)
-                    BarAction(R.drawable.ic_sources_24dp, stringResource(R.string.sources), onSourcesClick)
+                    BarAction(R.drawable.ic_interval, stringResource(R.string.time_interval), onIntervalClick)
+                    BarAction(R.drawable.ic_sources, stringResource(R.string.sources), onSourcesClick)
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = barColor, scrolledContainerColor = barColor),
                 scrollBehavior = scrollBehavior,

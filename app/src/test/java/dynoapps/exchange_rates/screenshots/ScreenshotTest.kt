@@ -189,7 +189,7 @@ private val sources = listOf(
 
 private val rows = listOf(
     RateRowState(
-        RateType.USD, R.drawable.ic_dollar, insetIcon = true,
+        RateType.USD, R.drawable.ic_dollar,
         cards = listOf(
             RateCardState(TestSources.ALTININ, ValueType.AVG, "Altın.in", "50,2553 TL"),
             RateCardState(TestSources.YAPIKREDI, ValueType.BUY, "Yapı Kredi Buy", "50,9806 TL"),
@@ -197,18 +197,18 @@ private val rows = listOf(
         ),
     ),
     RateRowState(
-        RateType.EUR, R.drawable.ic_euro, insetIcon = true,
+        RateType.EUR, R.drawable.ic_euro,
         cards = listOf(RateCardState(TestSources.ALTININ, ValueType.AVG, "Altın.in", "55,7324 TL")),
     ),
     // No enabled source provides gram gold: the row explains how to enable one.
-    RateRowState(RateType.ONS_TRY, R.drawable.ic_gold, insetIcon = false, cards = emptyList()),
+    RateRowState(RateType.ONS_TRY, R.drawable.ic_gold, cards = emptyList()),
     RateRowState(
-        RateType.EUR_USD, R.drawable.ic_exchange_eur_usd, insetIcon = false,
+        RateType.EUR_USD, R.drawable.ic_euro_dollar,
         // A source whose first result hasn't arrived yet shows no value.
         cards = listOf(RateCardState(TestSources.ALTININ, ValueType.AVG, "Altın.in", "")),
     ),
     RateRowState(
-        RateType.ONS, R.drawable.ic_gold, insetIcon = false,
+        RateType.ONS, R.drawable.ic_gold,
         cards = listOf(RateCardState(TestSources.ALTININ, ValueType.AVG, "Altın.in", "3.947,89 $")),
     ),
 )

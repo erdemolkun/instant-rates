@@ -1,6 +1,6 @@
 # Plan: move the whole app to Material 3 Expressive
 
-Status: in progress, steps 1 to 7 done, except the optional value in step 5 · Written 2026-12-23
+Status: in progress, all steps done, except the optional value in step 5 and the baseline profile · Written 2026-12-23
 
 The app is all Compose and Material 3, but it uses the components as they were before Expressive,
 and overrides most of their colours, type and shapes by hand. This plan lists what has to change, in
@@ -223,9 +223,10 @@ Tried on 2026-12-23 with the recommended option and the new import, on top of `d
 
 - `navigation/AppNavigation.kt`: give `NavDisplay` transitions built from
   `MaterialTheme.motionScheme`, for forward, back and predictive back.
-- `res/drawable`: redraw the icons as one rounded Material Symbols set. They are a mix of styles
-  now, and "GOLD" isn't legible at 24 dp. Rename those whose names state a colour, such as
-  `ic_add_alarm_white_24dp`, since all are tinted.
+- `res/drawable`: replace the icons with one rounded Material Symbols set, on the website too. They
+  were a mix of styles, and "GOLD" wasn't legible at 24 dp; the set has no gold, so draw bars in its
+  style. Rename those whose names state a colour, such as `ic_add_alarm_white_24dp`, since all are
+  tinted.
 
 ### 9. Tests, website and docs
 

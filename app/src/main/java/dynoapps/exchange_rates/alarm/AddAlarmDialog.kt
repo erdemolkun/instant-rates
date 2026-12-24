@@ -111,7 +111,7 @@ fun AddAlarmDialog(
         properties = DialogProperties(dismissOnClickOutside = false),
         icon = {
             Icon(
-                painter = painterResource(R.drawable.ic_store_icon_24dp),
+                painter = painterResource(R.drawable.ic_logo),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
             )

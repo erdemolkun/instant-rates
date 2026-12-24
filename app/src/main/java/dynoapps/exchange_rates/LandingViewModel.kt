@@ -34,8 +34,6 @@ data class RateCardState(
 data class RateRowState(
     val rateType: RateType,
     @DrawableRes val icon: Int,
-    /** Whether the icon is drawn smaller, as the dollar and euro icons are. */
-    val insetIcon: Boolean,
     val cards: List<RateCardState>,
 )
 
@@ -122,14 +120,14 @@ class LandingViewModel @Inject constructor(
     )
 
     private fun buildRows(sources: List<CurrencySource>, latestRates: Map<SourceType, RatesEvent>): List<RateRowState> =
-        ROWS.map { (rateType, icon, insetIcon) ->
+        ROWS.map { (rateType, icon) ->
             val cards = sources
                 .filter { it.isEnabled && it.isRateSupported(rateType) }
                 .flatMap { source ->
                     val valueTypes = if (source.isAverage) listOf(ValueType.AVG) else listOf(ValueType.BUY, ValueType.SELL)
                     valueTypes.map { valueType -> card(source, valueType, rateType, latestRates) }
                 }
-            RateRowState(rateType, icon, insetIcon, cards)
+            RateRowState(rateType, icon, cards)
         }
 
     private fun card(
@@ -155,13 +153,13 @@ class LandingViewModel @Inject constructor(
         /** Keeps the flows running across a configuration change. */
         const val STOP_TIMEOUT_MILLIS = 5_000L
 
-        /** The rows in screen order: rate type, icon, and whether the icon is inset. */
+        /** The rows in screen order: rate type and icon. */
         val ROWS = listOf(
-            Triple(RateType.USD, R.drawable.ic_dollar, true),
-            Triple(RateType.EUR, R.drawable.ic_euro, true),
-            Triple(RateType.ONS_TRY, R.drawable.ic_gold, false),
-            Triple(RateType.EUR_USD, R.drawable.ic_exchange_eur_usd, false),
-            Triple(RateType.ONS, R.drawable.ic_gold, false),
+            RateType.USD to R.drawable.ic_dollar,
+            RateType.EUR to R.drawable.ic_euro,
+            RateType.ONS_TRY to R.drawable.ic_gold,
+            RateType.EUR_USD to R.drawable.ic_euro_dollar,
+            RateType.ONS to R.drawable.ic_gold,
         )
     }
 }
