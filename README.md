@@ -4,6 +4,8 @@
 
 Instant Rates is an android application showing instant rate values for usd,euro and ons values.
 
+**Project page:** https://erdemolkun.github.io/instant-rates/
+
 <p align="center">
     <img src="playstore/banner_1024_500.png" alt="Instant Rates Banner"/>
 </p>
@@ -38,8 +40,7 @@ Instant Rates is an android application showing instant rate values for usd,euro
     </picture>
 </p>
 
-More at the [project page](https://erdemolkun.github.io/instant-rates/) and the
-[latest release](https://github.com/erdemolkun/instant-rates/releases/latest).
+Download the APK from the [latest release](https://github.com/erdemolkun/instant-rates/releases/latest).
 
 <p align="center">
     <a href="https://play.google.com/store/apps/details?id=dynoapps.exchange_rates">
