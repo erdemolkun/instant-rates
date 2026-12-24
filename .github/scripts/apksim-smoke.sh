@@ -139,11 +139,11 @@ step_landing() {
 
 step_chart() {
   STEP="Chart (Menu → USD) and its interval and sources dialogs"
-  tap "Menu" && wait_for "USD" && tap "USD" && wait_for "Graph" && wait_gone "Menu" && sleep 2 && shot chart &&
+  tap "Menu" && wait_for "USD" && tap "USD" && wait_for "Dollar / TL Graph" && wait_gone "Menu" && sleep 2 && shot chart &&
     tap "Time Interval" && wait_for "Select Update Interval" && shot interval &&
     back && wait_gone "Select Update Interval" &&
     tap "Sources" && wait_for "Select Sources" && shot chart_sources &&
-    back && wait_gone "Select Sources" && wait_for "Graph" &&
+    back && wait_gone "Select Sources" && wait_for "Dollar / TL Graph" &&
     back && wait_for "Menu"
 }
 

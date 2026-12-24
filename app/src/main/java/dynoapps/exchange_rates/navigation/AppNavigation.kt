@@ -161,6 +161,7 @@ private fun ChartRoute(route: Chart, onBack: () -> Unit) {
     )
     ChartScreen(
         title = title,
+        interval = viewModel.intervalOptions[selectedInterval],
         isRefreshing = isRefreshing,
         onRefresh = {
             // Asks every source for new rates; the indicator shows for a second.
