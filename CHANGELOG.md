@@ -3,7 +3,7 @@
 What changed for users in each version, newest first. The Release workflow
 (`docs/releasing.md`) puts a version's section in its GitHub release, so add one before releasing.
 
-## 0.7
+## 0.6.4
 
 ### New
 - An About screen, in the menu, lists every source with its website.
