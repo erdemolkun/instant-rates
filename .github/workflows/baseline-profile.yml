@@ -66,6 +66,15 @@ jobs:
             -exec jq -r '.benchmarks[] | "\(.name) \(.params.compilationMode // ""): time to initial display median \(.metrics.timeToInitialDisplayMs.median | floor) ms (min \(.metrics.timeToInitialDisplayMs.minimum | floor), max \(.metrics.timeToInitialDisplayMs.maximum | floor))"' {} \; \
             | tee -a "$GITHUB_STEP_SUMMARY"
 
+      # A profile recorded from a minified build, or one that never opened the chart, looks fine to
+      # Gradle but is of little use.
+      - name: Check the profile has the app's screens
+        run: |
+          for screen in LandingScreenKt ChartScreenKt; do
+            grep -q "Ldynoapps/exchange_rates/$screen;" app/src/main/generated/baselineProfiles/baseline-prof.txt ||
+              { echo "::error::The baseline profile doesn't have $screen."; exit 1; }
+          done
+
       # Also in the log, so the profile can be reviewed (or copied) without downloading the artifact.
       - name: Print the profile
         run: |
