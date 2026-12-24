@@ -9,6 +9,8 @@
 # - a service account the server runs as, with no permissions;
 # - a service account GitHub Actions deploys as, which only this repository's workflows can use,
 #   through Workload Identity Federation: no key is created or stored anywhere;
+# - permission for that account to upload releases to Firebase App Distribution
+#   (docs/releasing.md);
 # - a monthly budget of 1 (in the billing account's currency) that emails the billing admins at
 #   50% and 100%.
 # At the end it prints the three repository variables to add in GitHub.
@@ -28,7 +30,8 @@ fi
 
 echo "Enabling the APIs..."
 gcloud services enable run.googleapis.com artifactregistry.googleapis.com iam.googleapis.com \
-  iamcredentials.googleapis.com sts.googleapis.com billingbudgets.googleapis.com
+  iamcredentials.googleapis.com sts.googleapis.com billingbudgets.googleapis.com \
+  firebaseappdistribution.googleapis.com
 
 echo "Image repository..."
 if ! gcloud artifacts repositories describe rates --location="$REGION" >/dev/null 2>&1; then
@@ -51,7 +54,7 @@ gcloud iam service-accounts describe "$RUNTIME_SA" >/dev/null 2>&1 ||
   gcloud iam service-accounts create rates-server --display-name="Rates server (Cloud Run)"
 gcloud iam service-accounts describe "$DEPLOYER_SA" >/dev/null 2>&1 ||
   gcloud iam service-accounts create rates-deployer --display-name="Rates server deployer (GitHub Actions)"
-for role in roles/run.admin roles/artifactregistry.writer; do
+for role in roles/run.admin roles/artifactregistry.writer roles/firebaseappdistro.admin; do
   gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:$DEPLOYER_SA" \
     --role="$role" --condition=None >/dev/null
 done

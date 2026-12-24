@@ -85,10 +85,17 @@ jobs:
             --latest
           gh release view "v/$VERSION_NAME" --json url --jq '"Released: " + .url' >> "$GITHUB_STEP_SUMMARY"
 
-  # After the release, so a problem with the page can't stop one.
+  # These two come after the release, so a problem with them can't stop one.
   project-page:
     needs: release
     permissions:
       contents: write
       pages: write
     uses: ./.github/workflows/project-page.yml
+
+  app-distribution:
+    needs: release
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/app-distribution.yml

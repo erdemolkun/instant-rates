@@ -25,6 +25,24 @@ After publishing, the **Project page** workflow copies the current screenshots t
 https://erdemolkun.github.io/instant-rates/. That page is the `gh-pages` branch: change its text there.
 The workflow can also be run by itself, from the Actions tab.
 
+## Firebase App Distribution
+
+After publishing, the **App Distribution** workflow sends the APK to the testers, with the version's
+changelog section as its notes. It can also be run by itself, from the Actions tab, for a version that
+is already released. It signs in the way the server's deploy does, so there is no key to store.
+
+It is skipped until this is set up, once:
+
+1. In the [Firebase console](https://console.firebase.google.com), add Firebase to the server's Google
+   Cloud project, and register an Android app with the package name `dynoapps.exchange_rates`.
+2. Open App Distribution there and press **Get started**. Under **Testers & Groups**, add a group with
+   the alias `testers`, and the testers' email addresses.
+3. In Cloud Shell, run `bash server/deploy/setup-gcp.sh PROJECT_ID` again. It lets the deploy account
+   upload releases, and leaves the rest as it is.
+4. In GitHub, under Settings → Secrets and variables → Actions → Variables, add `FIREBASE_APP_ID`:
+   the App ID from Firebase's project settings, such as `1:1019368434528:android:…`. For other tester
+   groups, add their aliases as `FIREBASE_TESTER_GROUPS`, separated by commas.
+
 ## Signing
 
 The APK is the `release` build: minified like the Play one, but signed with the shared debug key in

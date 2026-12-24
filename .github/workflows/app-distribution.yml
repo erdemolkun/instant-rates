@@ -1,0 +1,54 @@
+name: App Distribution
+
+# Uploads a release's APK to Firebase App Distribution and sends it to the testers. The Release
+# workflow runs it after each release; it can also be started from the Actions tab, for a version
+# that is already released. Needs the setup in docs/releasing.md: without the FIREBASE_APP_ID
+# repository variable the job is skipped.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The released version to upload, such as 0.6.4. Empty for the latest.
+        required: false
+        type: string
+  workflow_call:
+
+permissions:
+  contents: read  # to download the release's APK
+  id-token: write  # to sign in to Google Cloud without a stored key
+
+jobs:
+  upload:
+    if: vars.FIREBASE_APP_ID != ''
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Get the APK and its notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          tag=$(gh release view ${VERSION:+"v/$VERSION"} --json tagName --jq .tagName)
+          gh release download "$tag" --pattern '*.apk' --output app.apk
+          bash .github/scripts/release-notes.sh "${tag#v/}" > notes.txt
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+
+      - name: Sign in to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      # The groups are the aliases of tester groups in the Firebase console, separated by commas.
+      - name: Send it to the testers
+        env:
+          FIREBASE_APP_ID: ${{ vars.FIREBASE_APP_ID }}
+          GROUPS_TO_SEND: ${{ vars.FIREBASE_TESTER_GROUPS || 'testers' }}
+        run: |
+          npx --yes firebase-tools@16.0.1 appdistribution:distribute app.apk \
+            --app "$FIREBASE_APP_ID" \
+            --release-notes-file notes.txt \
+            --groups "$GROUPS_TO_SEND"
+          echo "Sent $TAG to: $GROUPS_TO_SEND" >> "$GITHUB_STEP_SUMMARY"
