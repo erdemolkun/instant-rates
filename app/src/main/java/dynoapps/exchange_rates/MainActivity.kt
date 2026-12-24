@@ -14,7 +14,6 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
-import dagger.hilt.android.AndroidEntryPoint
 import dynoapps.exchange_rates.navigation.Alarms
 import dynoapps.exchange_rates.navigation.AppNavigation
 import dynoapps.exchange_rates.navigation.Landing
@@ -23,16 +22,15 @@ import dynoapps.exchange_rates.ui.compose.RatesTheme
 import dynoapps.exchange_rates.ui.compose.applyRatesWindowTheme
 import dynoapps.exchange_rates.ui.compose.collectIsDark
 import dynoapps.exchange_rates.ui.compose.isDark
-import javax.inject.Inject
+import org.koin.android.ext.android.inject
 
 /**
  * The app's only activity. Its screens are Navigation 3 destinations (see [AppNavigation]), drawn
  * edge-to-edge, with system bars and window background matching the user's theme choice.
  */
-@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
-    @Inject lateinit var settings: SettingsRepository
+    private val settings: SettingsRepository by inject()
 
     /** Asks for the notification permission alarms need, once the user saves an alarm. */
     private val notificationPermission = NotificationPermission(this)
@@ -41,7 +39,6 @@ class MainActivity : ComponentActivity() {
     private var requestedRoute by mutableStateOf<NavKey?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Hilt injects during super.onCreate.
         super.onCreate(savedInstanceState)
         applyRatesWindowTheme(settings.themeMode.value.isDark(resources))
         holdFirstFrameUntilSettingsLoad()

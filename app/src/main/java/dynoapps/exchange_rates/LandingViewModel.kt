@@ -3,7 +3,6 @@ package dynoapps.exchange_rates
 import androidx.annotation.DrawableRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dynoapps.exchange_rates.data.CurrencySource
 import dynoapps.exchange_rates.data.RatesRepository
 import dynoapps.exchange_rates.data.SourceType
@@ -15,7 +14,6 @@ import dynoapps.exchange_rates.model.rates.ValueType
 import dynoapps.exchange_rates.model.rates.rateOf
 import dynoapps.exchange_rates.time.PollingIntervals
 import dynoapps.exchange_rates.util.RateFormatter
-import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -58,8 +56,7 @@ data class LandingUiState(
  * only shows its results.
  *
  */
-@HiltViewModel
-class LandingViewModel @Inject constructor(
+class LandingViewModel(
     private val ratesRepository: RatesRepository,
     private val sourcesRepository: SourcesRepository,
     private val intervals: PollingIntervals,

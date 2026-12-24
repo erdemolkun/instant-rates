@@ -5,7 +5,6 @@ import android.app.Application
 import android.os.Bundle
 import dynoapps.exchange_rates.data.RatesRepository
 import dynoapps.exchange_rates.data.SourcesRepository
-import javax.inject.Inject
 
 /**
  * Polls the rate sources, and keeps their list up to date, only while one of the app's activities is resumed: polling starts when
@@ -14,7 +13,7 @@ import javax.inject.Inject
  *
  * A configuration change pauses and recreates the activity, so polling keeps running through it.
  */
-class ResumedPollingTracker @Inject constructor(
+class ResumedPollingTracker(
     private val ratesRepository: RatesRepository,
     private val sourcesRepository: SourcesRepository,
 ) : Application.ActivityLifecycleCallbacks {

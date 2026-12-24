@@ -2,21 +2,15 @@ package dynoapps.exchange_rates
 
 import android.app.Application
 import android.os.StrictMode
-import dagger.hilt.android.HiltAndroidApp
 import dynoapps.exchange_rates.alarm.AlarmChecker
 import dynoapps.exchange_rates.data.RatesRepository
+import dynoapps.exchange_rates.di.appModules
 import dynoapps.exchange_rates.notification.NotificationChannels
-import javax.inject.Inject
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.context.startKoin
 import timber.log.Timber
 
-@HiltAndroidApp
 class App : Application() {
-
-    @Inject lateinit var alarmChecker: AlarmChecker
-
-    @Inject lateinit var ratesRepository: RatesRepository
-
-    @Inject lateinit var pollingTracker: ResumedPollingTracker
 
     override fun onCreate() {
         if (BuildConfig.DEBUG) {
@@ -27,9 +21,13 @@ class App : Application() {
             StrictMode.setVmPolicy(StrictMode.VmPolicy.Builder().detectAll().penaltyLog().build())
         }
         super.onCreate()
+        val koin = startKoin {
+            androidContext(this@App)
+            modules(appModules)
+        }.koin
         NotificationChannels.create(this)
         // The checker must see every fetch, so it starts before any screen can start polling.
-        alarmChecker.start(ratesRepository.rateEvents)
-        registerActivityLifecycleCallbacks(pollingTracker)
+        koin.get<AlarmChecker>().start(koin.get<RatesRepository>().rateEvents)
+        registerActivityLifecycleCallbacks(koin.get<ResumedPollingTracker>())
     }
 }

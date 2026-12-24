@@ -66,7 +66,7 @@ import org.robolectric.annotation.GraphicsMode
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-// A plain Application: the screens get their state as parameters, so Hilt isn't needed. Rendered at
+// A plain Application: the screens get their state as parameters, so Koin isn't needed. Rendered at
 // 2x (xhdpi), so text stays readable in diffs.
 @Config(application = Application::class, sdk = [36], qualifiers = "xhdpi")
 class ScreenshotTest(private val case: Case) {

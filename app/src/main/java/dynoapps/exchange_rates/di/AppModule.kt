@@ -1,20 +1,15 @@
 package dynoapps.exchange_rates.di
 
-import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
-import dagger.Binds
-import dagger.Module
-import dagger.Provides
-import dagger.hilt.InstallIn
-import dagger.hilt.android.qualifiers.ApplicationContext
-import dagger.hilt.components.SingletonComponent
 import dynoapps.exchange_rates.AppDatabase
 import dynoapps.exchange_rates.R
+import dynoapps.exchange_rates.ResumedPollingTracker
 import dynoapps.exchange_rates.ValueLabels
+import dynoapps.exchange_rates.alarm.AlarmChecker
 import dynoapps.exchange_rates.alarm.AlarmDao
 import dynoapps.exchange_rates.alarm.AlarmNotificationAccess
 import dynoapps.exchange_rates.alarm.AlarmNotifier
@@ -22,6 +17,7 @@ import dynoapps.exchange_rates.alarm.AlarmsRepository
 import dynoapps.exchange_rates.alarm.DefaultAlarmNotificationAccess
 import dynoapps.exchange_rates.alarm.NotificationAlarmNotifier
 import dynoapps.exchange_rates.alarm.RoomAlarmsRepository
+import dynoapps.exchange_rates.api.RatesServerClient
 import dynoapps.exchange_rates.data.DefaultSourcesRepository
 import dynoapps.exchange_rates.data.PollingRatesRepository
 import dynoapps.exchange_rates.data.RatesRepository
@@ -32,69 +28,60 @@ import dynoapps.exchange_rates.time.PollingIntervalManager
 import dynoapps.exchange_rates.time.PollingIntervals
 import dynoapps.exchange_rates.util.DefaultRateFormatter
 import dynoapps.exchange_rates.util.RateFormatter
-import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.module.Module
+import org.koin.dsl.module
+
+/** The whole dependency graph, which `App` starts Koin with. `AppModulesTest` checks that it is complete. */
+val appModules: List<Module>
+    get() = listOf(appModule, networkModule, rateSourcesModule, viewModelsModule)
 
 /** The app's singletons and the implementations behind its interfaces. */
-@Module
-@InstallIn(SingletonComponent::class)
-abstract class AppModule {
+val appModule = module {
 
-    @Binds
-    abstract fun alarmsRepository(impl: RoomAlarmsRepository): AlarmsRepository
+    // Main.immediate: started on the main thread, work runs right away until it first suspends.
+    single<CoroutineScope>(ApplicationScope) { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) }
 
-    @Binds
-    abstract fun sourcesRepository(impl: DefaultSourcesRepository): SourcesRepository
+    single<AppDatabase> { AppDatabase.getInstance(androidContext()) }
 
-    @Binds
-    abstract fun ratesRepository(impl: PollingRatesRepository): RatesRepository
+    factory<AlarmDao> { get<AppDatabase>().alarm() }
 
-    @Binds
-    abstract fun alarmNotifier(impl: NotificationAlarmNotifier): AlarmNotifier
+    // The settings DataStore. On first use it takes over the values from the default
+    // SharedPreferences file that older versions saved them in, and deletes that file.
+    single<DataStore<Preferences>> {
+        val context = androidContext()
+        PreferenceDataStoreFactory.create(
+            migrations = listOf(SharedPreferencesMigration(context, "${context.packageName}_preferences")),
+            produceFile = { context.preferencesDataStoreFile("settings") },
+        )
+    }
 
-    @Binds
-    abstract fun alarmNotificationAccess(impl: DefaultAlarmNotificationAccess): AlarmNotificationAccess
+    single<SettingsRepository> { DataStoreSettingsRepository(get(), get(ApplicationScope)) }
 
-    @Binds
-    abstract fun settingsRepository(impl: DataStoreSettingsRepository): SettingsRepository
+    single<AlarmsRepository> { RoomAlarmsRepository(get(), get(), get(ApplicationScope)) }
 
-    @Binds
-    abstract fun pollingIntervals(impl: PollingIntervalManager): PollingIntervals
+    single<SourcesRepository> { DefaultSourcesRepository(get(), get(ApplicationScope), get<RatesServerClient>()) }
 
-    @Binds
-    abstract fun rateFormatter(impl: DefaultRateFormatter): RateFormatter
+    single<RatesRepository> { PollingRatesRepository(get(), get(), get(), get(), get(ApplicationScope)) }
 
-    companion object {
+    single<PollingIntervals> { PollingIntervalManager(get(), get(ApplicationScope), androidContext()) }
 
-        // Main.immediate: started on the main thread, work runs right away until it first suspends.
-        @Provides
-        @Singleton
-        @ApplicationScope
-        fun applicationScope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    single<AlarmChecker> { AlarmChecker(get(), get(ApplicationScope), get()) }
 
-        @Provides
-        @Singleton
-        fun database(@ApplicationContext context: Context): AppDatabase = AppDatabase.getInstance(context)
+    factory<ResumedPollingTracker> { ResumedPollingTracker(get(), get()) }
 
-        @Provides
-        fun alarmDao(database: AppDatabase): AlarmDao = database.alarm()
+    factory<AlarmNotifier> { NotificationAlarmNotifier(androidContext(), get()) }
 
-        /**
-         * The settings DataStore. On first use it takes over the values from the default
-         * SharedPreferences file that older versions saved them in, and deletes that file.
-         */
-        @Provides
-        @Singleton
-        fun settingsDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
-            PreferenceDataStoreFactory.create(
-                migrations = listOf(SharedPreferencesMigration(context, "${context.packageName}_preferences")),
-                produceFile = { context.preferencesDataStoreFile("settings") },
-            )
+    factory<AlarmNotificationAccess> { DefaultAlarmNotificationAccess(androidContext()) }
 
-        @Provides
-        fun valueLabels(@ApplicationContext context: Context): ValueLabels =
-            ValueLabels(sell = context.getString(R.string.sell), buy = context.getString(R.string.buy))
+    // Made anew for each user of them, not singletons: both follow the device's language.
+    factory<RateFormatter> { DefaultRateFormatter() }
+
+    factory<ValueLabels> {
+        val context = androidContext()
+        ValueLabels(sell = context.getString(R.string.sell), buy = context.getString(R.string.buy))
     }
 }

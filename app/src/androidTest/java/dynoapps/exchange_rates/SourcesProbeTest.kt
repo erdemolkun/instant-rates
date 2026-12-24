@@ -2,15 +2,17 @@ package dynoapps.exchange_rates
 
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import dynoapps.exchange_rates.api.RatesServerClient
 import dynoapps.exchange_rates.data.SourceType
-import dynoapps.exchange_rates.di.AppEntryPoint
 import dynoapps.exchange_rates.model.rates.AvgRate
 import dynoapps.exchange_rates.model.rates.BuySellRate
 import dynoapps.exchange_rates.model.rates.Rate
+import dynoapps.exchange_rates.provider.RateSourceFactory
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.koin.mp.KoinPlatform
 
 /**
  * Fetches every source the rates server lists once, as the app does, through the rates server, and writes a report
@@ -22,13 +24,13 @@ class SourcesProbeTest {
 
     @Test
     fun probeAllSources() {
-        val app = AppEntryPoint.from(ApplicationProvider.getApplicationContext())
-        val listed = runCatching { runBlocking { app.ratesServerClient().sources(BuildConfig.RATES_SERVER_URL) } }
+        val koin = KoinPlatform.getKoin()
+        val listed = runCatching { runBlocking { koin.get<RatesServerClient>().sources(BuildConfig.RATES_SERVER_URL) } }
 
         val report = buildString {
             listed.onFailure { appendLine("ERROR  no source list: $it") }
             for (info in listed.getOrNull()?.sources.orEmpty()) {
-                val source = app.rateSourceFactory().create(SourceType(info.id, info.source))
+                val source = koin.get<RateSourceFactory>().create(SourceType(info.id, info.source))
                 val line = try {
                     val rates = runBlocking { source.fetch() }
                     if (rates.isEmpty()) {

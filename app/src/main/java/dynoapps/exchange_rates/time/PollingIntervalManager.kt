@@ -1,12 +1,8 @@
 package dynoapps.exchange_rates.time
 
 import android.content.Context
-import dagger.hilt.android.qualifiers.ApplicationContext
-import dynoapps.exchange_rates.di.ApplicationScope
 import dynoapps.exchange_rates.settings.SettingsRepository
 import java.util.concurrent.TimeUnit
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,18 +16,16 @@ import kotlinx.coroutines.launch
  * The polling interval the user picked, saved in [settings]. The app only polls while it is on
  * screen.
  */
-@Singleton
 class PollingIntervalManager internal constructor(
     private val settings: SettingsRepository,
     scope: CoroutineScope,
     label: (TimeInterval) -> String,
 ) : PollingIntervals {
 
-    @Inject
     constructor(
         settings: SettingsRepository,
-        @ApplicationScope scope: CoroutineScope,
-        @ApplicationContext context: Context,
+        scope: CoroutineScope,
+        context: Context,
     ) : this(settings, scope, { it.label(context.resources) })
 
     /** The index in [intervals] the user picked, or -1 if they never picked one. */

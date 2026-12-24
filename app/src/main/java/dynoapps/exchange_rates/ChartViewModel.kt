@@ -3,10 +3,6 @@ package dynoapps.exchange_rates
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartModelProducer
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dynoapps.exchange_rates.data.CurrencySource
 import dynoapps.exchange_rates.data.RatesRepository
 import dynoapps.exchange_rates.data.SourceType
@@ -32,19 +28,13 @@ import kotlinx.coroutines.launch
  * buy) per buy/sell source, in the order of `CurrencySource.chartIndex`. The chart shows the last
  * [DATA_COUNT] polling intervals.
  */
-@HiltViewModel(assistedFactory = ChartViewModel.Factory::class)
-class ChartViewModel @AssistedInject constructor(
+class ChartViewModel(
     private val ratesRepository: RatesRepository,
     private val sourcesRepository: SourcesRepository,
     private val intervals: PollingIntervals,
     private val labels: ValueLabels,
-    @Assisted route: Chart,
+    route: Chart,
 ) : ViewModel() {
-
-    @AssistedFactory
-    interface Factory {
-        fun create(route: Chart): ChartViewModel
-    }
 
     /** The rate type to chart, from the route. */
     val rateType: RateType = route.rateType

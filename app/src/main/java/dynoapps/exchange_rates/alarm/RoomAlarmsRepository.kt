@@ -1,9 +1,6 @@
 package dynoapps.exchange_rates.alarm
 
-import dynoapps.exchange_rates.di.ApplicationScope
 import dynoapps.exchange_rates.settings.SettingsRepository
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -17,11 +14,10 @@ import timber.log.Timber
  * [scope], so its value is current whenever the app is running: going to the background relies on
  * it to decide whether to start the polling service. Room runs the queries on its own threads.
  */
-@Singleton
-class RoomAlarmsRepository @Inject constructor(
+class RoomAlarmsRepository(
     private val dao: AlarmDao,
     private val settings: SettingsRepository,
-    @ApplicationScope scope: CoroutineScope,
+    scope: CoroutineScope,
 ) : AlarmsRepository {
 
     override val alarms: StateFlow<List<Alarm>> = dao.observeAll()
