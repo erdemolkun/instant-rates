@@ -10,16 +10,36 @@ Instant Rates is an android application showing instant rate values for usd,euro
 
 # Screenshots
 
-
+<!-- References of ScreenshotTest, so they are always the app as it is on this branch. -->
 <p align="center">
-    <img width=320px src="playstore/screens/en/bottom_menu.png" alt="Bottom Menu"/>
-    <img width=320px src="playstore/screens/en/landing_home.png" alt="Home Screen"/>
-    <img width=320px src="playstore/screens/en/alarm.png" alt="Add Alarm"/>
-    <img width=320px src="playstore/screens/en/alarms.png" alt="Alarms"/>
-    <img width=320px src="playstore/screens/en/source_selection.png" alt="Source Selection"/>
-    <img width=320px src="playstore/screens/en/interval_selection.png" alt="Interval Selection"/>
-    <img width=320px src="playstore/screens/en/graph.png" alt="Graph"/>
+    <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="app/src/test/screenshots/Release_Main_dark.png">
+        <img width="260" src="app/src/test/screenshots/Release_Main_light.png" alt="Rates">
+    </picture>
+    <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="app/src/test/screenshots/Release_Chart_dark.png">
+        <img width="260" src="app/src/test/screenshots/Release_Chart_light.png" alt="Chart">
+    </picture>
+    <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="app/src/test/screenshots/Release_Alarms_dark.png">
+        <img width="260" src="app/src/test/screenshots/Release_Alarms_light.png" alt="Alarms">
+    </picture>
+    <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="app/src/test/screenshots/AlarmsScreen_AddAlarmDialog_dark.png">
+        <img width="260" src="app/src/test/screenshots/AlarmsScreen_AddAlarmDialog_light.png" alt="Add alarm">
+    </picture>
+    <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="app/src/test/screenshots/LandingScreen_SourcesDialog_dark.png">
+        <img width="260" src="app/src/test/screenshots/LandingScreen_SourcesDialog_light.png" alt="Source selection">
+    </picture>
+    <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="app/src/test/screenshots/LandingScreen_IntervalDialog_dark.png">
+        <img width="260" src="app/src/test/screenshots/LandingScreen_IntervalDialog_light.png" alt="Interval selection">
+    </picture>
 </p>
+
+More at the [project page](https://erdemolkun.github.io/instant-rates/) and the
+[latest release](https://github.com/erdemolkun/instant-rates/releases/latest).
 
 <p align="center">
     <a href="https://play.google.com/store/apps/details?id=dynoapps.exchange_rates">

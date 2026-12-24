@@ -1,0 +1,55 @@
+name: Project page
+
+# Copies the current screenshots to the project page, https://erdemolkun.github.io/instant-rates/,
+# which is the gh-pages branch. The Release workflow runs it after each release; it can also be
+# started from the Actions tab. The page's text is changed on gh-pages itself.
+on:
+  workflow_dispatch:
+  workflow_call:
+
+concurrency:
+  group: project-page
+  cancel-in-progress: false
+
+permissions:
+  contents: write  # to push to gh-pages
+  pages: write  # to build the page
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Use only develop's screenshots
+        if: github.ref != 'refs/heads/develop'
+        run: |
+          echo "::error::Run this workflow from develop, not $GITHUB_REF_NAME."
+          exit 1
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+          path: page
+
+      - name: Copy the screenshots
+        run: bash .github/scripts/project-page-screenshots.sh page
+
+      - name: Publish them if they changed
+        working-directory: page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add screenshots
+          if git diff --cached --quiet; then
+            echo "The page already has these screenshots." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update the screenshots from develop" -m "From $GITHUB_REPOSITORY@$GITHUB_SHA."
+          git push origin HEAD:gh-pages
+          # A push with this workflow's token doesn't build the page by itself.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          echo "Updated the page's screenshots." >> "$GITHUB_STEP_SUMMARY"
