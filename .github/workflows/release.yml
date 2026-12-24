@@ -57,6 +57,7 @@ jobs:
             exit 1
           fi
           bash .github/scripts/release-notes.sh "$version" > notes.md
+          { echo; bash .github/scripts/release-screenshots.sh "$GITHUB_REPOSITORY" "$GITHUB_SHA"; } >> notes.md
           cat >> notes.md <<'NOTES'
 
           ### Installing the APK
