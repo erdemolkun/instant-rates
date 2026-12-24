@@ -19,7 +19,7 @@ How the app is tested, checked against Google's
 | Settings migration from SharedPreferences | `app/src/androidTest/.../settings` | apksim | apksim job |
 | End to end: screens through the menu, back, the alarm notification intent | `ScreensSmokeTest` | apksim | apksim job |
 | Live rate sources report through the rates server (never fails) | `SourcesProbeTest` | apksim | apksim job |
-| Startup benchmark and baseline profile | `baselineprofile/` | emulator | on request (`baseline-profile` label) |
+| Startup benchmark and baseline profile | `baselineprofile/` | emulator | on request (the **Baseline profile** workflow, or the `baseline-profile` label) |
 
 Frameworks: JUnit 4, kotlinx-coroutines-test, Robolectric, Roborazzi, the Compose testing APIs and
 AndroidX Test. There is no mocking library: tests use fakes (`app/src/test/.../TestData.kt`) for
