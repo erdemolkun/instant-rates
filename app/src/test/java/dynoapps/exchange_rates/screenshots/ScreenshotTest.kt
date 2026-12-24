@@ -145,6 +145,12 @@ class ScreenshotTest(private val case: Case) {
                 }
             }
 
+        /** For the release page, which .github/scripts/release-screenshots.sh puts them on. */
+        private fun release(name: String, content: @Composable () -> Unit) = listOf(
+            Case("Release_$name", Variant("light", widthDp = 400, heightDp = 720), content),
+            Case("Release_$name", Variant("dark", widthDp = 400, heightDp = 720, dark = true), content),
+        )
+
         @JvmStatic
         @Parameters(name = "{0}")
         fun cases(): List<Case> =
@@ -168,7 +174,10 @@ class ScreenshotTest(private val case: Case) {
                 open("LandingScreen_AddAlarmDialog", { Landing() }) { AddAlarm() } +
                 open("AlarmsScreen_AddAlarmDialog", { Alarms() }) { AddAlarm() } +
                 Case("AddAlarmDialog", turkishVariant) { AddAlarm() } +
-                Case("AlarmsScreen", turkishVariant) { Alarms(enabled = false) }
+                Case("AlarmsScreen", turkishVariant) { Alarms(enabled = false) } +
+                release("Main") { Landing(shownRows = releaseRows) } +
+                release("Chart") { Chart() } +
+                release("Alarms") { Alarms() }
     }
 }
 
@@ -213,8 +222,40 @@ private val rows = listOf(
     ),
 )
 
+/** Every rate with its values, unlike [rows], which has gaps to test. */
+private val releaseRows = listOf(
+    RateRowState(
+        RateType.USD, R.drawable.ic_dollar,
+        cards = listOf(
+            RateCardState(TestSources.ALTININ, ValueType.AVG, "Altın.in", "50,2553 TL"),
+            RateCardState(TestSources.YAPIKREDI, ValueType.BUY, "Yapı Kredi Buy", "50,9806 TL"),
+            RateCardState(TestSources.YAPIKREDI, ValueType.SELL, "Yapı Kredi Sell", "50,9868 TL"),
+        ),
+    ),
+    RateRowState(
+        RateType.EUR, R.drawable.ic_euro,
+        cards = listOf(
+            RateCardState(TestSources.ALTININ, ValueType.AVG, "Altın.in", "55,7324 TL"),
+            RateCardState(TestSources.YAPIKREDI, ValueType.BUY, "Yapı Kredi Buy", "56,4871 TL"),
+        ),
+    ),
+    RateRowState(
+        RateType.ONS_TRY, R.drawable.ic_gold,
+        cards = listOf(RateCardState(TestSources.YAPIKREDI, ValueType.BUY, "Yapı Kredi Buy", "6.471,25 TL")),
+    ),
+    RateRowState(
+        RateType.EUR_USD, R.drawable.ic_euro_dollar,
+        cards = listOf(RateCardState(TestSources.ALTININ, ValueType.AVG, "Altın.in", "1,109")),
+    ),
+    RateRowState(
+        RateType.ONS, R.drawable.ic_gold,
+        cards = listOf(RateCardState(TestSources.ALTININ, ValueType.AVG, "Altın.in", "3.947,89 $")),
+    ),
+)
+
 @Composable
-private fun Landing(status: SourcesStatus = SourcesStatus.READY) = LandingScreen(status, rows, "10 secs", {}, { _, _ -> }, {}, {}, {}, {})
+private fun Landing(status: SourcesStatus = SourcesStatus.READY, shownRows: List<RateRowState> = rows) =
+    LandingScreen(status, shownRows, "10 secs", {}, { _, _ -> }, {}, {}, {}, {})
 
 private val alarms = listOf(
     AlarmItemState(1, isAbove = true, value = "51,0000 TL", rateIcon = R.drawable.ic_dollar, sourceName = "Altın.in", sourceColor = altinInColor, isEnabled = true),

@@ -17,6 +17,10 @@ changelog has its section. Then it builds the APK, creates the tag and publishes
 https://github.com/erdemolkun/instant-rates/releases. GitHub adds the merged pull requests to the
 notes.
 
+The notes also show the app's screens. Those are the `Release_` images in `app/src/test/screenshots`,
+which `ScreenshotTest` keeps up to date with the app like the others, so there is nothing to do for
+them.
+
 ## Signing
 
 The APK is the `release` build: minified like the Play one, but signed with the shared debug key in

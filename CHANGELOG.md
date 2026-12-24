@@ -3,6 +3,10 @@
 What changed for users in each version, newest first. The Release workflow
 (`docs/releasing.md`) puts a version's section in its GitHub release, so add one before releasing.
 
+## 0.6.1
+
+The app is the same as 0.6. Releases now show screenshots of it.
+
 ## 0.6
 
 A new look for the whole app, in Google's Material 3 Expressive style.
