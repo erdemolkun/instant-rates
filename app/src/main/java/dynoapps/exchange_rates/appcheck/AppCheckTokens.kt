@@ -1,6 +1,7 @@
 package dynoapps.exchange_rates.appcheck
 
 import android.content.Context
+import co.touchlab.kermit.Logger
 import com.google.android.gms.tasks.Tasks
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
@@ -9,7 +10,6 @@ import com.google.firebase.appcheck.FirebaseAppCheck
 import com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory
 import dynoapps.exchange_rates.BuildConfig
 import java.util.concurrent.TimeUnit
-import timber.log.Timber
 
 /** The Firebase App Check token the app sends to the rates server, proving it is the genuine app. */
 fun interface AppCheckTokens {
@@ -58,7 +58,7 @@ private class FirebaseAppCheckTokens(private val appCheck: FirebaseAppCheck) : A
     override fun token(): String? = try {
         Tasks.await(appCheck.getAppCheckToken(false), 5, TimeUnit.SECONDS).token
     } catch (e: Exception) {
-        Timber.tag(TAG).w("No App Check token: $e")
+        Logger.withTag(TAG).w { "No App Check token: $e" }
         null
     }
 

@@ -2,6 +2,7 @@ package dynoapps.exchange_rates.data
 
 import android.graphics.Color
 import android.os.SystemClock
+import co.touchlab.kermit.Logger
 import dynoapps.exchange_rates.BuildConfig
 import dynoapps.exchange_rates.api.RatesServerClient
 import dynoapps.exchange_rates.api.SourcesResponse
@@ -17,7 +18,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import timber.log.Timber
 
 /**
  * [SourcesRepository] with the rates server's list. The last list is saved in [settings] with the
@@ -98,7 +98,7 @@ class DefaultSourcesRepository internal constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Timber.tag(TAG).e("Getting the source list failed: $e")
+            Logger.withTag(TAG).e { "Getting the source list failed: $e" }
             _loadFailed.value = true
             return false
         }
@@ -113,7 +113,7 @@ class DefaultSourcesRepository internal constructor(
         return try {
             applySavedSelection(SourcesResponse.fromJson(saved).toCurrencySources(), settings.sources.value)
         } catch (e: IllegalArgumentException) {
-            Timber.tag(TAG).e(e, "Reading the saved source list failed")
+            Logger.withTag(TAG).e(e) { "Reading the saved source list failed" }
             emptyList()
         }
     }

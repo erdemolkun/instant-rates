@@ -34,7 +34,7 @@ room = "2.8.5"
 leakcanary = "2.14"
 okhttp = "5.5.1"
 retrofit = "3.0.0"
-timber = "5.0.1"
+kermit = "2.2.1"
 vico = "3.4.0"
 
 junit = "4.13.2"
@@ -96,7 +96,7 @@ leakcanary = { module = "com.squareup.leakcanary:leakcanary-android", version.re
 vico-compose-m3 = { module = "com.patrykandpatrick.vico:compose-m3", version.ref = "vico" }
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
 retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }
-timber = { module = "com.jakewharton.timber:timber", version.ref = "timber" }
+kermit = { module = "co.touchlab:kermit", version.ref = "kermit" }
 
 roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
 roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "roborazzi" }

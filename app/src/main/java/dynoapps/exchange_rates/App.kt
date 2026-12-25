@@ -2,23 +2,24 @@ package dynoapps.exchange_rates
 
 import android.app.Application
 import android.os.StrictMode
+import co.touchlab.kermit.Logger
 import dynoapps.exchange_rates.alarm.AlarmChecker
 import dynoapps.exchange_rates.data.RatesRepository
 import dynoapps.exchange_rates.di.appModules
 import dynoapps.exchange_rates.notification.NotificationChannels
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
-import timber.log.Timber
 
 class App : Application() {
 
     override fun onCreate() {
         if (BuildConfig.DEBUG) {
-            // Release builds plant no tree, so they log nothing.
-            Timber.plant(Timber.DebugTree())
             // Logs disk and network access on the main thread, leaked closeables and the like.
             StrictMode.setThreadPolicy(StrictMode.ThreadPolicy.Builder().detectAll().penaltyLog().build())
             StrictMode.setVmPolicy(StrictMode.VmPolicy.Builder().detectAll().penaltyLog().build())
+        } else {
+            // Kermit logs to Logcat by itself; release builds log nothing.
+            Logger.setLogWriters(emptyList())
         }
         super.onCreate()
         val koin = startKoin {

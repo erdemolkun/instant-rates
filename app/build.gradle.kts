@@ -262,7 +262,7 @@ dependencies {
 
     implementation(libs.kotlinx.datetime)
 
-    implementation(libs.timber)
+    implementation(libs.kermit)
 
     implementation(libs.vico.compose.m3)
 
