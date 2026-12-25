@@ -15,6 +15,7 @@ import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.model.rates.rateOf
 import dynoapps.exchange_rates.navigation.Chart
 import dynoapps.exchange_rates.time.PollingIntervals
+import kotlin.time.Clock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -58,7 +59,7 @@ class ChartViewModel(
 
     init {
         // Plot the cached rates, starting the time axis at the oldest of them.
-        val now = System.currentTimeMillis()
+        val now = Clock.System.now().toEpochMilliseconds()
         startMillis = minOf(now, cachedEvents().minOfOrNull { it.fetchTime } ?: now)
         data = newData()
         _chartState = MutableStateFlow(data.state(windowSeconds))

@@ -31,6 +31,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import co.touchlab.kermit.Logger
 import dynoapps.exchange_rates.AboutScreen
 import dynoapps.exchange_rates.AboutViewModel
 import dynoapps.exchange_rates.ChartScreen
@@ -53,7 +54,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
-import timber.log.Timber
 
 /**
  * The app's screens on [backStack]. Each screen gets its own ViewModels, scoped to its back stack
@@ -235,7 +235,7 @@ private fun AboutRoute(onBack: () -> Unit, viewModel: AboutViewModel = koinViewM
         sources = sources,
         onOpenWebsite = { website ->
             // Throws when no app can open it.
-            runCatching { browser.openUri(website) }.onFailure { Timber.tag("About").e(it, "Opening $website failed") }
+            runCatching { browser.openUri(website) }.onFailure { Logger.withTag("About").e(it) { "Opening $website failed" } }
         },
         onBack = onBack,
     )

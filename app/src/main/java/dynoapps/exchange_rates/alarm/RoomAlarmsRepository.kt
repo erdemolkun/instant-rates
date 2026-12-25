@@ -1,5 +1,6 @@
 package dynoapps.exchange_rates.alarm
 
+import co.touchlab.kermit.Logger
 import dynoapps.exchange_rates.settings.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
@@ -7,7 +8,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import timber.log.Timber
 
 /**
  * [AlarmsRepository] backed by the Room database. [alarms] observes the table from creation, in
@@ -23,7 +23,7 @@ class RoomAlarmsRepository(
     override val alarms: StateFlow<List<Alarm>> = dao.observeAll()
         .map { entities -> entities.mapNotNull { it.toAlarm() } }
         .catch { e ->
-            Timber.tag(TAG).e(e, "Loading alarms failed")
+            Logger.withTag(TAG).e(e) { "Loading alarms failed" }
             emit(emptyList())
         }
         .stateIn(scope, SharingStarted.Eagerly, emptyList())

@@ -8,13 +8,13 @@ import dynoapps.exchange_rates.api.SourceInfo
 import dynoapps.exchange_rates.api.SourcesResponse
 import dynoapps.exchange_rates.data.DefaultSourcesRepository.Companion.UPDATE_EVERY
 import dynoapps.exchange_rates.model.rates.RateType
-import java.io.IOException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.io.IOException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

@@ -1,11 +1,13 @@
 package dynoapps.exchange_rates.data
 
+import co.touchlab.kermit.Logger
 import dynoapps.exchange_rates.event.RatesEvent
 import dynoapps.exchange_rates.model.rates.Rate
 import dynoapps.exchange_rates.provider.PollingProvider
 import dynoapps.exchange_rates.provider.RateSourceFactory
 import dynoapps.exchange_rates.settings.SettingsRepository
 import dynoapps.exchange_rates.time.PollingIntervals
+import kotlin.time.Clock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,7 +19,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import timber.log.Timber
 
 /**
  * [RatesRepository] that owns the rate providers. It starts and stops them whenever polling is
@@ -76,14 +77,14 @@ class PollingRatesRepository(
     }
 
     private fun pollOnly(types: Set<SourceType>) {
-        Timber.tag(TAG).i("Polling $types")
+        Logger.withTag(TAG).i { "Polling $types" }
         polling = types
         providers.forEach { (type, provider) -> if (type !in types) provider.stop() }
         types.forEach { providers.getOrPut(it) { newProvider(it) }.start() }
     }
 
     private fun onResult(rates: List<Rate>, source: SourceType) {
-        val event = RatesEvent(rates, source, System.currentTimeMillis())
+        val event = RatesEvent(rates, source, Clock.System.now().toEpochMilliseconds())
         _latestRates.update { it + (source to event) }
         _rateEvents.tryEmit(event)
     }

@@ -7,7 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import java.io.IOException
+import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import timber.log.Timber
+import kotlinx.io.IOException
 
 /**
  * [SettingsRepository] saved in a Preferences [DataStore].
@@ -55,7 +55,7 @@ class DataStoreSettingsRepository(
             val saved = try {
                 dataStore.data.first()
             } catch (e: IOException) {
-                Timber.tag(TAG).e(e, "Reading settings failed")
+                Logger.withTag(TAG).e(e) { "Reading settings failed" }
                 emptyPreferences()
             }
             // A setter called before the values loaded wins over the saved value.
@@ -107,7 +107,7 @@ class DataStoreSettingsRepository(
             try {
                 dataStore.edit { it[key] = value }
             } catch (e: IOException) {
-                Timber.tag(TAG).e(e, "Saving ${key.name} failed")
+                Logger.withTag(TAG).e(e) { "Saving ${key.name} failed" }
             }
         }
     }

@@ -3,12 +3,12 @@ package dynoapps.exchange_rates.provider
 import dynoapps.exchange_rates.TestSources
 import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.model.rates.Rate
-import java.io.IOException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.io.IOException
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

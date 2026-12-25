@@ -1,5 +1,6 @@
 package dynoapps.exchange_rates.provider
 
+import co.touchlab.kermit.Logger
 import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.model.rates.Rate
 import kotlin.coroutines.cancellation.CancellationException
@@ -10,7 +11,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import timber.log.Timber
 
 /**
  * Polls [rateSource] every [pollingInterval] milliseconds while started and reports each
@@ -46,13 +46,13 @@ class PollingProvider(
 
     override fun start() {
         if (isStarted) return
-        Timber.tag(tag).i("Started")
+        Logger.withTag(tag).i { "Started" }
         startPolling(firstDelayMillis = 0)
     }
 
     override fun stop() {
         if (pollJob == null) return
-        Timber.tag(tag).i("Stopped")
+        Logger.withTag(tag).i { "Stopped" }
         pollJob = null
         providerScope.coroutineContext.cancelChildren()
     }
@@ -88,7 +88,7 @@ class PollingProvider(
             throw e
         } catch (e: Exception) {
             errorCount++
-            Timber.tag(tag).e("Fetch failed: $e")
+            Logger.withTag(tag).e { "Fetch failed: $e" }
             return false
         }
         successCount++
