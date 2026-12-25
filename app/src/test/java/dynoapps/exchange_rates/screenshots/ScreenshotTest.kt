@@ -166,6 +166,8 @@ class ScreenshotTest(private val case: Case) {
                 screenStates("AlarmsScreenEmpty") { Alarms(items = emptyList()) } +
                 screenStates("AlarmsScreenSwitchedOff") { Alarms(enabled = false) } +
                 screenStates("AlarmsScreenNotificationsOff") { Alarms(notificationsOff = true) } +
+                screenStates("AlarmsScreenDelete") { Alarms(openItem = 2) } +
+                Case("AlarmsScreenDelete", Variant("light", widthDp = 400, heightDp = 500)) { Alarms(openItem = 2) } +
                 screenStates("AboutScreen") { About() } +
                 Case("AboutScreen", Variant("light", widthDp = 400, heightDp = 720)) { About() } +
                 open("LandingScreen_NavigationSheet", { Landing() }) { MenuSheet() } +
@@ -268,8 +270,8 @@ private val alarms = listOf(
 )
 
 @Composable
-private fun Alarms(items: List<AlarmItemState> = alarms, enabled: Boolean = true, notificationsOff: Boolean = false) =
-    AlarmsScreen(items, enabled, {}, { _, _ -> }, {}, {}, {}, notificationsOff = notificationsOff)
+private fun Alarms(items: List<AlarmItemState> = alarms, enabled: Boolean = true, notificationsOff: Boolean = false, openItem: Long? = null) =
+    AlarmsScreen(items, enabled, {}, { _, _ -> }, {}, {}, {}, notificationsOff = notificationsOff, initialOpenItem = openItem)
 
 /** When the sample chart starts: 14:00 in whatever time zone the test runs, so its labels are fixed. */
 private val chartStart: Long = Calendar.getInstance().apply {

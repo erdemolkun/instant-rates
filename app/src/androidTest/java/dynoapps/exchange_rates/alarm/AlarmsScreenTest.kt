@@ -8,8 +8,11 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -18,6 +21,8 @@ import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.width
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dynoapps.exchange_rates.R
@@ -106,21 +111,89 @@ class AlarmsScreenTest {
         assertTrue(button.getBoundsInRoot().width < fullWidth)
     }
 
-    @Test
-    fun swipingAnAlarmAcrossDeletesIt_butNotAShortSwipe() {
-        showScreen(listOf(item(1), item(2)))
-        val alarm = composeRule.onNodeWithTag(AlarmsScreenTags.item(1))
+    private fun alarm(id: Long) = composeRule.onNodeWithTag(AlarmsScreenTags.item(id))
 
-        // Too short: it goes back.
-        alarm.performTouchInput { down(centerRight); moveBy(Offset(-width * 0.25f, 0f), delayMillis = 500) }
+    private fun deleteButton(id: Long) = composeRule.onNodeWithTag(AlarmsScreenTags.itemDelete(id))
+
+    @Test
+    fun swipingAnAlarmOnlyUncoversItsDeleteButton_whichDeletesIt() {
+        showScreen(listOf(item(1), item(2)))
+        val start = alarm(1).getUnclippedBoundsInRoot().left
+        deleteButton(1).assertDoesNotExist()
+
+        // All the way across, and once more: it still stops at the button.
+        alarm(1).performTouchInput { swipeLeft() }
+        alarm(1).performTouchInput { swipeLeft() }
         composeRule.waitForIdle()
         Screenshots.take("alarm_swipe")
-        alarm.performTouchInput { advanceEventTime(500); up() }
-        alarm.assertIsDisplayed()
+        assertEquals(76f, (start - alarm(1).getUnclippedBoundsInRoot().left).value, 1f)
 
-        alarm.performTouchInput { swipeLeft() }
-        alarm.assertDoesNotExist()
-        composeRule.onNodeWithTag(AlarmsScreenTags.item(2)).assertIsDisplayed()
+        deleteButton(1).assertIsDisplayed().performClick()
+        alarm(1).assertDoesNotExist()
+        alarm(2).assertIsDisplayed()
+        deleteButton(2).assertDoesNotExist()
+    }
+
+    @Test
+    fun longPressingAnAlarmUncoversItsDeleteButtonToo() {
+        showScreen(listOf(item(1), item(2)))
+
+        alarm(1).performTouchInput { longClick(center) }
+        deleteButton(1).assertIsDisplayed()
+
+        alarm(2).performTouchInput { longClick(center) }
+        deleteButton(1).assertDoesNotExist()
+        deleteButton(2).assertIsDisplayed().performClick()
+        alarm(2).assertDoesNotExist()
+        alarm(1).assertIsDisplayed()
+    }
+
+    @Test
+    fun aShortSwipe_goesBack() {
+        showScreen(listOf(item(1)))
+
+        alarm(1).performTouchInput {
+            down(centerRight)
+            // Quick enough not to be a long press, and less than half of the way.
+            repeat(5) { moveBy(Offset(-8.dp.toPx(), 0f), delayMillis = 40) }
+            advanceEventTime(500)
+            up()
+        }
+
+        deleteButton(1).assertDoesNotExist()
+        alarm(1).assertIsDisplayed()
+    }
+
+    @Test
+    fun theDeleteButtonIsCoveredAgain_byASwipeBackOrATap() {
+        showScreen(listOf(item(1), item(2)))
+
+        alarm(1).performTouchInput { swipeLeft() }
+        deleteButton(1).assertIsDisplayed()
+        // Its left edge is off the screen now.
+        alarm(1).performTouchInput { swipeRight(startX = centerX) }
+        deleteButton(1).assertDoesNotExist()
+
+        alarm(1).performTouchInput { swipeLeft() }
+        alarm(1).performTouchInput { click(center) }
+        deleteButton(1).assertDoesNotExist()
+
+        // A tap elsewhere also does what it does otherwise.
+        alarm(1).performTouchInput { swipeLeft() }
+        composeRule.onNodeWithTag(AlarmsScreenTags.itemSwitch(2)).performClick().assertIsOff()
+        deleteButton(1).assertDoesNotExist()
+        alarm(1).assertIsDisplayed()
+    }
+
+    @Test
+    fun onlyOneDeleteButtonShowsAtATime() {
+        showScreen(listOf(item(1), item(2)))
+
+        alarm(1).performTouchInput { swipeLeft() }
+        alarm(2).performTouchInput { swipeLeft() }
+
+        deleteButton(1).assertDoesNotExist()
+        deleteButton(2).assertIsDisplayed()
     }
 
     @OptIn(ExperimentalTestApi::class)

@@ -3,6 +3,13 @@
 What changed for users in each version, newest first. The Release workflow
 (`docs/releasing.md`) puts a version's section in its GitHub release, so add one before releasing.
 
+## 0.6.6
+
+### Changed
+- Swiping an alarm to the left, or long-pressing it, now shows a delete button. The alarm is only
+  deleted when you tap the button.
+- The switches on the alarms screen no longer have a check mark.
+
 ## 0.6.5
 
 Nothing looks or works differently in this version. It updates the libraries the app is built with,
