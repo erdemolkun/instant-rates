@@ -7,6 +7,7 @@ import dynoapps.exchange_rates.provider.PollingProvider
 import dynoapps.exchange_rates.provider.RateSourceFactory
 import dynoapps.exchange_rates.settings.SettingsRepository
 import dynoapps.exchange_rates.time.PollingIntervals
+import kotlin.time.Clock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -83,7 +84,7 @@ class PollingRatesRepository(
     }
 
     private fun onResult(rates: List<Rate>, source: SourceType) {
-        val event = RatesEvent(rates, source, System.currentTimeMillis())
+        val event = RatesEvent(rates, source, Clock.System.now().toEpochMilliseconds())
         _latestRates.update { it + (source to event) }
         _rateEvents.tryEmit(event)
     }
