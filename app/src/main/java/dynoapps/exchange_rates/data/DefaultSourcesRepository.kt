@@ -8,7 +8,6 @@ import dynoapps.exchange_rates.api.RatesServerClient
 import dynoapps.exchange_rates.api.SourcesResponse
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.settings.SettingsRepository
-import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -18,6 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.io.IOException
 
 /**
  * [SourcesRepository] with the rates server's list. The last list is saved in [settings] with the
