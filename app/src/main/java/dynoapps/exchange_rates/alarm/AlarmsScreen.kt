@@ -1,6 +1,16 @@
 package dynoapps.exchange_rates.alarm
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.AnchoredDraggableDefaults
+import androidx.compose.foundation.gestures.AnchoredDraggableState
+import androidx.compose.foundation.gestures.DraggableAnchors
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.anchoredDraggable
+import androidx.compose.foundation.gestures.animateTo
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,7 +22,9 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -33,33 +45,45 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.data.SourceColor
@@ -67,6 +91,9 @@ import dynoapps.exchange_rates.ui.compose.RatesTheme
 import dynoapps.exchange_rates.ui.compose.RatesTopAppBar
 import dynoapps.exchange_rates.ui.compose.SourceDot
 import dynoapps.exchange_rates.ui.compose.tabularNumbers
+import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.launch
 
 /** Test tags for [AlarmsScreen]. */
 object AlarmsScreenTags {
@@ -76,11 +103,13 @@ object AlarmsScreenTags {
     const val EMPTY = "alarms_empty"
     fun item(id: Long) = "alarm_$id"
     fun itemSwitch(id: Long) = "alarm_switch_$id"
+    fun itemDelete(id: Long) = "alarm_delete_$id"
 }
 
 /**
  * The alarms under a switch for all of them. While it's off the alarms look inactive, but can still
- * be changed.
+ * be changed. Swiping or long-pressing an alarm uncovers its delete button; [initialOpenItem] starts with that done,
+ * for screenshots.
  */
 @Composable
 fun AlarmsScreen(
@@ -93,10 +122,22 @@ fun AlarmsScreen(
     onBack: () -> Unit,
     notificationsOff: Boolean = false,
     onTurnOnNotifications: () -> Unit = {},
+    initialOpenItem: Long? = null,
 ) {
+    // The alarm whose delete button shows: one at a time.
+    var openItem by rememberSaveable { mutableStateOf(initialOpenItem) }
+    val touches = remember { OpenItemTouches() }
     val listState = rememberLazyListState()
     val atTop by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0 } }
     Scaffold(
+        modifier = Modifier.pointerInput(touches) {
+            awaitEachGesture {
+                // After the open alarm has seen the touch: one anywhere else covers its button again.
+                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Final)
+                if (!touches.onOpenItem) openItem = null
+                touches.onOpenItem = false
+            }
+        },
         topBar = { RatesTopAppBar(title = stringResource(R.string.alarms), onBack = onBack) },
         floatingActionButton = { AddAlarmButton(expanded = atTop || items.isEmpty(), onClick = onAdd) },
     ) { padding ->
@@ -139,21 +180,29 @@ fun AlarmsScreen(
                 }
                 itemsIndexed(items, key = { _, item -> item.id }, contentType = { _, _ -> "alarm" }) { index, item ->
                     val shapes = ListItemDefaults.segmentedShapes(index, items.size)
-                    SwipeToDelete(
-                        shape = shapes.shape,
-                        onDelete = { onDelete(item.id) },
+                    val delete = {
+                        if (openItem == item.id) openItem = null
+                        onDelete(item.id)
+                    }
+                    SwipeToReveal(
+                        isOpen = openItem == item.id,
+                        onOpenChange = { open ->
+                            if (open) openItem = item.id else if (openItem == item.id) openItem = null
+                        },
+                        onTouchWhileOpen = { touches.onOpenItem = true },
                         modifier = Modifier.animateItem(
                             fadeInSpec = motion.defaultEffectsSpec(),
                             placementSpec = motion.defaultSpatialSpec(),
                             fadeOutSpec = motion.defaultEffectsSpec(),
                         ),
+                        action = { DeleteButton(shapes.shape, delete, Modifier.testTag(AlarmsScreenTags.itemDelete(item.id))) },
                     ) {
                         AlarmItem(
                             item = item,
                             isActive = alarmsEnabled && item.isEnabled,
                             shapes = shapes,
                             onEnabledChange = { onAlarmEnabledChange(item.id, it) },
-                            onDelete = { onDelete(item.id) },
+                            onDelete = delete,
                         )
                     }
                 }
@@ -162,35 +211,116 @@ fun AlarmsScreen(
     }
 }
 
-/** Lets the user delete [content] by swiping it towards the start, over a delete icon in [shape]. */
+/** Whether the touch being handled is on the alarm that shows its delete button. */
+private class OpenItemTouches {
+    var onOpenItem = false
+}
+
+private val RevealedWidth = 72.dp
+private val RevealedGap = 4.dp
+
+/**
+ * [content] that slides towards the start when swiped or long-pressed, just far enough to uncover
+ * [action] at its end. It stays there until it's swiped back or tapped, or [isOpen] turns false.
+ */
 @Composable
-private fun SwipeToDelete(shape: Shape, onDelete: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    val state = rememberSwipeToDismissBoxState(positionalThreshold = { width -> width * 0.4f })
-    SwipeToDismissBox(
-        state = state,
-        modifier = modifier,
-        enableDismissFromStartToEnd = false,
-        onDismiss = { onDelete() },
-        backgroundContent = {
-            // Nothing while at rest, or its colour would show around the corners.
-            if (state.dismissDirection != SwipeToDismissBoxValue.Settled) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.errorContainer, shape)
-                        .padding(horizontal = 24.dp),
-                    contentAlignment = Alignment.CenterEnd,
-                ) {
-                    Icon(
-                        painterResource(R.drawable.ic_delete),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onErrorContainer,
-                    )
-                }
+private fun SwipeToReveal(
+    isOpen: Boolean,
+    onOpenChange: (Boolean) -> Unit,
+    onTouchWhileOpen: () -> Unit,
+    modifier: Modifier = Modifier,
+    action: @Composable () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val density = LocalDensity.current
+    // The value is whether it's open. There is nothing beyond open, so a longer swipe does no more.
+    val state = remember(density) {
+        val distance = with(density) { (RevealedWidth + RevealedGap).toPx() }
+        AnchoredDraggableState(
+            initialValue = isOpen,
+            anchors = DraggableAnchors {
+                false at 0f
+                true at -distance
+            },
+        )
+    }
+    val currentOnOpenChange by rememberUpdatedState(onOpenChange)
+    val currentOnTouchWhileOpen by rememberUpdatedState(onTouchWhileOpen)
+    LaunchedEffect(state) {
+        // Only at rest: while it moves, where it was and where it's going differ.
+        snapshotFlow { state.settledValue.takeIf { it == state.targetValue } }.filterNotNull().collect { currentOnOpenChange(it) }
+    }
+    val motionSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
+    LaunchedEffect(state, isOpen) { if (state.settledValue != isOpen) state.animateTo(isOpen, motionSpec) }
+    val scope = rememberCoroutineScope()
+    val haptics = LocalHapticFeedback.current
+    val isRevealed by remember(state) { derivedStateOf { state.offset < 0f } }
+
+    Box(
+        modifier = modifier.pointerInput(state) {
+            awaitEachGesture {
+                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                if (state.settledValue) currentOnTouchWhileOpen()
             }
         },
     ) {
-        content()
+        // Not there while covered, or screen readers would find it and its colour show at the corners.
+        if (isRevealed) {
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .layout { measurable, constraints ->
+                        // As wide as the space uncovered so far, less the gap.
+                        val share = RevealedWidth / (RevealedWidth + RevealedGap)
+                        val width = (-state.offset * share).roundToInt().coerceIn(0, constraints.maxWidth)
+                        val placeable = measurable.measure(Constraints.fixed(width, constraints.maxHeight))
+                        layout(constraints.maxWidth, constraints.maxHeight) {
+                            placeable.placeRelative(constraints.maxWidth - width, 0)
+                        }
+                    },
+                propagateMinConstraints = true,
+            ) { action() }
+        }
+        Box(
+            Modifier
+                .offset { IntOffset(state.offset.roundToInt(), 0) }
+                .anchoredDraggable(
+                    state = state,
+                    orientation = Orientation.Horizontal,
+                    flingBehavior = AnchoredDraggableDefaults.flingBehavior(state, animationSpec = motionSpec),
+                )
+                .pointerInput(state) {
+                    detectTapGestures(
+                        onLongPress = {
+                            if (!state.settledValue) {
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                scope.launch { state.animateTo(true, motionSpec) }
+                            }
+                        },
+                        onTap = { if (state.settledValue) currentOnOpenChange(false) },
+                    )
+                },
+        ) { content() }
+    }
+}
+
+/** Deletes the alarm it's next to. */
+@Composable
+private fun DeleteButton(shape: Shape, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.errorContainer)
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painterResource(R.drawable.ic_delete),
+            contentDescription = stringResource(R.string.remove),
+            tint = MaterialTheme.colorScheme.onErrorContainer,
+            // Keeps its size while the button is still narrower.
+            modifier = Modifier.requiredSize(24.dp),
+        )
     }
 }
 
@@ -223,39 +353,10 @@ private fun MasterSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, m
         },
         verticalAlignment = Alignment.CenterVertically,
         // The whole row is the switch.
-        trailingContent = { AlarmSwitch(checked = checked, onCheckedChange = null) },
+        trailingContent = { Switch(checked = checked, onCheckedChange = null) },
     ) {
         Text(stringResource(R.string.use_alarms), style = MaterialTheme.typography.titleMediumEmphasized)
     }
-}
-
-/** A switch with a check mark while it's on, so the colour isn't the only sign. Muted when not [isActive]. */
-@Composable
-private fun AlarmSwitch(
-    checked: Boolean,
-    onCheckedChange: ((Boolean) -> Unit)?,
-    modifier: Modifier = Modifier,
-    isActive: Boolean = true,
-) {
-    val scheme = MaterialTheme.colorScheme
-    Switch(
-        checked = checked,
-        onCheckedChange = onCheckedChange,
-        modifier = modifier,
-        colors = if (isActive) {
-            // The default check mark hardly shows on the thumb in the dark theme.
-            SwitchDefaults.colors(checkedIconColor = scheme.primary)
-        } else {
-            SwitchDefaults.colors(
-                checkedTrackColor = scheme.outline,
-                checkedThumbColor = scheme.surface,
-                checkedIconColor = scheme.onSurface,
-            )
-        },
-        thumbContent = if (!checked) null else {
-            { Icon(painterResource(R.drawable.ic_check), contentDescription = null, Modifier.size(SwitchDefaults.IconSize)) }
-        },
-    )
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -350,15 +451,14 @@ private fun AlarmItem(
                 onDelete()
                 true
             }
-            AlarmSwitch(
+            Switch(
                 checked = item.isEnabled,
                 onCheckedChange = onEnabledChange,
-                isActive = isActive,
                 modifier = Modifier
                     .testTag(AlarmsScreenTags.itemSwitch(item.id))
                     .semantics {
                         contentDescription = label
-                        // For screen readers, which can't swipe the alarm away.
+                        // For screen readers, which can't swipe to the delete button.
                         customActions = listOf(remove)
                     },
             )
