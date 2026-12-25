@@ -1,11 +1,11 @@
 package dynoapps.exchange_rates.model.rates
 
 import dynoapps.exchange_rates.data.SourceType
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 
 class RateTypesTest {
 
@@ -19,7 +19,7 @@ class RateTypesTest {
 
     @Test
     fun onlyPickerRateTypesHaveCodes() {
-        listOf(RateType.USD, RateType.EUR, RateType.EUR_USD, RateType.ONS).forEach { assertNotNull("code of $it", it.code) }
+        listOf(RateType.USD, RateType.EUR, RateType.EUR_USD, RateType.ONS).forEach { assertNotNull(it.code, "code of $it") }
         assertNull(RateType.ONS_TRY.code)
     }
 
