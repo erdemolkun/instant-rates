@@ -19,6 +19,8 @@ live USD, EUR, EUR/USD and gold (ONS) rates from Turkish sources, with charts an
   dependencies. It has the app's rates, chart, sources, interval and theme, but no alarms. Its
   texts and theme colours are copies of the app's: change both. It gets the sources from the server. See `docs/web.md`.
 - `baselineprofile/`: startup benchmark and baseline profile generation.
+- `assets/`: pictures for the README and the Play listing (`playstore/`), and their sources (`art/`). Nothing
+  in it ships in the app.
 - `docs/`: `testing.md` (what is tested where, how to run it), `server.md`; `docs/plans/` holds
   past design plans, kept as history.
 

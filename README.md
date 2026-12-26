@@ -15,7 +15,7 @@ It has no ads and needs no account.
 **Project page:** https://erdemolkun.github.io/instant-rates/
 
 <p align="center">
-    <img src="playstore/banner_1024_500.png" alt="Instant Rates Banner"/>
+    <img src="assets/playstore/banner_1024_500.png" alt="Instant Rates Banner"/>
 </p>
 
 # Screenshots

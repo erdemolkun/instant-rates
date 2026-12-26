@@ -52,5 +52,4 @@ app-build.properties
 captures/
 projectFilesBackup/
 
-fastlane/metadata
 .kotlin
