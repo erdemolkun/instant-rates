@@ -7,8 +7,8 @@ How the app is tested, checked against Google's
 
 | What | Where | Runs on | In CI |
 |---|---|---|---|
-| Unit tests: view models, formatting | `app/src/test` | JVM | build job |
-| Unit tests of the data layer: settings, sources, polling, when alarms fire | `shared/src/commonTest` | JVM | build job |
+| Unit tests: the Koin modules, theme, alarm input, chart times | `app/src/test` | JVM | build job |
+| Unit tests of the shared code: view models, settings, sources, polling, when alarms fire, formatting | `shared/src/commonTest` | JVM | build job |
 | Polling only while the app is on screen: stops on pause, keeps going through a configuration change | `ResumedPollingTrackerTest` | JVM (Robolectric) | build job |
 | Screenshot tests (Roborazzi) of every Compose screen, and every dialog open over its screen | `app/src/test/.../screenshots`, references in `app/src/test/screenshots` | JVM (Robolectric) | build job |
 | `core/` and `shared/` on iOS: the same tests as on the JVM | `core/src/commonTest`, `shared/src/commonTest` | iOS simulator | iOS workflow, on a Mac, when they or the build change |

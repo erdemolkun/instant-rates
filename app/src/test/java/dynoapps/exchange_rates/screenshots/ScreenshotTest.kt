@@ -26,7 +26,6 @@ import dynoapps.exchange_rates.ChartSeries
 import dynoapps.exchange_rates.ChartUiState
 import dynoapps.exchange_rates.LandingScreen
 import dynoapps.exchange_rates.NavigationBottomSheet
-import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.RateCardState
 import dynoapps.exchange_rates.RateChart
 import dynoapps.exchange_rates.RateRowState
@@ -203,7 +202,7 @@ private val sources = listOf(
 
 private val rows = listOf(
     RateRowState(
-        RateType.USD, R.drawable.ic_dollar,
+        RateType.USD,
         cards = listOf(
             RateCardState(TestSources.ALTININ, ValueType.AVG, "Altın.in", "50,2553 TL"),
             RateCardState(TestSources.YAPIKREDI, ValueType.BUY, "Yapı Kredi Buy", "50,9806 TL"),
@@ -211,18 +210,18 @@ private val rows = listOf(
         ),
     ),
     RateRowState(
-        RateType.EUR, R.drawable.ic_euro,
+        RateType.EUR,
         cards = listOf(RateCardState(TestSources.ALTININ, ValueType.AVG, "Altın.in", "55,7324 TL")),
     ),
     // No enabled source provides gram gold: the row explains how to enable one.
-    RateRowState(RateType.ONS_TRY, R.drawable.ic_gold, cards = emptyList()),
+    RateRowState(RateType.ONS_TRY, cards = emptyList()),
     RateRowState(
-        RateType.EUR_USD, R.drawable.ic_euro_dollar,
+        RateType.EUR_USD,
         // A source whose first result hasn't arrived yet shows no value.
         cards = listOf(RateCardState(TestSources.ALTININ, ValueType.AVG, "Altın.in", "")),
     ),
     RateRowState(
-        RateType.ONS, R.drawable.ic_gold,
+        RateType.ONS,
         cards = listOf(RateCardState(TestSources.ALTININ, ValueType.AVG, "Altın.in", "3.947,89 $")),
     ),
 )
@@ -230,7 +229,7 @@ private val rows = listOf(
 /** Every rate with its values, unlike [rows], which has gaps to test. */
 private val releaseRows = listOf(
     RateRowState(
-        RateType.USD, R.drawable.ic_dollar,
+        RateType.USD,
         cards = listOf(
             RateCardState(TestSources.ALTININ, ValueType.AVG, "Altın.in", "50,2553 TL"),
             RateCardState(TestSources.YAPIKREDI, ValueType.BUY, "Yapı Kredi Buy", "50,9806 TL"),
@@ -238,22 +237,22 @@ private val releaseRows = listOf(
         ),
     ),
     RateRowState(
-        RateType.EUR, R.drawable.ic_euro,
+        RateType.EUR,
         cards = listOf(
             RateCardState(TestSources.ALTININ, ValueType.AVG, "Altın.in", "55,7324 TL"),
             RateCardState(TestSources.YAPIKREDI, ValueType.BUY, "Yapı Kredi Buy", "56,4871 TL"),
         ),
     ),
     RateRowState(
-        RateType.ONS_TRY, R.drawable.ic_gold,
+        RateType.ONS_TRY,
         cards = listOf(RateCardState(TestSources.YAPIKREDI, ValueType.BUY, "Yapı Kredi Buy", "6.471,25 TL")),
     ),
     RateRowState(
-        RateType.EUR_USD, R.drawable.ic_euro_dollar,
+        RateType.EUR_USD,
         cards = listOf(RateCardState(TestSources.ALTININ, ValueType.AVG, "Altın.in", "1,109")),
     ),
     RateRowState(
-        RateType.ONS, R.drawable.ic_gold,
+        RateType.ONS,
         cards = listOf(RateCardState(TestSources.ALTININ, ValueType.AVG, "Altın.in", "3.947,89 $")),
     ),
 )
@@ -263,10 +262,10 @@ private fun Landing(status: SourcesStatus = SourcesStatus.READY, shownRows: List
     LandingScreen(status, shownRows, "10 secs", {}, { _, _ -> }, {}, {}, {}, {})
 
 private val alarms = listOf(
-    AlarmItemState(1, isAbove = true, value = "51,0000 TL", rateIcon = R.drawable.ic_dollar, sourceName = "Altın.in", sourceColor = altinInColor, isEnabled = true),
-    AlarmItemState(2, isAbove = false, value = "54,5000 TL", rateIcon = R.drawable.ic_euro, sourceName = "Yapı Kredi", sourceColor = yapiKrediColor, isEnabled = true),
+    AlarmItemState(1, isAbove = true, value = "51,0000 TL", rateType = RateType.USD, sourceName = "Altın.in", sourceColor = altinInColor, isEnabled = true),
+    AlarmItemState(2, isAbove = false, value = "54,5000 TL", rateType = RateType.EUR, sourceName = "Yapı Kredi", sourceColor = yapiKrediColor, isEnabled = true),
     // A disabled alarm is dimmed.
-    AlarmItemState(3, isAbove = true, value = "3.900 $", rateIcon = R.drawable.ic_gold, sourceName = "Bloomberg HT", sourceColor = bloombergColor, isEnabled = false),
+    AlarmItemState(3, isAbove = true, value = "3.900 $", rateType = RateType.ONS, sourceName = "Bloomberg HT", sourceColor = bloombergColor, isEnabled = false),
 )
 
 @Composable

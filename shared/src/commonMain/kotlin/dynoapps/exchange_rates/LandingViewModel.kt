@@ -1,6 +1,5 @@
 package dynoapps.exchange_rates
 
-import androidx.annotation.DrawableRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dynoapps.exchange_rates.data.CurrencySource
@@ -31,7 +30,6 @@ data class RateCardState(
 /** One row on the main screen. No cards means no enabled source provides [rateType]. */
 data class RateRowState(
     val rateType: RateType,
-    @DrawableRes val icon: Int,
     val cards: List<RateCardState>,
 )
 
@@ -54,7 +52,6 @@ data class LandingUiState(
  * State of the main screen: a row per rate type with a card per enabled source that provides it,
  * built from [ratesRepository] and [sourcesRepository]. Polling is the repository's job, so this
  * only shows its results.
- *
  */
 class LandingViewModel(
     private val ratesRepository: RatesRepository,
@@ -117,14 +114,14 @@ class LandingViewModel(
     )
 
     private fun buildRows(sources: List<CurrencySource>, latestRates: Map<SourceType, RatesEvent>): List<RateRowState> =
-        ROWS.map { (rateType, icon) ->
+        ROWS.map { rateType ->
             val cards = sources
                 .filter { it.isEnabled && it.isRateSupported(rateType) }
                 .flatMap { source ->
                     val valueTypes = if (source.isAverage) listOf(ValueType.AVG) else listOf(ValueType.BUY, ValueType.SELL)
                     valueTypes.map { valueType -> card(source, valueType, rateType, latestRates) }
                 }
-            RateRowState(rateType, icon, cards)
+            RateRowState(rateType, cards)
         }
 
     private fun card(
@@ -150,13 +147,7 @@ class LandingViewModel(
         /** Keeps the flows running across a configuration change. */
         const val STOP_TIMEOUT_MILLIS = 5_000L
 
-        /** The rows in screen order: rate type and icon. */
-        val ROWS = listOf(
-            RateType.USD to R.drawable.ic_dollar,
-            RateType.EUR to R.drawable.ic_euro,
-            RateType.ONS_TRY to R.drawable.ic_gold,
-            RateType.EUR_USD to R.drawable.ic_euro_dollar,
-            RateType.ONS to R.drawable.ic_gold,
-        )
+        /** The rows in screen order. */
+        val ROWS = listOf(RateType.USD, RateType.EUR, RateType.ONS_TRY, RateType.EUR_USD, RateType.ONS)
     }
 }

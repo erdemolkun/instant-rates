@@ -25,6 +25,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
@@ -34,6 +35,7 @@ import androidx.navigation3.ui.NavDisplay
 import co.touchlab.kermit.Logger
 import dynoapps.exchange_rates.AboutScreen
 import dynoapps.exchange_rates.AboutViewModel
+import dynoapps.exchange_rates.ChartModel
 import dynoapps.exchange_rates.ChartScreen
 import dynoapps.exchange_rates.ChartViewModel
 import dynoapps.exchange_rates.LandingScreen
@@ -175,7 +177,8 @@ private fun LandingRoute(
 /** The live chart of [route]'s rate type, with the pickers. */
 @Composable
 private fun ChartRoute(route: Chart, onBack: () -> Unit) {
-    val viewModel = koinViewModel<ChartViewModel> { parametersOf(route) }
+    val viewModel = koinViewModel<ChartViewModel> { parametersOf(route.rateType) }
+    val chartModel = viewModel { ChartModel(viewModel.chartState) }
     val sources by viewModel.sources.collectAsStateWithLifecycle()
     val selectedInterval by viewModel.selectedIntervalIndex.collectAsStateWithLifecycle()
     var openPicker by rememberSaveable { mutableStateOf<PickerDialog?>(null) }
@@ -207,7 +210,7 @@ private fun ChartRoute(route: Chart, onBack: () -> Unit) {
         onSourcesClick = { openPicker = PickerDialog.Sources },
         chart = { modifier ->
             RateChart(
-                modelProducer = viewModel.chartModel,
+                modelProducer = chartModel.producer,
                 startMillis = viewModel.startMillis,
                 rateType = viewModel.rateType,
                 contentDescription = title,

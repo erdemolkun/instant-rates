@@ -5,11 +5,6 @@ import android.content.Context
 import androidx.core.app.NotificationManagerCompat
 import dynoapps.exchange_rates.notification.NotificationChannels
 
-/** Whether a fired alarm can show its notification. */
-fun interface AlarmNotificationAccess {
-    fun canNotify(): Boolean
-}
-
 /**
  * Alarms can notify when the app's notifications are on, which needs the notification permission,
  * and the user hasn't turned off the alarm channel.

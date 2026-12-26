@@ -1,19 +1,17 @@
 package dynoapps.exchange_rates.alarm
 
-import androidx.compose.runtime.saveable.SaverScope
 import dynoapps.exchange_rates.TestData
 import dynoapps.exchange_rates.TestData.FakeAlarmsRepository
 import dynoapps.exchange_rates.TestData.FakeSourcesRepository
 import dynoapps.exchange_rates.TestSources
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.model.rates.ValueType
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
 
-class AddAlarmTest {
+class AddAlarmViewModelTest {
 
     private val repository = FakeAlarmsRepository(emptyList())
     private val viewModel = AddAlarmViewModel(
@@ -37,19 +35,5 @@ class AddAlarmTest {
         assertEquals(TestSources.ALTININ, saved.source)
         assertEquals(RateType.USD, saved.rateType)
         assertEquals(ValueType.AVG, saved.valueType)
-    }
-
-    private fun AddAlarmRequest?.saveAndRestore(): AddAlarmRequest? {
-        val scope = SaverScope { true }
-        val saved = with(AddAlarmRequest.Saver) { scope.save(this@saveAndRestore) } ?: return null
-        return AddAlarmRequest.Saver.restore(saved)
-    }
-
-    @Test
-    fun openDialog_survivesProcessDeath() {
-        val request = AddAlarmRequest(TestSources.YAPIKREDI, RateType.EUR, ValueType.SELL, defaultValue = 55.25f)
-        assertEquals(request, request.saveAndRestore())
-        assertEquals(AddAlarmRequest(), AddAlarmRequest().saveAndRestore())
-        assertNull((null as AddAlarmRequest?).saveAndRestore())
     }
 }

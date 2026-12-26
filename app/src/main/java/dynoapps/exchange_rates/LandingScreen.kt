@@ -1,6 +1,5 @@
 package dynoapps.exchange_rates
 
-import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.LocalIndication
@@ -76,6 +75,7 @@ import androidx.compose.ui.unit.em
 import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.model.rates.ValueType
+import dynoapps.exchange_rates.model.rates.icon
 import dynoapps.exchange_rates.ui.compose.BarAction
 import dynoapps.exchange_rates.ui.compose.RatesTheme
 import dynoapps.exchange_rates.ui.compose.tabularNumbers
@@ -300,7 +300,7 @@ fun RateRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RateIcon(row.rateType, row.icon)
+        RateIcon(row.rateType)
         when {
             row.cards.isEmpty() -> NoProviderLabel(
                 onSourcesClick = onSourcesClick,
@@ -321,7 +321,7 @@ fun RateRow(
 /** The rate type's icon, on a shape of its own that makes it easier to find. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun RateIcon(rateType: RateType, @DrawableRes icon: Int) {
+private fun RateIcon(rateType: RateType) {
     val shape = when (rateType) {
         RateType.USD -> MaterialShapes.Cookie9Sided
         RateType.EUR -> MaterialShapes.Cookie4Sided
@@ -336,7 +336,7 @@ private fun RateIcon(rateType: RateType, @DrawableRes icon: Int) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            painter = painterResource(icon),
+            painter = painterResource(rateType.icon),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSecondaryContainer,
             modifier = Modifier.size(28.dp),
@@ -446,17 +446,17 @@ fun NoProviderLabel(onSourcesClick: () -> Unit, modifier: Modifier = Modifier) {
 
 private val previewRows = listOf(
     RateRowState(
-        RateType.USD, R.drawable.ic_dollar,
+        RateType.USD,
         cards = listOf(
             RateCardState(SourceType(1), ValueType.AVG, "Source A", "50.2553 TL"),
             RateCardState(SourceType(2), ValueType.BUY, "Source B Buy", "50.2494 TL"),
             RateCardState(SourceType(2), ValueType.SELL, "Source B Sell", ""),
         ),
     ),
-    RateRowState(RateType.EUR, R.drawable.ic_euro, cards = listOf(RateCardState(SourceType(1), ValueType.AVG, "Source A", "55.7324 TL"))),
-    RateRowState(RateType.ONS_TRY, R.drawable.ic_gold, cards = emptyList()),
-    RateRowState(RateType.EUR_USD, R.drawable.ic_euro_dollar, cards = listOf(RateCardState(SourceType(1), ValueType.AVG, "Source A", "1.1093"))),
-    RateRowState(RateType.ONS, R.drawable.ic_gold, cards = listOf(RateCardState(SourceType(1), ValueType.AVG, "Source A", "3,947.89 $"))),
+    RateRowState(RateType.EUR, cards = listOf(RateCardState(SourceType(1), ValueType.AVG, "Source A", "55.7324 TL"))),
+    RateRowState(RateType.ONS_TRY, cards = emptyList()),
+    RateRowState(RateType.EUR_USD, cards = listOf(RateCardState(SourceType(1), ValueType.AVG, "Source A", "1.1093"))),
+    RateRowState(RateType.ONS, cards = listOf(RateCardState(SourceType(1), ValueType.AVG, "Source A", "3,947.89 $"))),
 )
 
 @Preview

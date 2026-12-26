@@ -7,16 +7,15 @@ import dynoapps.exchange_rates.TestData.FakeSourcesRepository
 import dynoapps.exchange_rates.TestData.avgUsd
 import dynoapps.exchange_rates.TestData.buySellUsd
 import dynoapps.exchange_rates.TestData.event
-import dynoapps.exchange_rates.data.RatesRepository
-import dynoapps.exchange_rates.event.RatesEvent
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.model.rates.ValueType
-import dynoapps.exchange_rates.time.PollingIntervals
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -24,24 +23,20 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import org.junit.After
-import org.junit.Assert.assertEquals
-import org.junit.Before
-import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class LandingViewModelTest {
 
     private val dispatcher = StandardTestDispatcher()
 
-    @Before
+    @BeforeTest
     fun setUp() {
         Dispatchers.setMain(dispatcher)
     }
 
     private val viewModels = mutableListOf<LandingViewModel>()
 
-    @After
+    @AfterTest
     fun tearDown() {
         // Like a cleared view model: otherwise a state update could resume on Dispatchers.Main after
         // resetMain and fail whichever test runs next.
@@ -64,7 +59,7 @@ class LandingViewModelTest {
     private fun LandingViewModel.usdCards() = uiState.value.rows.single { it.rateType == RateType.USD }.cards
 
     @Test
-    fun `shows a card per enabled source and value type, empty until rates arrive`() = runTest(dispatcher) {
+    fun showsACardPerEnabledSourceAndValueTypeEmptyUntilRatesArrive() = runTest(dispatcher) {
         val cards = viewModel().usdCards()
 
         assertEquals(listOf("Altın.in", "Yapı Kredi Buy", "Yapı Kredi Sell"), cards.map { it.title })
@@ -73,7 +68,7 @@ class LandingViewModelTest {
     }
 
     @Test
-    fun `fills the cards from the latest rates`() = runTest(dispatcher) {
+    fun fillsTheCardsFromTheLatestRates() = runTest(dispatcher) {
         val viewModel = viewModel()
 
         rates.latestRates.value = mapOf(
@@ -86,7 +81,7 @@ class LandingViewModelTest {
     }
 
     @Test
-    fun `disabling a source removes its cards, and rate rows without a source are empty`() = runTest(dispatcher) {
+    fun disablingASourceRemovesItsCardsAndRateRowsWithoutASourceAreEmpty() = runTest(dispatcher) {
         val viewModel = viewModel()
 
         viewModel.setEnabledSources(setOf(TestSources.ALTININ))
@@ -98,7 +93,7 @@ class LandingViewModelTest {
     }
 
     @Test
-    fun `shows and changes the polling interval`() = runTest(dispatcher) {
+    fun showsAndChangesThePollingInterval() = runTest(dispatcher) {
         val viewModel = viewModel()
         assertEquals("10 secs", viewModel.uiState.value.intervalSelection)
 
@@ -110,7 +105,7 @@ class LandingViewModelTest {
     }
 
     @Test
-    fun `says whether the sources are loading, can't be loaded or are there`() = runTest(dispatcher) {
+    fun saysWhetherTheSourcesAreLoadingCantBeLoadedOrAreThere() = runTest(dispatcher) {
         val listed = sources.sources.value
         sources.sources.value = emptyList()
         val viewModel = viewModel()

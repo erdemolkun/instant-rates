@@ -25,9 +25,9 @@ import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.width
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.Screenshots
 import dynoapps.exchange_rates.data.SourceColor
+import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.ui.compose.RatesTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -45,7 +45,7 @@ class AlarmsScreenTest {
         id = id,
         isAbove = true,
         value = "50.30 TL",
-        rateIcon = R.drawable.ic_dollar,
+        rateType = RateType.USD,
         sourceName = "Altın.in",
         sourceColor = SourceColor(0xFFD4AF37.toInt(), 0xFFD4AF37.toInt()),
         isEnabled = enabled,
