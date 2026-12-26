@@ -1,11 +1,13 @@
 package dynoapps.exchange_rates.di
 
+import android.os.SystemClock
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import dynoapps.exchange_rates.AppDatabase
+import dynoapps.exchange_rates.BuildConfig
 import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.ResumedPollingTracker
 import dynoapps.exchange_rates.ValueLabels
@@ -26,6 +28,7 @@ import dynoapps.exchange_rates.settings.DataStoreSettingsRepository
 import dynoapps.exchange_rates.settings.SettingsRepository
 import dynoapps.exchange_rates.time.PollingIntervalManager
 import dynoapps.exchange_rates.time.PollingIntervals
+import dynoapps.exchange_rates.time.intervalLabel
 import dynoapps.exchange_rates.util.DefaultRateFormatter
 import dynoapps.exchange_rates.util.RateFormatter
 import kotlinx.coroutines.CoroutineScope
@@ -63,11 +66,22 @@ val appModule = module {
 
     single<AlarmsRepository> { RoomAlarmsRepository(get(), get(), get(ApplicationScope)) }
 
-    single<SourcesRepository> { DefaultSourcesRepository(get(), get(ApplicationScope), get<RatesServerClient>()) }
+    single<SourcesRepository> {
+        val server = get<RatesServerClient>()
+        DefaultSourcesRepository(
+            settings = get(),
+            scope = get(ApplicationScope),
+            fetch = { server.sources(BuildConfig.RATES_SERVER_URL) },
+            clock = SystemClock::elapsedRealtime,
+        )
+    }
 
     single<RatesRepository> { PollingRatesRepository(get(), get(), get(), get(), get(ApplicationScope)) }
 
-    single<PollingIntervals> { PollingIntervalManager(get(), get(ApplicationScope), androidContext()) }
+    single<PollingIntervals> {
+        val resources = androidContext().resources
+        PollingIntervalManager(get(), get(ApplicationScope), label = { it.intervalLabel(resources) })
+    }
 
     single<AlarmChecker> { AlarmChecker(get(), get(ApplicationScope), get()) }
 

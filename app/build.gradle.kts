@@ -239,6 +239,7 @@ androidComponents {
 
 dependencies {
     implementation(project(":core"))
+    implementation(project(":shared"))
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.appcheck.playintegrity)
     // The debug provider never ships: release builds use Play Integrity.
@@ -280,6 +281,7 @@ dependencies {
 
     debugImplementation(libs.leakcanary)
 
+    testImplementation(project(":testing"))
     testImplementation(libs.robolectric)
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)

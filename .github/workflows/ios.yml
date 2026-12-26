@@ -1,12 +1,14 @@
 name: iOS
 
-# Tests core on iOS, which needs a Mac: Android CI tests its JVM build. A workflow of its own, and only
-# for changes that core is built from, because releases wait for Android CI and there is no iOS app yet.
+# Tests core and shared on iOS, which needs a Mac: Android CI tests them on the JVM. A workflow of its
+# own, and only for changes that they are built from, because releases wait for Android CI and there is no iOS app yet.
 on:
   push:
     branches: [ develop ]
     paths:
       - 'core/**'
+      - 'shared/**'
+      - 'testing/**'
       - 'gradle/**'
       - '*.gradle.kts'
       - 'gradle.properties'
@@ -15,6 +17,8 @@ on:
     branches: [ develop ]
     paths:
       - 'core/**'
+      - 'shared/**'
+      - 'testing/**'
       - 'gradle/**'
       - '*.gradle.kts'
       - 'gradle.properties'
@@ -29,7 +33,7 @@ permissions:
   contents: read
 
 jobs:
-  core:
+  shared-code:
     runs-on: macos-latest
     timeout-minutes: 30
 
@@ -45,23 +49,28 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v5
 
-      - name: Core tests on an iOS simulator, and the build for devices
-        run: ./gradlew :core:iosSimulatorArm64Test :core:compileKotlinIosArm64
+      - name: Tests on an iOS simulator, and the build for devices
+        run: ./gradlew :core:iosSimulatorArm64Test :shared:iosSimulatorArm64Test :shared:compileKotlinIosArm64
 
       - name: Count the tests
         shell: bash  # with pipefail, so that none fails the job
         run: |
           python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
           import glob, sys, xml.etree.ElementTree as ET
-          total = sum(int(ET.parse(f).getroot().get("tests")) for f in glob.glob("core/build/test-results/iosSimulatorArm64Test/*.xml"))
-          print(f"Core tests on iOS: {total}")
-          sys.exit(0 if total else "No tests ran")
+          for module in ("core", "shared"):
+              files = glob.glob(f"{module}/build/test-results/iosSimulatorArm64Test/*.xml")
+              total = sum(int(ET.parse(f).getroot().get("tests")) for f in files)
+              print(f"Tests of {module} on iOS: {total}")
+              if not total:
+                  sys.exit("No tests ran")
           PY
 
       - name: Upload the test report
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: core-ios-test-report
-          path: core/build/reports/tests/
+          name: ios-test-reports
+          path: |
+            core/build/reports/tests/
+            shared/build/reports/tests/
           if-no-files-found: ignore
