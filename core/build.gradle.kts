@@ -1,29 +1,34 @@
 plugins {
-    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.kotlin.serialization)
 }
 
 // What the app and the server share: the rate models, the server's API with its client, and the
-// alarm rule. Plain Kotlin/JVM, no Android. The app ships all of it, so which sources exist and how to
-// fetch them is the server's alone.
-
-java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
-}
+// alarm rule. The app ships all of it, so which sources exist and how to fetch them is the server's
+// alone.
+//
+// Common Kotlin, with nothing that is only in Java. The Android app and the server use the JVM build.
+// Nothing uses the iOS ones yet; the iOS workflow tests them, which needs a Mac.
 
 kotlin {
-    compilerOptions {
-        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    jvm {
+        compilerOptions {
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        }
     }
-}
+    iosArm64()
+    iosSimulatorArm64()
 
-dependencies {
-    api(libs.ktor.client.core)
-    implementation(libs.kotlinx.coroutines.core)
-    implementation(libs.kotlinx.serialization.json)
-
-    testImplementation(libs.junit)
-    testImplementation(libs.ktor.client.mock)
-    testImplementation(libs.kotlinx.coroutines.test)
+    sourceSets {
+        commonMain.dependencies {
+            api(libs.ktor.client.core)
+            implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.kotlinx.serialization.json)
+        }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+            implementation(libs.ktor.client.mock)
+            implementation(libs.kotlinx.coroutines.test)
+        }
+    }
 }

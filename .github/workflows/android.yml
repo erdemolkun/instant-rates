@@ -38,7 +38,7 @@ jobs:
       # comparing with src/test/screenshots. The pictures are in the
       # "screenshots" artifact, and any differences in "screenshot-diffs".
       - name: Unit and screenshot tests with coverage, core and server tests
-        run: ./gradlew createDebugUnitTestCoverageReport :core:test :server:test -Proborazzi.test.verify=true
+        run: ./gradlew createDebugUnitTestCoverageReport :core:jvmTest :server:test -Proborazzi.test.verify=true
 
       - name: Coverage summary
         if: always()

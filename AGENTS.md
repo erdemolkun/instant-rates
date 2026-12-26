@@ -7,8 +7,8 @@ live USD, EUR, EUR/USD and gold (ONS) rates from Turkish sources, with charts an
 
 - `app/`: the Android app, Kotlin, Jetpack Compose, Navigation 3 (routes in
   `navigation/Routes.kt`), Koin (modules in `di/`), Room for alarms and DataStore for settings.
-- `core/`: plain Kotlin (JVM) shared by the app and the server: models, the rates server's API and
-  client (`api/`), alarms logic.
+- `core/`: multiplatform Kotlin (JVM and iOS) shared by the app and the server, with nothing that is
+  only in Java: models, the rates server's API and client (`api/`), alarms logic. No iOS app uses it yet.
 - `server/`: the rates server (Kotlin, JVM). It fetches the sources' sites; the app only talks to
   this server. Only the server knows the sources (`SourceCatalog.kt`): never hard-code one in the app,
   `core/` or `web/`; clients get them from `/v1/sources`. See `docs/server.md`.
@@ -31,7 +31,7 @@ Use Java 21; Robolectric needs it for the unit tests.
 ./gradlew assembleRelease                       # minified APK
 ./gradlew testDebugUnitTest                     # unit tests
 ./gradlew verifyRoborazziDebug                  # unit tests + screenshot comparison
-./gradlew :core:test :server:test               # JVM modules
+./gradlew :core:jvmTest :server:test            # core and the server
 (cd web && node --test)                         # website
 ./gradlew lintDebug                             # lint, as CI runs it
 ./gradlew :server:run                           # local rates server on :8080
@@ -39,7 +39,8 @@ Use Java 21; Robolectric needs it for the unit tests.
 
 CI (`.github/workflows/android.yml`) runs the unit, screenshot, core and server tests, lint and the
 release builds, and an `apksim` job that launches both APKs, runs `.github/scripts/apksim-smoke.sh`
-and runs the device tests (`app/src/androidTest`) without an emulator. Make sure a change builds
+and runs the device tests (`app/src/androidTest`) without an emulator. `ios.yml` runs `core/`'s tests on
+iOS, on a Mac; elsewhere, `./gradlew :core:compileKotlinIosArm64` shows whether it compiles. Make sure a change builds
 and its tests pass before calling it done.
 
 ### Screenshots

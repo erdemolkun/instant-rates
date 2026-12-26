@@ -49,7 +49,7 @@ jobs:
         working-directory: web
 
       - name: Test and build the server
-        run: ./gradlew :core:test :server:test :server:installDist
+        run: ./gradlew :core:jvmTest :server:test :server:installDist
 
       - name: Sign in to Google Cloud
         uses: google-github-actions/auth@v3

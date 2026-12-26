@@ -1,0 +1,67 @@
+name: iOS
+
+# Tests core on iOS, which needs a Mac: Android CI tests its JVM build. A workflow of its own, and only
+# for changes that core is built from, because releases wait for Android CI and there is no iOS app yet.
+on:
+  push:
+    branches: [ develop ]
+    paths:
+      - 'core/**'
+      - 'gradle/**'
+      - '*.gradle.kts'
+      - 'gradle.properties'
+      - '.github/workflows/ios.yml'
+  pull_request:
+    branches: [ develop ]
+    paths:
+      - 'core/**'
+      - 'gradle/**'
+      - '*.gradle.kts'
+      - 'gradle.properties'
+      - '.github/workflows/ios.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    runs-on: macos-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Core tests on an iOS simulator, and the build for devices
+        run: ./gradlew :core:iosSimulatorArm64Test :core:compileKotlinIosArm64
+
+      - name: Count the tests
+        shell: bash  # with pipefail, so that none fails the job
+        run: |
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import glob, sys, xml.etree.ElementTree as ET
+          total = sum(int(ET.parse(f).getroot().get("tests")) for f in glob.glob("core/build/test-results/iosSimulatorArm64Test/*.xml"))
+          print(f"Core tests on iOS: {total}")
+          sys.exit(0 if total else "No tests ran")
+          PY
+
+      - name: Upload the test report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: core-ios-test-report
+          path: core/build/reports/tests/
+          if-no-files-found: ignore
