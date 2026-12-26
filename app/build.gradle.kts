@@ -45,7 +45,11 @@ fun buildVersionCode(): Int {
 
 android {
     namespace = "dynoapps.exchange_rates"
-    compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdk {
+        version = release(libs.versions.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
+        }
+    }
 
     signingConfigs {
         getByName("debug") {

@@ -2,7 +2,15 @@
 
 [![Android CI](https://github.com/erdemolkun/instant-rates/actions/workflows/android.yml/badge.svg?branch=develop)](https://github.com/erdemolkun/instant-rates/actions/workflows/android.yml)
 
-Instant Rates is an android application showing instant rate values for usd,euro and ons values.
+Instant Rates is an Android app that shows live dollar, euro and gold rates from several Turkish
+sources side by side.
+
+- **Compare sources:** see their rates at a glance, and choose which ones to show.
+- **Watch the market move:** live charts have a line for each source.
+- **Set price alarms:** get a notification when a rate crosses your value while the app is open.
+- **Make it yours:** pick how often rates update, and a light or dark theme. The app is in English and Turkish.
+
+It has no ads and needs no account.
 
 **Project page:** https://erdemolkun.github.io/instant-rates/
 
