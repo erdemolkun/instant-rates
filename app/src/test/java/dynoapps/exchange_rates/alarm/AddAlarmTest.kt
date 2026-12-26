@@ -2,9 +2,9 @@ package dynoapps.exchange_rates.alarm
 
 import androidx.compose.runtime.saveable.SaverScope
 import dynoapps.exchange_rates.TestData
+import dynoapps.exchange_rates.TestData.FakeAlarmsRepository
 import dynoapps.exchange_rates.TestData.FakeSourcesRepository
 import dynoapps.exchange_rates.TestSources
-import dynoapps.exchange_rates.alarm.AlarmTestData.FakeAlarmsRepository
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.model.rates.ValueType
 import kotlinx.coroutines.CoroutineScope

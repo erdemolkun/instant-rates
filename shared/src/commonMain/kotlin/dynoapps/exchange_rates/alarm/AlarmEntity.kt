@@ -6,6 +6,7 @@ import androidx.room.PrimaryKey
 import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.model.rates.ValueType
+import kotlin.jvm.JvmField
 
 /**
  * How an [Alarm] is stored. Fields are exposed with [JvmField] so Room sees exactly the same

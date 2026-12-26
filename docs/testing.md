@@ -7,8 +7,8 @@ How the app is tested, checked against Google's
 
 | What | Where | Runs on | In CI |
 |---|---|---|---|
-| Unit tests: view models, alarms, formatting | `app/src/test` | JVM | build job |
-| Unit tests of the data layer: settings, sources, polling | `shared/src/commonTest` | JVM | build job |
+| Unit tests: view models, formatting | `app/src/test` | JVM | build job |
+| Unit tests of the data layer: settings, sources, polling, when alarms fire | `shared/src/commonTest` | JVM | build job |
 | Polling only while the app is on screen: stops on pause, keeps going through a configuration change | `ResumedPollingTrackerTest` | JVM (Robolectric) | build job |
 | Screenshot tests (Roborazzi) of every Compose screen, and every dialog open over its screen | `app/src/test/.../screenshots`, references in `app/src/test/screenshots` | JVM (Robolectric) | build job |
 | `core/` and `shared/` on iOS: the same tests as on the JVM | `core/src/commonTest`, `shared/src/commonTest` | iOS simulator | iOS workflow, on a Mac, when they or the build change |
@@ -17,6 +17,7 @@ How the app is tested, checked against Google's
 | Launch check: the debug and minified release APKs start and run 20 s without crashing or an ANR | `.github/scripts/apksim-launch.sh` | apksim | apksim job |
 | Smoke test: taps through every screen and dialog (except the notification permission one) of the debug and minified release APKs, and back; reports whether live rates showed | `.github/scripts/apksim-smoke.sh` | apksim | apksim job |
 | Compose UI behaviour tests: landing, alarms, theme dialog | `app/src/androidTest` | apksim | apksim job |
+| The alarm database on iOS, in a file | `shared/src/iosTest` | iOS simulator | iOS workflow |
 | Room tests on an in-memory database | `app/src/androidTest/.../alarm/AlarmDatabaseTest.kt` | apksim | apksim job |
 | Settings migration from SharedPreferences | `app/src/androidTest/.../settings` | apksim | apksim job |
 | End to end: screens through the menu, back, the alarm notification intent | `ScreensSmokeTest` | apksim | apksim job |

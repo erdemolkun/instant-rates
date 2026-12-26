@@ -1,19 +1,19 @@
 package dynoapps.exchange_rates.alarm
 
+import dynoapps.exchange_rates.TestData.FakeAlarmsRepository
+import dynoapps.exchange_rates.TestData.alarm
 import dynoapps.exchange_rates.TestData.avgUsd
 import dynoapps.exchange_rates.TestData.buySellUsd
 import dynoapps.exchange_rates.TestData.event
 import dynoapps.exchange_rates.TestSources
-import dynoapps.exchange_rates.alarm.AlarmTestData.FakeAlarmsRepository
-import dynoapps.exchange_rates.alarm.AlarmTestData.alarm
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.model.rates.ValueType
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AlarmCheckerTest {
@@ -24,7 +24,7 @@ class AlarmCheckerTest {
         AlarmChecker(repository, CoroutineScope(UnconfinedTestDispatcher())) { triggered += it }
 
     @Test
-    fun `fires when the rate crosses above the alarm value, and deletes the alarm`() {
+    fun firesWhenTheRateCrossesAboveTheAlarmValueAndDeletesTheAlarm() {
         val repository = FakeAlarmsRepository(listOf(alarm(1, TestSources.ALTININ, RateType.USD, 41f, isAbove = true)))
         val checker = checker(repository)
 
@@ -37,7 +37,7 @@ class AlarmCheckerTest {
     }
 
     @Test
-    fun `fires when the rate crosses below the alarm value`() {
+    fun firesWhenTheRateCrossesBelowTheAlarmValue() {
         val checker = checker(FakeAlarmsRepository(listOf(alarm(1, TestSources.ALTININ, RateType.USD, 41f, isAbove = false))))
 
         checker.check(event(TestSources.ALTININ, avgUsd(41.2f)))
@@ -47,7 +47,7 @@ class AlarmCheckerTest {
     }
 
     @Test
-    fun `needs a previous fetch from the same source to detect a crossing`() {
+    fun needsAPreviousFetchFromTheSameSourceToDetectACrossing() {
         val checker = checker(FakeAlarmsRepository(listOf(alarm(1, TestSources.ALTININ, RateType.USD, 41f, isAbove = true))))
 
         // Already above on the first fetch: no crossing seen.
@@ -60,7 +60,7 @@ class AlarmCheckerTest {
     }
 
     @Test
-    fun `ignores disabled alarms and fires nothing while alarms are switched off`() {
+    fun ignoresDisabledAlarmsAndFiresNothingWhileAlarmsAreSwitchedOff() {
         val repository = FakeAlarmsRepository(
             listOf(
                 alarm(1, TestSources.ALTININ, RateType.USD, 41f, isAbove = true, isEnabled = false),
@@ -77,7 +77,7 @@ class AlarmCheckerTest {
     }
 
     @Test
-    fun `compares buy or sell as the alarm asks, sell by default`() {
+    fun comparesBuyOrSellAsTheAlarmAsksSellByDefault() {
         val repository = FakeAlarmsRepository(
             listOf(
                 alarm(1, TestSources.YAPIKREDI, RateType.USD, 41f, isAbove = true),

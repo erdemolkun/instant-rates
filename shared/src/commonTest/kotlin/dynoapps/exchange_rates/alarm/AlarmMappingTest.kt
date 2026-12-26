@@ -3,9 +3,9 @@ package dynoapps.exchange_rates.alarm
 import dynoapps.exchange_rates.TestSources
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.model.rates.ValueType
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 /** Alarms are stored by id in unchanged Room columns; reading them back must give the same alarm. */
 class AlarmMappingTest {

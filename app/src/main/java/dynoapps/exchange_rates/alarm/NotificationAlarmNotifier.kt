@@ -17,11 +17,6 @@ import dynoapps.exchange_rates.notification.NotificationChannels
 import dynoapps.exchange_rates.util.Formatter
 import java.util.Locale
 
-/** Tells the user an alarm fired. */
-fun interface AlarmNotifier {
-    fun notify(triggered: TriggeredAlarm)
-}
-
 /**
  * [AlarmNotifier] that shows a system notification, which opens the app. Shows nothing if the
  * notification permission was denied.
