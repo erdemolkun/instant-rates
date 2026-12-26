@@ -2,9 +2,9 @@ package dynoapps.exchange_rates.alarm
 
 import androidx.lifecycle.viewModelScope
 import dynoapps.exchange_rates.TestData
+import dynoapps.exchange_rates.TestData.FakeAlarmsRepository
+import dynoapps.exchange_rates.TestData.alarm
 import dynoapps.exchange_rates.TestSources
-import dynoapps.exchange_rates.alarm.AlarmTestData.FakeAlarmsRepository
-import dynoapps.exchange_rates.alarm.AlarmTestData.alarm
 import dynoapps.exchange_rates.data.CurrencySource
 import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.data.SourcesRepository

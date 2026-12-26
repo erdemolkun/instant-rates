@@ -4,7 +4,6 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.ksp)
     alias(libs.plugins.baselineprofile)
     alias(libs.plugins.roborazzi)
 }
@@ -272,9 +271,6 @@ dependencies {
     implementation(libs.vico.compose.m3)
 
     implementation(libs.androidx.datastore.preferences)
-
-    implementation(libs.androidx.room.runtime)
-    ksp(libs.androidx.room.compiler)
 
     implementation(libs.koin.android)
     implementation(libs.koin.compose.viewmodel)

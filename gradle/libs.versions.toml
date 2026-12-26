@@ -29,6 +29,8 @@ espresso = "3.7.0"
 nimbusJoseJwt = "10.11.1"
 profileinstaller = "1.4.1"
 room = "2.8.5"
+# The version that this Room is built with.
+sqlite = "2.6.2"
 
 leakcanary = "2.14"
 okhttp = "5.5.1"
@@ -63,6 +65,7 @@ androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstall
 androidx-benchmark-macro-junit4 = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "benchmark" }
 androidx-test-uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "uiautomator" }
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
+androidx-sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }

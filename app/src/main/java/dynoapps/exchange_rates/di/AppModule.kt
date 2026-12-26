@@ -6,6 +6,7 @@ import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
+import androidx.room.Room
 import dynoapps.exchange_rates.AppDatabase
 import dynoapps.exchange_rates.BuildConfig
 import dynoapps.exchange_rates.R
@@ -48,7 +49,7 @@ val appModule = module {
     // Main.immediate: started on the main thread, work runs right away until it first suspends.
     single<CoroutineScope>(ApplicationScope) { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) }
 
-    single<AppDatabase> { AppDatabase.getInstance(androidContext()) }
+    single<AppDatabase> { Room.databaseBuilder(androidContext(), AppDatabase::class.java, "alarms").build() }
 
     factory<AlarmDao> { get<AppDatabase>().alarm() }
 

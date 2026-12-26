@@ -6,11 +6,11 @@ live USD, EUR, EUR/USD and gold (ONS) rates from Turkish sources, with charts an
 ## Layout
 
 - `app/`: the Android app, Kotlin, Jetpack Compose, Navigation 3 (routes in
-  `navigation/Routes.kt`), Koin (modules in `di/`), Room for alarms and DataStore for settings.
+  `navigation/Routes.kt`), Koin (modules in `di/`).
 - `core/`: multiplatform Kotlin (JVM and iOS) shared by the app and the server, with nothing that is
   only in Java: models, the rates server's API and client (`api/`), alarms logic. No iOS app uses it yet.
-- `shared/`: the app's data layer, multiplatform Kotlin for Android and iOS: settings, the list of sources
-  and polling. What only Android has is passed in by the app's Koin modules. Alarms are still in `app/`.
+- `shared/`: the app's data layer, multiplatform Kotlin for Android and iOS: settings (DataStore), the
+  list of sources, polling, and alarms (Room). What only Android has is passed in by the app's Koin modules.
 - `testing/`: test doubles and data for the tests of `app/` and `shared/`.
 - `server/`: the rates server (Kotlin, JVM). It fetches the sources' sites; the app only talks to
   this server. Only the server knows the sources (`SourceCatalog.kt`): never hard-code one in the app,
@@ -19,6 +19,8 @@ live USD, EUR, EUR/USD and gold (ONS) rates from Turkish sources, with charts an
   dependencies. It has the app's rates, chart, sources, interval and theme, but no alarms. Its
   texts and theme colours are copies of the app's: change both. It gets the sources from the server. See `docs/web.md`.
 - `baselineprofile/`: startup benchmark and baseline profile generation.
+- `assets/`: pictures for the README and the Play listing (`playstore/`), and their sources (`art/`). Nothing
+  in it ships in the app.
 - `docs/`: `testing.md` (what is tested where, how to run it), `server.md`; `docs/plans/` holds
   past design plans, kept as history.
 
