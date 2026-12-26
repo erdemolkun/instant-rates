@@ -1,6 +1,5 @@
 package dynoapps.exchange_rates.data
 
-import android.app.Application
 import dynoapps.exchange_rates.TestData.FakeSettingsRepository
 import dynoapps.exchange_rates.TestSources
 import dynoapps.exchange_rates.api.SourceColors
@@ -8,6 +7,10 @@ import dynoapps.exchange_rates.api.SourceInfo
 import dynoapps.exchange_rates.api.SourcesResponse
 import dynoapps.exchange_rates.data.DefaultSourcesRepository.Companion.UPDATE_EVERY
 import dynoapps.exchange_rates.model.rates.RateType
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -15,18 +18,9 @@ import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 /** The app has no sources of its own: it lists what the server does, and remembers the last list. */
 @OptIn(ExperimentalCoroutinesApi::class)
-@RunWith(RobolectricTestRunner::class)
-@Config(application = Application::class, sdk = [36])
 class DefaultSourcesRepositoryTest {
 
     private val altinIn = SourceInfo(
@@ -52,7 +46,7 @@ class DefaultSourcesRepositoryTest {
         val repository = repository()
         advanceTimeBy(60_000)
         assertEquals(emptyList<String>(), repository.names())
-        assertEquals("off screen, nothing is fetched", 0, requests)
+        assertEquals(0, requests, "off screen, nothing is fetched")
 
         repository.setUpdating(true)
         runCurrent()
@@ -60,12 +54,13 @@ class DefaultSourcesRepositoryTest {
         val (first, second) = repository.sources.value
         assertEquals(TestSources.ALTININ, first.type)
         assertEquals("ALTININ", first.type.name)
-        assertEquals("rate types this version doesn't know are skipped", listOf(RateType.USD), first.supportedRates)
+        assertEquals(listOf(RateType.USD), first.supportedRates, "rate types this version doesn't know are skipped")
         assertEquals(SourceColor(0xFFD4AF37.toInt(), 0xFFD4AF38.toInt()), first.color)
+        assertEquals(SourceColor(0xFF3F51B5.toInt(), 0xFF888888.toInt()), second.color, "grey stands in for what isn't a colour")
         assertEquals(listOf(true, false), listOf(first.isEnabled, second.isEnabled))
         assertEquals(listOf(true, false), listOf(first.isAverage, second.isAverage))
-        assertEquals("only web sites are kept", listOf("https://altin.example/", null), listOf(first.website, second.website))
-        assertEquals("average sources take one chart line", listOf(0, 1), listOf(first.chartIndex, second.chartIndex))
+        assertEquals(listOf("https://altin.example/", null), listOf(first.website, second.website), "only web sites are kept")
+        assertEquals(listOf(0, 1), listOf(first.chartIndex, second.chartIndex), "average sources take one chart line")
     }
 
     @Test

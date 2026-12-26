@@ -1,11 +1,11 @@
 package dynoapps.exchange_rates.alarm
 
-import dynoapps.exchange_rates.TestData.FakeAlarmsRepository
-import dynoapps.exchange_rates.TestData.alarm
 import dynoapps.exchange_rates.TestData.avgUsd
 import dynoapps.exchange_rates.TestData.buySellUsd
 import dynoapps.exchange_rates.TestData.event
 import dynoapps.exchange_rates.TestSources
+import dynoapps.exchange_rates.alarm.AlarmTestData.FakeAlarmsRepository
+import dynoapps.exchange_rates.alarm.AlarmTestData.alarm
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.model.rates.ValueType
 import kotlinx.coroutines.CoroutineScope

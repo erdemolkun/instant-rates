@@ -3,8 +3,8 @@ package dynoapps.exchange_rates.data
 import dynoapps.exchange_rates.TestData
 import dynoapps.exchange_rates.TestSources
 import dynoapps.exchange_rates.data.DefaultSourcesRepository.Companion.applySavedSelection
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 /** The source selection is saved as ids such as "1;5;". */
 class SavedSourceSelectionTest {

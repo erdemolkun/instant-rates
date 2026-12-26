@@ -9,6 +9,9 @@ live USD, EUR, EUR/USD and gold (ONS) rates from Turkish sources, with charts an
   `navigation/Routes.kt`), Koin (modules in `di/`), Room for alarms and DataStore for settings.
 - `core/`: multiplatform Kotlin (JVM and iOS) shared by the app and the server, with nothing that is
   only in Java: models, the rates server's API and client (`api/`), alarms logic. No iOS app uses it yet.
+- `shared/`: the app's data layer, multiplatform Kotlin for Android and iOS: settings, the list of sources
+  and polling. What only Android has is passed in by the app's Koin modules. Alarms are still in `app/`.
+- `testing/`: test doubles and data for the tests of `app/` and `shared/`.
 - `server/`: the rates server (Kotlin, JVM). It fetches the sources' sites; the app only talks to
   this server. Only the server knows the sources (`SourceCatalog.kt`): never hard-code one in the app,
   `core/` or `web/`; clients get them from `/v1/sources`. See `docs/server.md`.
@@ -31,6 +34,7 @@ Use Java 21; Robolectric needs it for the unit tests.
 ./gradlew assembleRelease                       # minified APK
 ./gradlew testDebugUnitTest                     # unit tests
 ./gradlew verifyRoborazziDebug                  # unit tests + screenshot comparison
+./gradlew :shared:testAndroidHostTest           # the data layer
 ./gradlew :core:jvmTest :server:test            # core and the server
 (cd web && node --test)                         # website
 ./gradlew lintDebug                             # lint, as CI runs it
@@ -39,8 +43,9 @@ Use Java 21; Robolectric needs it for the unit tests.
 
 CI (`.github/workflows/android.yml`) runs the unit, screenshot, core and server tests, lint and the
 release builds, and an `apksim` job that launches both APKs, runs `.github/scripts/apksim-smoke.sh`
-and runs the device tests (`app/src/androidTest`) without an emulator. `ios.yml` runs `core/`'s tests on
-iOS, on a Mac; elsewhere, `./gradlew :core:compileKotlinIosArm64` shows whether it compiles. Make sure a change builds
+and runs the device tests (`app/src/androidTest`) without an emulator. `ios.yml` runs the tests of
+`core/` and `shared/` on iOS, on a Mac; elsewhere, `./gradlew :shared:compileKotlinIosArm64` shows whether
+they compile. Make sure a change builds
 and its tests pass before calling it done.
 
 ### Screenshots
@@ -70,7 +75,7 @@ computer); otherwise it uses the Cloud Run server. Release builds only allow `ht
 ## Code conventions
 
 - Follow the existing style (`code_style.xml`), and match the surrounding code.
-- Tests use fakes, not a mocking library: see `app/src/test/.../TestData.kt`. Repositories and
+- Tests use fakes, not a mocking library: see `TestData.kt` in `testing/`. Repositories and
   settings are interfaces bound in the Koin modules.
 - Behaviour that depends on the app being paused or left belongs in Robolectric tests; apksim
   doesn't pause the app on Home.

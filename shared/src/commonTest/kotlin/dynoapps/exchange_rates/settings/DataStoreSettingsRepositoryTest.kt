@@ -4,50 +4,43 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
-import java.io.File
+import kotlin.random.Random
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
-import org.junit.After
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Rule
-import org.junit.Test
-import org.junit.rules.TemporaryFolder
+import okio.FileSystem
+import okio.SYSTEM
 
+/** Saves to a real file, on every platform. */
 class DataStoreSettingsRepositoryTest {
 
-    @get:Rule
-    val folder = TemporaryFolder()
-
-    private lateinit var file: File
+    private val folder = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "settings-test-${Random.nextLong()}"
     private var dataStoreJob: Job? = null
 
     /** Where the repository launches its writes, so tests can wait for them. */
     private val writes = CoroutineScope(Dispatchers.Unconfined + Job())
 
-    @Before
-    fun setUp() {
-        file = File(folder.root, "settings.preferences_pb")
-    }
-
-    @After
+    @AfterTest
     fun tearDown() = runBlocking {
         writes.coroutineContext.job.cancelAndJoin()
         dataStoreJob?.cancelAndJoin()
-        Unit
+        FileSystem.SYSTEM.deleteRecursively(folder)
     }
 
-    /** A DataStore on [file]. Only one may be open per file, so this closes the previous one. */
+    /** A DataStore on a file in [folder]. Only one may be open per file, so this closes the previous one. */
     private fun openDataStore(): DataStore<Preferences> = runBlocking {
         dataStoreJob?.cancelAndJoin()
         val job = Job().also { dataStoreJob = it }
-        PreferenceDataStoreFactory.create(scope = CoroutineScope(Dispatchers.IO + job), produceFile = { file })
+        PreferenceDataStoreFactory.createWithPath(scope = CoroutineScope(Dispatchers.IO + job)) { folder / "settings.preferences_pb" }
     }
 
     /** A repository on [dataStore], once its saved values have loaded. */

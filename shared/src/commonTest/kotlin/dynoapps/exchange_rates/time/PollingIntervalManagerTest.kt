@@ -1,10 +1,10 @@
 package dynoapps.exchange_rates.time
 
 import dynoapps.exchange_rates.TestData.FakeSettingsRepository
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import org.junit.Assert.assertEquals
-import org.junit.Test
 
 class PollingIntervalManagerTest {
 

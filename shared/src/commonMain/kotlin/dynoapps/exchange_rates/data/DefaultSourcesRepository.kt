@@ -1,10 +1,6 @@
 package dynoapps.exchange_rates.data
 
-import android.graphics.Color
-import android.os.SystemClock
 import co.touchlab.kermit.Logger
-import dynoapps.exchange_rates.BuildConfig
-import dynoapps.exchange_rates.api.RatesServerClient
 import dynoapps.exchange_rates.api.SourcesResponse
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.settings.SettingsRepository
@@ -22,20 +18,15 @@ import kotlinx.io.IOException
 /**
  * [SourcesRepository] with the rates server's list. The last list is saved in [settings] with the
  * user's selection, so the app starts with it and also works when the server can't be reached.
- * [fetch] gets the list, and [clock] gives the milliseconds since some fixed time.
+ * [fetch] gets the list. [clock] gives the milliseconds since some fixed time, and has to keep
+ * counting while the phone sleeps, or an old list would look recent afterwards.
  */
-class DefaultSourcesRepository internal constructor(
+class DefaultSourcesRepository(
     private val settings: SettingsRepository,
     private val scope: CoroutineScope,
     private val fetch: suspend () -> SourcesResponse,
     private val clock: () -> Long,
 ) : SourcesRepository {
-
-    constructor(
-        settings: SettingsRepository,
-        scope: CoroutineScope,
-        server: RatesServerClient,
-    ) : this(settings, scope, { server.sources(BuildConfig.RATES_SERVER_URL) }, SystemClock::elapsedRealtime)
 
     private val _sources = MutableStateFlow(savedSources())
     override val sources: StateFlow<List<CurrencySource>> = _sources.asStateFlow()
@@ -147,11 +138,13 @@ class DefaultSourcesRepository internal constructor(
             }
         }
 
-        private fun parseColor(color: String): Int = try {
-            Color.parseColor(color)
-        } catch (_: IllegalArgumentException) {
-            Color.GRAY
-        }
+        /** The opaque ARGB value of a colour such as "#D4AF37"; grey if it isn't one. */
+        private fun parseColor(color: String): Int =
+            if (HEX_COLOR.matches(color)) color.drop(1).toInt(16) or OPAQUE else GRAY
+
+        private val HEX_COLOR = Regex("#[0-9a-fA-F]{6}")
+        private const val OPAQUE = 0xFF shl 24
+        private const val GRAY = OPAQUE or 0x888888
 
         /** [sources] with exactly the [saved] ones enabled, such as "1;5;". */
         fun applySavedSelection(sources: List<CurrencySource>, saved: String?): List<CurrencySource> {

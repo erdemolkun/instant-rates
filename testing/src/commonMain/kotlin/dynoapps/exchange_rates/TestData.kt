@@ -1,7 +1,5 @@
 package dynoapps.exchange_rates
 
-import dynoapps.exchange_rates.alarm.Alarm
-import dynoapps.exchange_rates.alarm.AlarmsRepository
 import dynoapps.exchange_rates.data.CurrencySource
 import dynoapps.exchange_rates.data.RatesRepository
 import dynoapps.exchange_rates.data.SourceColor
@@ -12,14 +10,13 @@ import dynoapps.exchange_rates.model.rates.AvgRate
 import dynoapps.exchange_rates.model.rates.BuySellRate
 import dynoapps.exchange_rates.model.rates.Rate
 import dynoapps.exchange_rates.model.rates.RateType
-import dynoapps.exchange_rates.model.rates.ValueType
 import dynoapps.exchange_rates.settings.SettingsRepository
 import dynoapps.exchange_rates.settings.ThemeMode
 import dynoapps.exchange_rates.time.PollingIntervals
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 
-/** Test doubles and data shared by the JVM unit tests. */
+/** Test doubles and data for the tests of the app and the shared code. */
 object TestData {
 
     /** Altın.in: an average source for USD, EUR, EUR/USD and ounce gold. */
@@ -42,16 +39,6 @@ object TestData {
 
     fun event(source: SourceType, vararg rates: Rate, time: Long = 0L) = RatesEvent(rates.toList(), source, time)
 
-    fun alarm(
-        id: Long,
-        source: SourceType,
-        rateType: RateType,
-        value: Float,
-        isAbove: Boolean,
-        isEnabled: Boolean = true,
-        valueType: ValueType? = null,
-    ) = Alarm(id, value, isAbove, source, rateType, valueType, isEnabled)
-
     class FakeSourcesRepository(initial: List<CurrencySource>) : SourcesRepository {
         override val sources = MutableStateFlow(initial)
         override val loadFailed = MutableStateFlow(false)
@@ -62,28 +49,6 @@ object TestData {
 
         override fun setEnabled(types: Set<SourceType>) {
             sources.value = sources.value.map { it.copy(isEnabled = it.type in types) }
-        }
-    }
-
-    /** In-memory [AlarmsRepository]: writes change [alarms] as the database would. */
-    class FakeAlarmsRepository(initial: List<Alarm>) : AlarmsRepository {
-        override val alarms = MutableStateFlow(initial)
-        override val alarmsEnabled = MutableStateFlow(true)
-        private var nextId = 100L
-
-        override suspend fun add(alarm: Alarm): Alarm =
-            alarm.copy(id = nextId++).also { alarms.value = alarms.value + it }
-
-        override suspend fun delete(id: Long) {
-            alarms.value = alarms.value.filterNot { it.id == id }
-        }
-
-        override suspend fun setEnabled(id: Long, enabled: Boolean) {
-            alarms.value = alarms.value.map { if (it.id == id) it.copy(isEnabled = enabled) else it }
-        }
-
-        override fun setAlarmsEnabled(enabled: Boolean) {
-            alarmsEnabled.value = enabled
         }
     }
 

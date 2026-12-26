@@ -1,12 +1,11 @@
 package dynoapps.exchange_rates.data
 
-import androidx.annotation.ColorInt
 import androidx.compose.runtime.Immutable
 import dynoapps.exchange_rates.model.rates.RateType
 
-/** A source's colour in the light and dark themes: look it up with `RatesTheme.color`. */
+/** A source's colour in the light and dark themes, as ARGB: look it up with `RatesTheme.color`. */
 @Immutable
-data class SourceColor(@ColorInt val light: Int, @ColorInt val dark: Int)
+data class SourceColor(val light: Int, val dark: Int)
 
 /** A rate source and whether the user enabled it. Immutable: changes go through [SourcesRepository]. */
 data class CurrencySource(

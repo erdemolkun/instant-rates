@@ -21,7 +21,7 @@ class IntervalLabelTest {
         val intervals = PollingIntervalManager(
             FakeSettingsRepository(),
             CoroutineScope(Dispatchers.Unconfined),
-            ApplicationProvider.getApplicationContext<Application>(),
+            label = { it.intervalLabel(ApplicationProvider.getApplicationContext<Application>().resources) },
         )
         assertEquals(LABELS, intervals.options)
     }

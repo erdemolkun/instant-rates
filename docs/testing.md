@@ -7,10 +7,11 @@ How the app is tested, checked against Google's
 
 | What | Where | Runs on | In CI |
 |---|---|---|---|
-| Unit tests: view models, repositories, converters, polling, settings, formatting | `app/src/test` | JVM | build job |
+| Unit tests: view models, alarms, formatting | `app/src/test` | JVM | build job |
+| Unit tests of the data layer: settings, sources, polling | `shared/src/commonTest` | JVM | build job |
 | Polling only while the app is on screen: stops on pause, keeps going through a configuration change | `ResumedPollingTrackerTest` | JVM (Robolectric) | build job |
 | Screenshot tests (Roborazzi) of every Compose screen, and every dialog open over its screen | `app/src/test/.../screenshots`, references in `app/src/test/screenshots` | JVM (Robolectric) | build job |
-| `core/` on iOS: the same tests as on the JVM | `core/src/commonTest` | iOS simulator | iOS workflow, on a Mac, when `core/` or the build changes |
+| `core/` and `shared/` on iOS: the same tests as on the JVM | `core/src/commonTest`, `shared/src/commonTest` | iOS simulator | iOS workflow, on a Mac, when they or the build change |
 | Website: rates, formatting, chart axis, polling, settings and texts | `web/test`; serving it in `server/.../WebsiteTest.kt` | Node, JVM | build job |
 | Unit test coverage (JaCoCo, built into AGP) | `createDebugUnitTestCoverageReport` | JVM | build job, summary in the job page |
 | Launch check: the debug and minified release APKs start and run 20 s without crashing or an ANR | `.github/scripts/apksim-launch.sh` | apksim | apksim job |
@@ -23,7 +24,7 @@ How the app is tested, checked against Google's
 | Startup benchmark and baseline profile | `baselineprofile/` | emulator | on request (the **Baseline profile** workflow, or the `baseline-profile` label) |
 
 Frameworks: JUnit 4, kotlinx-coroutines-test, Robolectric, Roborazzi, the Compose testing APIs and
-AndroidX Test. There is no mocking library: tests use fakes (`app/src/test/.../TestData.kt`) for
+AndroidX Test. There is no mocking library: tests use fakes (`TestData.kt` in `testing/`) for
 the repositories and settings, which are all interfaces bound in the Koin
 modules (`di/`). Koin only looks a dependency up when it is needed, so `AppModulesTest` creates every
 definition to catch a missing one before a screen does. Device tests get the real graph from

@@ -1,6 +1,5 @@
 package dynoapps.exchange_rates.time
 
-import android.content.Context
 import dynoapps.exchange_rates.settings.SettingsRepository
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -15,20 +14,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /**
- * The polling interval the user picked, saved in [settings]. The app only polls while it is on
+ * The polling interval the user picked, saved in [settings], with [label] to name each choice. The app only polls while it is on
  * screen.
  */
-class PollingIntervalManager internal constructor(
+class PollingIntervalManager(
     private val settings: SettingsRepository,
     scope: CoroutineScope,
     label: (Duration) -> String,
 ) : PollingIntervals {
-
-    constructor(
-        settings: SettingsRepository,
-        scope: CoroutineScope,
-        context: Context,
-    ) : this(settings, scope, { it.intervalLabel(context.resources) })
 
     /** The index in [intervals] the user picked, or -1 if they never picked one. */
     private var userIndex: Int = savedIndex()
