@@ -162,7 +162,13 @@ fun LandingScreen(
                     ) {
                         AssistChip(
                             onClick = onIntervalClick,
-                            label = { Text(stringResource(Res.string.interval_hint, intervalSelection)) },
+                            label = {
+                                // In the interval's place, so that nothing moves when the new rates arrive.
+                                Text(
+                                    if (rows.areSaved()) stringResource(Res.string.saved_rates_hint)
+                                    else stringResource(Res.string.interval_hint, intervalSelection),
+                                )
+                            },
                             leadingIcon = {
                                 Icon(
                                     painterResource(Res.drawable.ic_interval),
@@ -215,6 +221,12 @@ fun LandingScreen(
             StatusBarProtection()
         }
     }
+}
+
+/** Whether every rate shown is from the last time the app was open. */
+private fun List<RateRowState>.areSaved(): Boolean {
+    val shown = flatMap { it.cards }.filter { it.value.isNotEmpty() }
+    return shown.isNotEmpty() && shown.all { it.isSaved }
 }
 
 /** The chart of [rateType] under its title, as tall as the window. */
@@ -454,7 +466,8 @@ fun RateCard(card: RateCardState, onClick: () -> Unit, onLongClick: () -> Unit, 
         Text(card.title, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelLarge)
         Text(
             text = card.value,
-            color = MaterialTheme.colorScheme.primary,
+            // Without the colour of live rates until there is one.
+            color = if (card.isSaved) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
             style = MaterialTheme.typography.titleLargeEmphasized.tabularNumbers,
             modifier = Modifier.graphicsLayer { alpha = valueAlpha.value },
         )

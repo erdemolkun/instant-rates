@@ -66,6 +66,13 @@ class DataStoreSettingsRepositoryTest {
     }
 
     @Test
+    fun theLastRates_areSaved() {
+        repository().setLastRates("{}")
+        awaitWrites()
+        assertEquals("{}", repository().lastRates.value)
+    }
+
+    @Test
     fun aSetterCalledBeforeLoading_winsOverTheSavedValue() {
         repository().setThemeMode(ThemeMode.DARK)
         awaitWrites()

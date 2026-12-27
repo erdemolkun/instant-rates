@@ -86,11 +86,13 @@ class AlarmDatabaseTest {
         override suspend fun awaitLoaded() = Unit
         override val sources = MutableStateFlow<String?>(null)
         override val sourceList = MutableStateFlow<String?>(null)
+        override val lastRates = MutableStateFlow<String?>(null)
         override val pollingIntervalMillis = MutableStateFlow<Long?>(null)
         override val alarmsEnabled = MutableStateFlow(true)
         override val themeMode = MutableStateFlow(ThemeMode.SYSTEM)
         override fun setSources(sources: String) = Unit
         override fun setSourceList(json: String) = Unit
+        override fun setLastRates(json: String) = Unit
         override fun setPollingIntervalMillis(millis: Long) = Unit
         override fun setAlarmsEnabled(enabled: Boolean) = Unit
         override fun setThemeMode(mode: ThemeMode) = Unit

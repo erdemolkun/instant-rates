@@ -25,6 +25,8 @@ data class RateCardState(
     val title: String,
     /** The formatted value, or empty before the source's first result. */
     val value: String,
+    /** Whether [value] is from the last time the app was open, because the source hasn't answered yet. */
+    val isSaved: Boolean = false,
 )
 
 /** One row on the main screen. No cards means no enabled source provides [rateType]. */
@@ -63,7 +65,7 @@ class LandingViewModel(
 
     val uiState: StateFlow<LandingUiState> = combine(
         sourcesRepository.sources,
-        ratesRepository.latestRates,
+        combine(ratesRepository.latestRates, ratesRepository.savedRates, ::ShownRates),
         intervals.selection,
         intervals.selectedIndex,
         sourcesRepository.loadFailed,
@@ -73,7 +75,7 @@ class LandingViewModel(
         SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
         toUiState(
             sourcesRepository.sources.value,
-            ratesRepository.latestRates.value,
+            ShownRates(ratesRepository.latestRates.value, ratesRepository.savedRates.value),
             intervals.selection.value,
             intervals.selectedIndex.value,
             sourcesRepository.loadFailed.value,
@@ -97,7 +99,7 @@ class LandingViewModel(
 
     private fun toUiState(
         sources: List<CurrencySource>,
-        latestRates: Map<SourceType, RatesEvent>,
+        rates: ShownRates,
         intervalSelection: String,
         selectedIntervalIndex: Int,
         loadFailed: Boolean,
@@ -107,19 +109,19 @@ class LandingViewModel(
             loadFailed -> SourcesStatus.FAILED
             else -> SourcesStatus.LOADING
         },
-        rows = buildRows(sources, latestRates),
+        rows = buildRows(sources, rates),
         intervalSelection = intervalSelection,
         sources = sources,
         selectedIntervalIndex = selectedIntervalIndex,
     )
 
-    private fun buildRows(sources: List<CurrencySource>, latestRates: Map<SourceType, RatesEvent>): List<RateRowState> =
+    private fun buildRows(sources: List<CurrencySource>, rates: ShownRates): List<RateRowState> =
         ROWS.map { rateType ->
             val cards = sources
                 .filter { it.isEnabled && it.isRateSupported(rateType) }
                 .flatMap { source ->
                     val valueTypes = if (source.isAverage) listOf(ValueType.AVG) else listOf(ValueType.BUY, ValueType.SELL)
-                    valueTypes.map { valueType -> card(source, valueType, rateType, latestRates) }
+                    valueTypes.map { valueType -> card(source, valueType, rateType, rates) }
                 }
             RateRowState(rateType, cards)
         }
@@ -128,9 +130,10 @@ class LandingViewModel(
         source: CurrencySource,
         valueType: ValueType,
         rateType: RateType,
-        latestRates: Map<SourceType, RatesEvent>,
+        rates: ShownRates,
     ): RateCardState {
-        val rate = latestRates[source.type]?.rates.rateOf(rateType)
+        val latest = rates.latest[source.type]?.rates.rateOf(rateType)
+        val rate = latest ?: rates.saved[source.type.name].rateOf(rateType)
         return RateCardState(
             source = source.type,
             valueType = valueType,
@@ -140,8 +143,12 @@ class LandingViewModel(
                 ValueType.AVG -> source.name
             },
             value = rate?.let { formatter.format(it.value(valueType), it.type) }.orEmpty(),
+            isSaved = latest == null && rate != null,
         )
     }
+
+    /** The sources' [latest] rates, and the [saved] ones by source name, which stand in for those that are missing. */
+    private class ShownRates(val latest: Map<SourceType, RatesEvent>, val saved: Map<String, List<Rate>>)
 
     private companion object {
         /** Keeps the flows running across a configuration change. */

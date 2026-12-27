@@ -37,6 +37,9 @@ class DataStoreSettingsRepository(
     private val _sourceList = MutableStateFlow<String?>(null)
     override val sourceList: StateFlow<String?> = _sourceList.asStateFlow()
 
+    private val _lastRates = MutableStateFlow<String?>(null)
+    override val lastRates: StateFlow<String?> = _lastRates.asStateFlow()
+
     private val _pollingIntervalMillis = MutableStateFlow<Long?>(null)
     override val pollingIntervalMillis: StateFlow<Long?> = _pollingIntervalMillis.asStateFlow()
 
@@ -62,6 +65,7 @@ class DataStoreSettingsRepository(
             // A setter called before the values loaded wins over the saved value.
             _sources.compareAndSet(null, saved[SOURCES])
             _sourceList.compareAndSet(null, saved[SOURCE_LIST])
+            _lastRates.compareAndSet(null, saved[LAST_RATES])
             _pollingIntervalMillis.compareAndSet(null, saved[INTERVAL]?.takeIf { it > 0 })
             _alarmsEnabled.compareAndSet(DEFAULT_ALARMS_ENABLED, saved[ALARMS_ENABLED] ?: DEFAULT_ALARMS_ENABLED)
             _themeMode.compareAndSet(
@@ -85,6 +89,12 @@ class DataStoreSettingsRepository(
         if (json == _sourceList.value) return
         _sourceList.value = json
         save(SOURCE_LIST, json)
+    }
+
+    override fun setLastRates(json: String) {
+        if (json == _lastRates.value) return
+        _lastRates.value = json
+        save(LAST_RATES, json)
     }
 
     override fun setPollingIntervalMillis(millis: Long) {
@@ -126,5 +136,6 @@ class DataStoreSettingsRepository(
         val THEME_MODE = stringPreferencesKey("THEME_MODE")
 
         val SOURCE_LIST = stringPreferencesKey("SOURCE_LIST")
+        val LAST_RATES = stringPreferencesKey("LAST_RATES")
     }
 }

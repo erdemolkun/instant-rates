@@ -151,6 +151,8 @@ main { max-width: 1280px; margin: 0 auto; padding: 0 0 32px; }
 .card:hover { box-shadow: 0 2px 8px rgb(0 0 0 / 0.35); }
 .card .title { color: var(--card-title); font-size: 14px; font-weight: 500; }
 .card .value { color: var(--accent-text); font-size: 22px; font-weight: 500; font-variant-numeric: tabular-nums; }
+/* From the last visit, so without the colour of live rates. */
+.card .value.saved { color: var(--card-title); }
 
 .empty { margin: 0; padding: 12px 16px; }
 
