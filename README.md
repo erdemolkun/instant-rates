@@ -55,3 +55,7 @@ Download the APK from the [latest release](https://github.com/erdemolkun/instant
         <img src="https://play.google.com/intl/en_us/badges/images/generic/en_badge_web_generic.png" alt="Get it on Google Play!"/>
     </a>
 </p>
+
+# Development
+
+[From a change to a release](docs/development.md) shows how the app is built, checked and released, with a diagram.

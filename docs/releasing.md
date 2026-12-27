@@ -4,6 +4,8 @@ A release is a tag on `develop`, such as `v/0.5`, with a GitHub release holding 
 changelog. There is no release branch, because only the latest version is maintained. If an old
 version ever needs a fix that can't include newer work, branch from its tag then.
 
+[development.md](development.md) shows where releasing fits in, with a diagram.
+
 ## Steps
 
 1. In a pull request, raise `versionMinor` or `versionPatch` in `gradle.properties` if that version
