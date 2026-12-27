@@ -5,14 +5,15 @@ live USD, EUR, EUR/USD and gold (ONS) rates from Turkish sources, with charts an
 
 ## Layout
 
-- `app/`: the Android app, Kotlin, Jetpack Compose, Navigation 3 (routes in
-  `navigation/Routes.kt`), Koin (modules in `di/`).
+- `app/`: the Android app, Kotlin: the activity, notifications, App Check, and what `ui/` needs from
+  Android (`di/AppModule.kt`).
 - `core/`: multiplatform Kotlin (JVM and iOS) shared by the app and the server, with nothing that is
   only in Java: models, the rates server's API and client (`api/`), alarms logic. No iOS app uses it yet.
 - `shared/`: the app's data layer and ViewModels, multiplatform Kotlin for Android and iOS: settings (DataStore), the
-  list of sources, polling, and alarms (Room). What only Android has is passed in by the app's Koin modules.
+  list of sources, polling, and alarms (Room). What only one platform has is passed in by its Koin module.
 - `ui/`: the app's look, in Compose Multiplatform for Android and iOS: the theme, every text and icon that a
-  screen shows (`composeResources/`), and the screens. Navigation between them is in `app/`.
+  screen shows (`composeResources/`), the screens, Navigation 3 between them
+  (routes in `navigation/Routes.kt`) and the Koin modules that are the same everywhere. `RatesApp` is all of it.
 - `testing/`: test doubles and data for the tests of `app/` and `shared/`.
 - `server/`: the rates server (Kotlin, JVM). It fetches the sources' sites; the app only talks to
   this server. Only the server knows the sources (`SourceCatalog.kt`): never hard-code one in the app,

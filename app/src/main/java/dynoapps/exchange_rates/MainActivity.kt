@@ -6,31 +6,26 @@ import android.view.View
 import android.view.ViewTreeObserver
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
-import androidx.navigation3.runtime.rememberNavBackStack
 import dynoapps.exchange_rates.navigation.Alarms
-import dynoapps.exchange_rates.navigation.AppNavigation
-import dynoapps.exchange_rates.navigation.Landing
 import dynoapps.exchange_rates.settings.SettingsRepository
-import dynoapps.exchange_rates.ui.compose.RatesTheme
 import dynoapps.exchange_rates.ui.compose.applyRatesWindowTheme
 import dynoapps.exchange_rates.ui.compose.collectIsDark
 import dynoapps.exchange_rates.ui.compose.isDark
 import org.koin.android.ext.android.inject
 
 /**
- * The app's only activity. Its screens are Navigation 3 destinations (see [AppNavigation]), drawn
+ * The app's only activity. Its screens are [RatesApp]'s, drawn
  * edge-to-edge, with system bars and window background matching the user's theme choice.
  */
 class MainActivity : ComponentActivity() {
 
     private val settings: SettingsRepository by inject()
+    private val appInfo: AppInfo by inject()
 
     /** Asks for the notification permission alarms need, once the user saves an alarm. */
     private val notificationPermission = NotificationPermission(this)
@@ -46,24 +41,16 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) requestedRoute = routeFor(intent)
         setContent {
             val dark = settings.themeMode.collectIsDark()
-            val themeMode by settings.themeMode.collectAsStateWithLifecycle()
-            val backStack = rememberNavBackStack(Landing)
-            LaunchedEffect(requestedRoute) {
-                val route = requestedRoute ?: return@LaunchedEffect
-                // On top of the current screen, so back returns to it.
-                if (backStack.lastOrNull() != route) backStack.add(route)
-                requestedRoute = null
-            }
             SideEffect { applyRatesWindowTheme(dark) }
-            RatesTheme(darkTheme = dark) {
-                AppNavigation(
-                    backStack = backStack,
-                    themeMode = themeMode,
-                    onThemeSelected = settings::setThemeMode,
-                    onAlarmAdded = notificationPermission::request,
-                )
-                NotificationPermissionPrompt(notificationPermission)
-            }
+            RatesApp(
+                appInfo = appInfo,
+                settings = settings,
+                onAlarmAdded = notificationPermission::request,
+                onTurnOnNotifications = notificationPermission::openSettings,
+                requestedRoute = requestedRoute,
+                onRouteOpened = { requestedRoute = null },
+                overlay = { NotificationPermissionPrompt(notificationPermission) },
+            )
         }
     }
 

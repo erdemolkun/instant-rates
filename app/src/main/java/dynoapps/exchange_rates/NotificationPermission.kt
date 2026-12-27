@@ -53,9 +53,7 @@ class NotificationPermission(private val activity: ComponentActivity) {
     fun onPromptConfirmed() {
         when (prompt) {
             Prompt.Rationale -> launcher.launch(PERMISSION)
-            Prompt.Settings -> activity.startActivity(
-                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName),
-            )
+            Prompt.Settings -> openSettings()
             null -> Unit
         }
         prompt = null
@@ -63,6 +61,13 @@ class NotificationPermission(private val activity: ComponentActivity) {
 
     fun onPromptDismissed() {
         prompt = null
+    }
+
+    /** Opens the app's notification settings. */
+    fun openSettings() {
+        activity.startActivity(
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName),
+        )
     }
 
     private companion object {

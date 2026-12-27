@@ -55,6 +55,20 @@ class ScreensSmokeTest {
         composeRule.onNodeWithContentDescription("Menu").assertExists()
     }
 
+    /** As a rotation does; the open screens are saved and restored. */
+    @Test
+    fun theOpenScreen_isStillThereWhenTheActivityIsRecreated() {
+        openFromMenu("USD")
+
+        composeRule.activityRule.scenario.recreate()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Dollar / TL Graph").assertExists()
+
+        composeRule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithContentDescription("Menu").assertExists()
+    }
+
     @Test
     fun alarmsScreen_opens() {
         openFromMenu("Alarms")

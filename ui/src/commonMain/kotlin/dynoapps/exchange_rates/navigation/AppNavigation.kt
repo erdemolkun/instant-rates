@@ -1,7 +1,5 @@
 package dynoapps.exchange_rates.navigation
 
-import android.content.Intent
-import android.provider.Settings
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.animation.ContentTransform
@@ -18,9 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -35,14 +31,13 @@ import androidx.navigation3.ui.NavDisplay
 import co.touchlab.kermit.Logger
 import dynoapps.exchange_rates.AboutScreen
 import dynoapps.exchange_rates.AboutViewModel
-import dynoapps.exchange_rates.BuildConfig
+import dynoapps.exchange_rates.AppInfo
 import dynoapps.exchange_rates.ChartModel
 import dynoapps.exchange_rates.ChartScreen
 import dynoapps.exchange_rates.ChartViewModel
 import dynoapps.exchange_rates.LandingScreen
 import dynoapps.exchange_rates.LandingViewModel
 import dynoapps.exchange_rates.NavigationBottomSheet
-import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.RateChart
 import dynoapps.exchange_rates.ThemeDialog
 import dynoapps.exchange_rates.alarm.AddAlarmHost
@@ -63,13 +58,18 @@ import org.koin.core.parameter.parametersOf
 /**
  * The app's screens on [backStack]. Each screen gets its own ViewModels, scoped to its back stack
  * entry, and keeps its saveable state while it's on the back stack.
+ *
+ * [onAlarmAdded] is called once the user has saved an alarm, and [onTurnOnNotifications] when they want
+ * to turn the app's notifications on.
  */
 @Composable
 fun AppNavigation(
     backStack: NavBackStack<NavKey>,
+    appInfo: AppInfo,
     themeMode: ThemeMode,
     onThemeSelected: (ThemeMode) -> Unit,
     onAlarmAdded: () -> Unit,
+    onTurnOnNotifications: () -> Unit,
 ) {
     val pop: () -> Unit = { backStack.removeLastOrNull() }
     val motion = MaterialTheme.motionScheme
@@ -92,14 +92,15 @@ fun AppNavigation(
             entry<Landing> {
                 LandingRoute(
                     navigate = { route -> backStack.add(route) },
+                    appInfo = appInfo,
                     themeMode = themeMode,
                     onThemeSelected = onThemeSelected,
                     onAlarmAdded = onAlarmAdded,
                 )
             }
             entry<Chart> { route -> ChartRoute(route, onBack = pop) }
-            entry<Alarms> { AlarmsRoute(onBack = pop, onAlarmAdded = onAlarmAdded) }
-            entry<About> { AboutRoute(onBack = pop) }
+            entry<Alarms> { AlarmsRoute(onBack = pop, onAlarmAdded = onAlarmAdded, onTurnOnNotifications = onTurnOnNotifications) }
+            entry<About> { AboutRoute(appInfo, onBack = pop) }
         },
     )
 }
@@ -115,6 +116,7 @@ private fun AnimatedContentTransitionScope<*>.slide(towards: SlideDirection, mot
 @Composable
 private fun LandingRoute(
     navigate: (NavKey) -> Unit,
+    appInfo: AppInfo,
     themeMode: ThemeMode,
     onThemeSelected: (ThemeMode) -> Unit,
     onAlarmAdded: () -> Unit,
@@ -162,8 +164,8 @@ private fun LandingRoute(
     )
     if (showMenu) {
         NavigationBottomSheet(
-            appName = stringResource(R.string.app_name),
-            version = versionName,
+            appName = appInfo.name,
+            version = appInfo.version,
             onChartSelected = openChart,
             onAlarmsSelected = { if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) navigate(Alarms) },
             onThemeSelected = { showTheme = true },
@@ -236,13 +238,13 @@ private fun ChartRoute(route: Chart, onBack: () -> Unit) {
 
 /** The app's version and its sources, whose sites open in the browser. */
 @Composable
-private fun AboutRoute(onBack: () -> Unit, viewModel: AboutViewModel = koinViewModel()) {
+private fun AboutRoute(appInfo: AppInfo, onBack: () -> Unit, viewModel: AboutViewModel = koinViewModel()) {
     val sources by viewModel.sources.collectAsStateWithLifecycle()
     val browser = LocalUriHandler.current
     AboutScreen(
         sources = sources,
-        appName = stringResource(R.string.app_name),
-        version = versionName,
+        appName = appInfo.name,
+        version = appInfo.version,
         onOpenWebsite = { website ->
             // Throws when no app can open it.
             runCatching { browser.openUri(website) }.onFailure { Logger.withTag("About").e(it) { "Opening $website failed" } }
@@ -253,7 +255,12 @@ private fun AboutRoute(onBack: () -> Unit, viewModel: AboutViewModel = koinViewM
 
 /** The alarms, with the add-alarm dialog. */
 @Composable
-private fun AlarmsRoute(onBack: () -> Unit, onAlarmAdded: () -> Unit, viewModel: AlarmsViewModel = koinViewModel()) {
+private fun AlarmsRoute(
+    onBack: () -> Unit,
+    onAlarmAdded: () -> Unit,
+    onTurnOnNotifications: () -> Unit,
+    viewModel: AlarmsViewModel = koinViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var addAlarm by rememberSaveable(stateSaver = AddAlarmRequest.Saver) { mutableStateOf<AddAlarmRequest?>(null) }
     // Checked again on resume: the user may have just turned notifications on in the settings.
@@ -262,7 +269,6 @@ private fun AlarmsRoute(onBack: () -> Unit, onAlarmAdded: () -> Unit, viewModel:
         canNotify = viewModel.canNotify()
         onPauseOrDispose {}
     }
-    val context = LocalContext.current
     AlarmsScreen(
         items = state.items,
         alarmsEnabled = state.alarmsEnabled,
@@ -273,16 +279,9 @@ private fun AlarmsRoute(onBack: () -> Unit, onAlarmAdded: () -> Unit, viewModel:
         onAdd = { addAlarm = AddAlarmRequest() },
         onBack = onBack,
         notificationsOff = !canNotify && state.items.isNotEmpty(),
-        onTurnOnNotifications = {
-            context.startActivity(
-                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
-            )
-        },
+        onTurnOnNotifications = onTurnOnNotifications,
     )
     addAlarm?.let { request ->
         AddAlarmHost(request = request, onClose = { addAlarm = null }, onAdded = onAlarmAdded)
     }
 }
-
-/** Without the build type suffix, e.g. "0.4.10" for "0.4.10 Debug". */
-private val versionName = BuildConfig.VERSION_NAME.substringBefore(' ')
