@@ -32,6 +32,9 @@ request; the iOS workflow builds the app after a merge to `develop`.
 - Files put in `iosApp/iosApp` are in the app without adding them to the project.
 - The debug build has its own bundle ID, so it can be installed next to the release build.
 
+The linker warns that `libicu.icudtl_dat.o` was built for a newer iOS. That file comes with Compose and holds only
+data, so the warning should be harmless.
+
 ## What is different from Android
 
 - Rates are fetched, and alarms checked, only while the app is on screen. iOS stops an app soon after the user leaves it.

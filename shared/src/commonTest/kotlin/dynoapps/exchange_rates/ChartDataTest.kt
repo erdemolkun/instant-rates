@@ -10,7 +10,7 @@ class ChartDataTest {
 
     private val start = 1_000_000L
     private val window = 200L
-    private fun data() = ChartData(listOf(ChartData.Line("Altın.in", SourceColor(1, 1)), ChartData.Line("TCMB Sell", SourceColor(2, 2))), start)
+    private fun data() = ChartData(listOf(ChartLine("Altın.in", SourceColor(1, 1)), ChartLine("TCMB Sell", SourceColor(2, 2))), start)
     private fun ChartData.addAt(line: Int, seconds: Long, value: Float = 41f) =
         add(line, value, start + seconds * 1000, window)
 

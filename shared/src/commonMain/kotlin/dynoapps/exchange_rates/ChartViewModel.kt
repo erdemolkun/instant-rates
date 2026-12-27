@@ -74,13 +74,13 @@ class ChartViewModel(
         viewModelScope.launch { intervals.selectedIndex.collect { publish() } }
     }
 
-    private fun lines(sources: List<CurrencySource>): List<ChartData.Line> = sources.flatMap { source ->
+    private fun lines(sources: List<CurrencySource>): List<ChartLine> = sources.flatMap { source ->
         if (source.isAverage) {
-            listOf(ChartData.Line(source.name, source.color))
+            listOf(ChartLine(source.name, source.color))
         } else {
             listOf(
-                ChartData.Line("${source.name} ${labels.sell}", source.color, dashed = true),
-                ChartData.Line("${source.name} ${labels.buy}", source.color),
+                ChartLine("${source.name} ${labels.sell}", source.color, dashed = true),
+                ChartLine("${source.name} ${labels.buy}", source.color),
             )
         }
     }

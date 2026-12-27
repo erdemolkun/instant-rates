@@ -20,7 +20,7 @@ import com.github.takahirom.roborazzi.size
 import com.github.takahirom.roborazzi.uiMode
 import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartModelProducer
 import dynoapps.exchange_rates.AboutScreen
-import dynoapps.exchange_rates.ChartData
+import dynoapps.exchange_rates.ChartLine
 import dynoapps.exchange_rates.ChartPoint
 import dynoapps.exchange_rates.ChartScreen
 import dynoapps.exchange_rates.ChartSeries
@@ -296,7 +296,7 @@ private val chartState = ChartUiState(
 /** A line that wanders around [base] and rises a little; the same on every run. */
 private fun chartLine(name: String, color: SourceColor, base: Float, phase: Int, dashed: Boolean = false): ChartSeries {
     val steps = listOf(0, 1, 1, 2, 1, 3, 4, 3, 2, 3, 5, 4, 4, 6, 5, 7, 6, 6, 8, 7)
-    return ChartSeries(ChartData.Line(name, color, dashed), steps.indices.map { i ->
+    return ChartSeries(ChartLine(name, color, dashed), steps.indices.map { i ->
         ChartPoint(seconds = (i + 1) * 10L, value = base + (steps[(i + phase) % steps.size] + i / 2) * 0.005f)
     })
 }
