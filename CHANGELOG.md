@@ -3,6 +3,11 @@
 What changed for users in each version, newest first. The Release workflow
 (`docs/releasing.md`) puts a version's section in its GitHub release, so add one before releasing.
 
+## 0.7
+
+### Changed
+- Rates, buttons and switches are now blue instead of amber, in both themes and on the website.
+
 ## 0.6.8
 
 ### Changed

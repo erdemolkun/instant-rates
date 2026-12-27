@@ -6,8 +6,8 @@
   --muted: #4d616c;
   --card: #e7e8ea;
   --card-title: #40484c;
-  /* Amber is hard to read as text on light surfaces, so text uses a darker one. */
-  --accent-text: #7e5700;
+  /* The app's primary colour, a lighter one in the dark theme. */
+  --accent-text: #0b57d0;
   --surface: #e7e8ea;
   --outline: #c0c8cd;
   --error: #ba1a1a;
@@ -23,7 +23,7 @@
     --muted: #b4cad6;
     --card: #272a2c;
     --card-title: #c0c8cd;
-    --accent-text: #ffb300;
+    --accent-text: #a8c7fa;
     --surface: #272a2c;
     --outline: #40484c;
     --error: #ffb4ab;
@@ -38,7 +38,7 @@
   --muted: #b4cad6;
   --card: #272a2c;
   --card-title: #c0c8cd;
-  --accent-text: #ffb300;
+  --accent-text: #a8c7fa;
   --surface: #272a2c;
   --outline: #40484c;
   --error: #ffb4ab;

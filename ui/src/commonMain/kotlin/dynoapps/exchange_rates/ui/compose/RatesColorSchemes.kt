@@ -4,11 +4,11 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
-/** The brand's amber. It is too light for text on light surfaces, so it is a container colour there. */
-private val Amber = Color(0xFFFFB300)
+/** The brand's blue. It is too dark for text on dark surfaces, and there it is a container colour only. */
+private val Blue = Color(0xFF1F6FEB)
 
 /*
- * The colours are tones of four palettes: amber (primary), blue-grey (secondary and, almost
+ * The colours are tones of four palettes: blue (primary), blue-grey (secondary and, almost
  * without colour, the surfaces), green (tertiary) and red (error). Every role is set, because
  * Material fills in the ones left out from its own purple theme.
  *
@@ -17,15 +17,15 @@ private val Amber = Color(0xFFFFB300)
  */
 
 val LightColors = lightColorScheme(
-    primary = Color(0xFF7E5700),
+    primary = Color(0xFF0B57D0),
     onPrimary = Color.White,
-    primaryContainer = Amber,
-    onPrimaryContainer = Color(0xFF281900),
-    primaryFixed = Color(0xFFFFDEAC),
-    primaryFixedDim = Color(0xFFFFBA38),
-    onPrimaryFixed = Color(0xFF281900),
-    onPrimaryFixedVariant = Color(0xFF604100),
-    inversePrimary = Amber,
+    primaryContainer = Blue,
+    onPrimaryContainer = Color.White,
+    primaryFixed = Color(0xFFD8E2FF),
+    primaryFixedDim = Color(0xFFA8C7FA),
+    onPrimaryFixed = Color(0xFF001A41),
+    onPrimaryFixedVariant = Color(0xFF0842A0),
+    inversePrimary = Color(0xFFA8C7FA),
     secondary = Color(0xFF4D616C),
     onSecondary = Color.White,
     secondaryContainer = Color(0xFFD0E6F2),
@@ -66,16 +66,16 @@ val LightColors = lightColorScheme(
 )
 
 val DarkColors = darkColorScheme(
-    primary = Amber,
-    onPrimary = Color(0xFF432C00),
-    // Amber here too, rather than a dark tone, so the add button looks the same in both themes.
-    primaryContainer = Amber,
-    onPrimaryContainer = Color(0xFF281900),
-    primaryFixed = Color(0xFFFFDEAC),
-    primaryFixedDim = Color(0xFFFFBA38),
-    onPrimaryFixed = Color(0xFF281900),
-    onPrimaryFixedVariant = Color(0xFF604100),
-    inversePrimary = Color(0xFF7E5700),
+    primary = Color(0xFFA8C7FA),
+    onPrimary = Color(0xFF062E6F),
+    // The same blue as in the light theme, rather than a dark tone, so the add button looks the same in both themes.
+    primaryContainer = Blue,
+    onPrimaryContainer = Color.White,
+    primaryFixed = Color(0xFFD8E2FF),
+    primaryFixedDim = Color(0xFFA8C7FA),
+    onPrimaryFixed = Color(0xFF001A41),
+    onPrimaryFixedVariant = Color(0xFF0842A0),
+    inversePrimary = Color(0xFF0B57D0),
     secondary = Color(0xFFB4CAD6),
     onSecondary = Color(0xFF1F333C),
     secondaryContainer = Color(0xFF354A53),
