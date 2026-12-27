@@ -1,6 +1,7 @@
 package dynoapps.exchange_rates
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,6 +33,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.ui.compose.BackButton
 import dynoapps.exchange_rates.ui.compose.BarAction
 import dynoapps.exchange_rates.ui.compose.RatesTheme
@@ -102,32 +104,52 @@ fun ChartScreen(
                     end = padding.calculateEndPadding(layoutDirection),
                 ),
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(bottom = padding.calculateBottomPadding())
-                    .padding(16.dp),
-            ) {
-                Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainer) {
-                    chart(
-                        Modifier
-                            .fillMaxWidth()
-                            .height(chartHeight(LocalWindowInfo.current.containerDpSize))
-                            .padding(16.dp)
-                            .testTag(ChartScreenTags.CHART),
-                    )
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                val bottomInset = padding.calculateBottomPadding()
+                // Measured outside the scroll, inside which the height has no limit. Less the margins.
+                val room = maxHeight - bottomInset - 32.dp
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(bottom = bottomInset)
+                        .padding(16.dp),
+                ) {
+                    Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainer) {
+                        chart(
+                            Modifier
+                                .fillMaxWidth()
+                                .height(chartHeight(LocalWindowInfo.current.containerDpSize, room))
+                                .padding(16.dp)
+                                .testTag(ChartScreenTags.CHART),
+                        )
+                    }
                 }
             }
         }
     }
 }
 
-/** The chart's height in a [window] this size: lower on small phones, and on them in landscape. */
-internal fun chartHeight(window: DpSize): Dp {
+/** The title of [rateType]'s chart. */
+@Composable
+internal fun chartTitle(rateType: RateType): String = stringResource(
+    when (rateType) {
+        RateType.EUR -> Res.string.euro_tl_graph
+        RateType.EUR_USD -> Res.string.euro_usd_graph
+        RateType.ONS -> Res.string.ons_dollar_grapsh
+        RateType.USD, RateType.ONS_TRY -> Res.string.dollar_tl_graph
+    },
+)
+
+/**
+ * The chart's height in a [window] this size: lower on small phones, and on them in landscape. On
+ * tablets it fills the [room] there is below the top bar.
+ */
+internal fun chartHeight(window: DpSize, room: Dp): Dp {
     val shortSide = minOf(window.width, window.height)
     val isLandscape = window.width > window.height
     return when {
+        shortSide >= 600.dp -> maxOf(480.dp, room)
         shortSide >= 400.dp -> 480.dp
         shortSide >= 360.dp -> if (isLandscape) 240.dp else 420.dp
         shortSide >= 320.dp -> if (isLandscape) 216.dp else 288.dp

@@ -7,12 +7,20 @@ import kotlin.test.assertEquals
 
 class ChartHeightTest {
 
-    private fun height(width: Int, height: Int) = chartHeight(DpSize(width.dp, height.dp)).value.toInt()
+    private fun height(width: Int, height: Int, room: Int = 200) =
+        chartHeight(DpSize(width.dp, height.dp), room.dp).value.toInt()
 
     @Test
-    fun largePhonesAndTablets_haveTheSameHeightBothWays() {
-        assertEquals(480, height(400, 800))
+    fun largePhones_haveTheSameHeightBothWays() {
+        assertEquals(480, height(400, 800, room = 600))
         assertEquals(480, height(800, 400))
+    }
+
+    @Test
+    fun tablets_fillTheRoomThereIs_butAreNeverLowerThanPhones() {
+        assertEquals(560, height(1280, 800, room = 560))
+        assertEquals(1000, height(800, 1280, room = 1000))
+        assertEquals(480, height(960, 600, room = 400))
     }
 
     @Test

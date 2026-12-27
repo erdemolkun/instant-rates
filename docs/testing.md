@@ -105,7 +105,7 @@ HTML report is in `reports`.
 
 `ScreenshotTest` renders each case on Robolectric (native graphics, Android 16) with Roborazzi's
 Compose options. The screens (landing, chart, alarms) are captured at nine window sizes, widths
-400, 610 and 900 dp by heights 400, 500 and 1000 dp, and at a phone size in the dark theme and at
+400, 610 and 900 dp by heights 400, 500 and 1000 dp, on a tablet (1280 × 800 dp), and at a phone size in the dark theme and at
 1.5× font scale; the alarms screen's empty, switched-off and notifications-off states in the dark
 theme and at 1.5× font. Each case is its own test, so one capture's configuration never carries
 over to the next.

@@ -13,6 +13,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -87,6 +88,7 @@ import androidx.compose.ui.unit.dp
 import dynoapps.exchange_rates.data.SourceColor
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.model.rates.icon
+import dynoapps.exchange_rates.ui.compose.MaxContentWidth
 import dynoapps.exchange_rates.ui.compose.RatesTheme
 import dynoapps.exchange_rates.ui.compose.RatesTopAppBar
 import dynoapps.exchange_rates.ui.compose.SourceDot
@@ -144,69 +146,75 @@ fun AlarmsScreen(
         topBar = { RatesTopAppBar(title = stringResource(Res.string.alarms), onBack = onBack) },
         floatingActionButton = { AddAlarmButton(expanded = atTop || items.isEmpty(), onClick = onAdd) },
     ) { padding ->
-        val layoutDirection = LocalLayoutDirection.current
-        val contentPadding = PaddingValues(
-            start = padding.calculateStartPadding(layoutDirection) + 16.dp,
-            top = padding.calculateTopPadding() + 16.dp,
-            end = padding.calculateEndPadding(layoutDirection) + 16.dp,
-            // Room for the add button below the last alarm.
-            bottom = padding.calculateBottomPadding() + 88.dp,
-        )
-        if (items.isEmpty()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(contentPadding),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                MasterSwitch(alarmsEnabled, onAlarmsEnabledChange)
-                NoAlarms(Modifier.padding(vertical = 32.dp))
-            }
-        } else {
-            val motion = MaterialTheme.motionScheme
-            LazyColumn(
-                state = listState,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .testTag(AlarmsScreenTags.LIST),
-                contentPadding = contentPadding,
-                verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-            ) {
-                if (notificationsOff) {
-                    item(key = "notifications_off", contentType = "notice") {
-                        NotificationsOffNotice(onTurnOnNotifications, Modifier.padding(bottom = 14.dp))
-                    }
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val layoutDirection = LocalLayoutDirection.current
+            val startInset = padding.calculateStartPadding(layoutDirection)
+            val endInset = padding.calculateEndPadding(layoutDirection)
+            // Centres the alarms on a wide window. As padding, so that a drag beside them scrolls too.
+            val side = ((maxWidth - startInset - endInset - MaxContentWidth) / 2).coerceAtLeast(16.dp)
+            val contentPadding = PaddingValues(
+                start = startInset + side,
+                top = padding.calculateTopPadding() + 16.dp,
+                end = endInset + side,
+                // Room for the add button below the last alarm.
+                bottom = padding.calculateBottomPadding() + 88.dp,
+            )
+            if (items.isEmpty()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(contentPadding),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    MasterSwitch(alarmsEnabled, onAlarmsEnabledChange)
+                    NoAlarms(Modifier.padding(vertical = 32.dp))
                 }
-                item(key = "master_switch", contentType = "master_switch") {
-                    MasterSwitch(alarmsEnabled, onAlarmsEnabledChange, Modifier.padding(bottom = 14.dp))
-                }
-                itemsIndexed(items, key = { _, item -> item.id }, contentType = { _, _ -> "alarm" }) { index, item ->
-                    val shapes = ListItemDefaults.segmentedShapes(index, items.size)
-                    val delete = {
-                        if (openItem == item.id) openItem = null
-                        onDelete(item.id)
+            } else {
+                val motion = MaterialTheme.motionScheme
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .testTag(AlarmsScreenTags.LIST),
+                    contentPadding = contentPadding,
+                    verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+                ) {
+                    if (notificationsOff) {
+                        item(key = "notifications_off", contentType = "notice") {
+                            NotificationsOffNotice(onTurnOnNotifications, Modifier.padding(bottom = 14.dp))
+                        }
                     }
-                    SwipeToReveal(
-                        isOpen = openItem == item.id,
-                        onOpenChange = { open ->
-                            if (open) openItem = item.id else if (openItem == item.id) openItem = null
-                        },
-                        onTouchWhileOpen = { touches.onOpenItem = true },
-                        modifier = Modifier.animateItem(
-                            fadeInSpec = motion.defaultEffectsSpec(),
-                            placementSpec = motion.defaultSpatialSpec(),
-                            fadeOutSpec = motion.defaultEffectsSpec(),
-                        ),
-                        action = { DeleteButton(shapes.shape, delete, Modifier.testTag(AlarmsScreenTags.itemDelete(item.id))) },
-                    ) {
-                        AlarmItem(
-                            item = item,
-                            isActive = alarmsEnabled && item.isEnabled,
-                            shapes = shapes,
-                            onEnabledChange = { onAlarmEnabledChange(item.id, it) },
-                            onDelete = delete,
-                        )
+                    item(key = "master_switch", contentType = "master_switch") {
+                        MasterSwitch(alarmsEnabled, onAlarmsEnabledChange, Modifier.padding(bottom = 14.dp))
+                    }
+                    itemsIndexed(items, key = { _, item -> item.id }, contentType = { _, _ -> "alarm" }) { index, item ->
+                        val shapes = ListItemDefaults.segmentedShapes(index, items.size)
+                        val delete = {
+                            if (openItem == item.id) openItem = null
+                            onDelete(item.id)
+                        }
+                        SwipeToReveal(
+                            isOpen = openItem == item.id,
+                            onOpenChange = { open ->
+                                if (open) openItem = item.id else if (openItem == item.id) openItem = null
+                            },
+                            onTouchWhileOpen = { touches.onOpenItem = true },
+                            modifier = Modifier.animateItem(
+                                fadeInSpec = motion.defaultEffectsSpec(),
+                                placementSpec = motion.defaultSpatialSpec(),
+                                fadeOutSpec = motion.defaultEffectsSpec(),
+                            ),
+                            action = { DeleteButton(shapes.shape, delete, Modifier.testTag(AlarmsScreenTags.itemDelete(item.id))) },
+                        ) {
+                            AlarmItem(
+                                item = item,
+                                isActive = alarmsEnabled && item.isEnabled,
+                                shapes = shapes,
+                                onEnabledChange = { onAlarmEnabledChange(item.id, it) },
+                                onDelete = delete,
+                            )
+                        }
                     }
                 }
             }

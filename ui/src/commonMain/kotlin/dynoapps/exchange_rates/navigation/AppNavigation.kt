@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -44,14 +45,13 @@ import dynoapps.exchange_rates.alarm.AddAlarmHost
 import dynoapps.exchange_rates.alarm.AddAlarmRequest
 import dynoapps.exchange_rates.alarm.AlarmsScreen
 import dynoapps.exchange_rates.alarm.AlarmsViewModel
+import dynoapps.exchange_rates.chartTitle
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.settings.ThemeMode
 import dynoapps.exchange_rates.ui.compose.PickerDialog
 import dynoapps.exchange_rates.ui.compose.PickerDialogs
-import dynoapps.exchange_rates.ui.resources.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -152,6 +152,7 @@ private fun LandingRoute(
         onIntervalClick = { openPicker = PickerDialog.Interval },
         onSourcesClick = { openPicker = PickerDialog.Sources },
         onAddAlarmClick = { addAlarm = AddAlarmRequest() },
+        chart = { rateType, modifier -> LandingChart(rateType, modifier) },
     )
     PickerDialogs(
         open = openPicker,
@@ -181,6 +182,23 @@ private fun LandingRoute(
     }
 }
 
+/**
+ * The live chart of [rateType] next to the rates. Every rate's ViewModels are in the main screen's
+ * store, so each has a key of its own. A chart that was shown before keeps its history.
+ */
+@Composable
+private fun LandingChart(rateType: RateType, modifier: Modifier) {
+    val viewModel = koinViewModel<ChartViewModel>(key = "chart_${rateType.id}") { parametersOf(rateType) }
+    val chartModel = viewModel(key = "chart_model_${rateType.id}") { ChartModel(viewModel.chartState) }
+    RateChart(
+        modelProducer = chartModel.producer,
+        startMillis = viewModel.startMillis,
+        rateType = rateType,
+        contentDescription = chartTitle(rateType),
+        modifier = modifier,
+    )
+}
+
 /** The live chart of [route]'s rate type, with the pickers. */
 @Composable
 private fun ChartRoute(route: Chart, onBack: () -> Unit) {
@@ -191,14 +209,7 @@ private fun ChartRoute(route: Chart, onBack: () -> Unit) {
     var openPicker by rememberSaveable { mutableStateOf<PickerDialog?>(null) }
     var isRefreshing by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val title = stringResource(
-        when (viewModel.rateType) {
-            RateType.EUR -> Res.string.euro_tl_graph
-            RateType.EUR_USD -> Res.string.euro_usd_graph
-            RateType.ONS -> Res.string.ons_dollar_grapsh
-            RateType.USD, RateType.ONS_TRY -> Res.string.dollar_tl_graph
-        },
-    )
+    val title = chartTitle(viewModel.rateType)
     ChartScreen(
         title = title,
         interval = viewModel.intervalOptions[selectedInterval],

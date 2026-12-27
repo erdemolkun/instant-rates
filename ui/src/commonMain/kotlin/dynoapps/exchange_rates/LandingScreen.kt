@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -48,6 +50,7 @@ import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -60,9 +63,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
@@ -86,6 +91,7 @@ import org.jetbrains.compose.resources.stringResource
 object LandingScreenTags {
     const val SOURCES_NOTICE = "sources_notice"
     const val NO_PROVIDER_SOURCES = "no_provider_sources"
+    const val CHART_PANE = "chart_pane"
     fun row(rateType: RateType) = "rate_row_${rateType.id}"
     fun noProvider(rateType: RateType) = "no_provider_${rateType.id}"
     fun card(rateType: RateType, source: SourceType, valueType: ValueType) = "rate_card_${rateType.id}_${source.id}_${valueType.id}"
@@ -97,7 +103,16 @@ private const val PLACEHOLDER = "%1\$s"
 /** From this width there is room to show all of a rate's cards; narrower windows scroll them. */
 private val WIDE_WINDOW = 600.dp
 
-/** The main screen: the polling interval and a row of rate cards per rate type, under a toolbar. */
+/** From this size the chart of the selected rate is next to the rates. A phone on its side is too low for it. */
+private val TWO_PANE_WIDTH = 840.dp
+private val TWO_PANE_HEIGHT = 480.dp
+
+/**
+ * The main screen: the polling interval and a row of rate cards per rate type, under a toolbar.
+ *
+ * On a large window [chart], which draws a rate type's chart in the given modifier's bounds, is next to
+ * them. Tapping a card then shows its rate there, instead of calling [onCardClick].
+ */
 @Composable
 fun LandingScreen(
     sourcesStatus: SourcesStatus,
@@ -109,7 +124,9 @@ fun LandingScreen(
     onIntervalClick: () -> Unit,
     onSourcesClick: () -> Unit,
     onAddAlarmClick: () -> Unit,
+    chart: (@Composable (rateType: RateType, modifier: Modifier) -> Unit)? = null,
 ) {
+    var chartRate by rememberSaveable { mutableStateOf(RateType.USD) }
     // Collapses to the add button while the user scrolls down. It stays open for screen readers.
     var toolbarExpanded by rememberSaveable { mutableStateOf(true) }
     Scaffold { padding ->
@@ -122,56 +139,101 @@ fun LandingScreen(
                     onCollapse = { toolbarExpanded = false },
                 ),
         ) {
-            val wrapCards = maxWidth >= WIDE_WINDOW
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(padding)
-                    // Room to scroll the last cards clear of the toolbar.
-                    .padding(bottom = FloatingToolbarDefaults.ContainerSize + FloatingToolbarDefaults.ScreenOffset * 2),
-            ) {
-                AssistChip(
-                    onClick = onIntervalClick,
-                    label = { Text(stringResource(Res.string.interval_hint, intervalSelection)) },
-                    leadingIcon = {
-                        Icon(
-                            painterResource(Res.drawable.ic_interval),
-                            contentDescription = null,
-                            modifier = Modifier.size(AssistChipDefaults.IconSize),
+            val isLarge = maxWidth >= TWO_PANE_WIDTH && maxHeight >= TWO_PANE_HEIGHT
+            val paneChart = chart.takeIf { isLarge && sourcesStatus == SourcesStatus.READY }
+            val wrapCards = paneChart != null || maxWidth >= WIDE_WINDOW
+            val layoutDirection = LocalLayoutDirection.current
+            val startInset = padding.calculateStartPadding(layoutDirection)
+            val endInset = padding.calculateEndPadding(layoutDirection)
+            Row(Modifier.fillMaxSize()) {
+                Box(Modifier.weight(1f)) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(
+                                start = startInset,
+                                top = padding.calculateTopPadding(),
+                                end = if (paneChart == null) endInset else 0.dp,
+                                bottom = padding.calculateBottomPadding(),
+                            )
+                            // Room to scroll the last cards clear of the toolbar.
+                            .padding(bottom = FloatingToolbarDefaults.ContainerSize + FloatingToolbarDefaults.ScreenOffset * 2),
+                    ) {
+                        AssistChip(
+                            onClick = onIntervalClick,
+                            label = { Text(stringResource(Res.string.interval_hint, intervalSelection)) },
+                            leadingIcon = {
+                                Icon(
+                                    painterResource(Res.drawable.ic_interval),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(AssistChipDefaults.IconSize),
+                                )
+                            },
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                         )
-                    },
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                )
-                when (sourcesStatus) {
-                    SourcesStatus.LOADING -> SourcesLoading()
-                    SourcesStatus.FAILED -> SourcesFailed()
-                    SourcesStatus.READY -> rows.forEach { row ->
-                        // Capture the rate type, not the row: a new row object arrives with every poll,
-                        // and capturing it would give every card new lambdas, so none could skip.
-                        val rateType = row.rateType
-                        RateRow(
-                            row = row,
-                            wrapCards = wrapCards,
-                            onCardClick = { onCardClick(rateType) },
-                            onCardLongClick = { card -> onCardLongClick(rateType, card) },
-                            onSourcesClick = onSourcesClick,
-                        )
+                        when (sourcesStatus) {
+                            SourcesStatus.LOADING -> SourcesLoading()
+                            SourcesStatus.FAILED -> SourcesFailed()
+                            SourcesStatus.READY -> rows.forEach { row ->
+                                // Capture the rate type, not the row: a new row object arrives with every poll,
+                                // and capturing it would give every card new lambdas, so none could skip.
+                                val rateType = row.rateType
+                                RateRow(
+                                    row = row,
+                                    wrapCards = wrapCards,
+                                    isSelected = paneChart != null && rateType == chartRate,
+                                    onCardClick = { if (paneChart != null) chartRate = rateType else onCardClick(rateType) },
+                                    onCardLongClick = { card -> onCardLongClick(rateType, card) },
+                                    onSourcesClick = onSourcesClick,
+                                )
+                            }
+                        }
                     }
+                    LandingToolbar(
+                        expanded = toolbarExpanded,
+                        onMenuClick = onMenuClick,
+                        onIntervalClick = onIntervalClick,
+                        onSourcesClick = onSourcesClick,
+                        onAddAlarmClick = onAddAlarmClick,
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(bottom = padding.calculateBottomPadding() + FloatingToolbarDefaults.ScreenOffset),
+                    )
+                }
+                if (paneChart != null) {
+                    ChartPane(
+                        rateType = chartRate,
+                        chart = paneChart,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(top = padding.calculateTopPadding(), end = endInset, bottom = padding.calculateBottomPadding()),
+                    )
                 }
             }
             // This screen has no top bar, so cards scroll under the status bar: keep its icons legible.
             StatusBarProtection()
-            LandingToolbar(
-                expanded = toolbarExpanded,
-                onMenuClick = onMenuClick,
-                onIntervalClick = onIntervalClick,
-                onSourcesClick = onSourcesClick,
-                onAddAlarmClick = onAddAlarmClick,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = padding.calculateBottomPadding() + FloatingToolbarDefaults.ScreenOffset),
-            )
+        }
+    }
+}
+
+/** The chart of [rateType] under its title, as tall as the window. */
+@Composable
+private fun ChartPane(rateType: RateType, chart: @Composable (RateType, Modifier) -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(start = 8.dp, top = 8.dp, end = 16.dp, bottom = 16.dp)
+            .testTag(LandingScreenTags.CHART_PANE),
+    ) {
+        Text(
+            text = chartTitle(rateType),
+            style = MaterialTheme.typography.titleLargeEmphasized,
+            modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 16.dp),
+        )
+        Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainer) {
+            // A chart of its own for each rate: nothing of the last one is left in it.
+            key(rateType) { chart(rateType, Modifier.fillMaxSize().padding(16.dp)) }
         }
     }
 }
@@ -274,6 +336,7 @@ private fun StatusBarProtection(color: Color = MaterialTheme.colorScheme.backgro
 /**
  * The rate type's icon followed by its cards, or by a message when no enabled source provides the
  * rate. The cards continue on the next line with [wrapCards]; otherwise the row scrolls sideways.
+ * [isSelected] marks the rate whose chart is next to the rates.
  */
 @Composable
 fun RateRow(
@@ -282,6 +345,7 @@ fun RateRow(
     onCardClick: () -> Unit,
     onCardLongClick: (RateCardState) -> Unit,
     onSourcesClick: () -> Unit,
+    isSelected: Boolean = false,
 ) {
     val cards = @Composable {
         row.cards.forEach { card ->
@@ -297,12 +361,13 @@ fun RateRow(
         modifier = Modifier
             .fillMaxWidth()
             .testTag(LandingScreenTags.row(row.rateType))
+            .then(if (isSelected) Modifier.semantics { selected = true } else Modifier)
             .then(if (row.cards.isEmpty() || wrapCards) Modifier else Modifier.horizontalScroll(rememberScrollState()))
             .padding(horizontal = 16.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RateIcon(row.rateType)
+        RateIcon(row.rateType, isSelected)
         when {
             row.cards.isEmpty() -> NoProviderLabel(
                 onSourcesClick = onSourcesClick,
@@ -323,7 +388,8 @@ fun RateRow(
 /** The rate type's icon, on a shape of its own that makes it easier to find. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun RateIcon(rateType: RateType) {
+private fun RateIcon(rateType: RateType, isSelected: Boolean) {
+    val colors = MaterialTheme.colorScheme
     val shape = when (rateType) {
         RateType.USD -> MaterialShapes.Cookie9Sided
         RateType.EUR -> MaterialShapes.Cookie4Sided
@@ -334,13 +400,13 @@ private fun RateIcon(rateType: RateType) {
     Box(
         modifier = Modifier
             .size(52.dp)
-            .background(MaterialTheme.colorScheme.secondaryContainer, shape.toShape()),
+            .background(if (isSelected) colors.primaryContainer else colors.secondaryContainer, shape.toShape()),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             painter = painterResource(rateType.icon),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+            tint = if (isSelected) colors.onPrimaryContainer else colors.onSecondaryContainer,
             modifier = Modifier.size(28.dp),
         )
     }
