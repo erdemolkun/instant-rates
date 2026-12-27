@@ -10,6 +10,11 @@ What changed for users in each version, newest first. The Release workflow
 - On a tablet, the chart screen's chart fills the screen, and the alarms and the sources on the About
   screen are no longer stretched across it.
 
+## 0.7
+
+### Changed
+- Rates, buttons and switches are now blue instead of amber, in both themes and on the website.
+
 ## 0.6.7
 
 Nothing looks or works differently in this version. Most of the app's code is now shared with an iPhone
