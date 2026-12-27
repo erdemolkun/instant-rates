@@ -1,6 +1,6 @@
 name: iOS
 
-# Tests core and shared on iOS, which needs a Mac: Android CI tests them on the JVM. A workflow of its
+# Tests core and shared on iOS, and builds ui for it, which needs a Mac: Android CI tests them on the JVM. A workflow of its
 # own, and only for changes that they are built from, because releases wait for Android CI and there is no iOS app yet.
 on:
   push:
@@ -8,6 +8,7 @@ on:
     paths:
       - 'core/**'
       - 'shared/**'
+      - 'ui/**'
       - 'testing/**'
       - 'gradle/**'
       - '*.gradle.kts'
@@ -18,6 +19,7 @@ on:
     paths:
       - 'core/**'
       - 'shared/**'
+      - 'ui/**'
       - 'testing/**'
       - 'gradle/**'
       - '*.gradle.kts'
@@ -50,7 +52,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v5
 
       - name: Tests on an iOS simulator, and the build for devices
-        run: ./gradlew :core:iosSimulatorArm64Test :shared:iosSimulatorArm64Test :shared:compileKotlinIosArm64
+        run: ./gradlew :core:iosSimulatorArm64Test :shared:iosSimulatorArm64Test :ui:compileKotlinIosArm64
 
       - name: Count the tests
         shell: bash  # with pipefail, so that none fails the job

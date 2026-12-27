@@ -11,7 +11,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import dynoapps.exchange_rates.R
+import dynoapps.exchange_rates.ui.resources.*
 import java.time.Duration
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -34,7 +34,7 @@ class RippleTest {
 
     private fun pressedAlpha(dark: Boolean): Float {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
-        activity.setContent { RatesTheme(darkTheme = dark) { BarAction(R.drawable.ic_sources, "Sources") {} } }
+        activity.setContent { RatesTheme(darkTheme = dark) { BarAction(Res.drawable.ic_sources, "Sources") {} } }
         shadowOf(Looper.getMainLooper()).idle()
         val now = SystemClock.uptimeMillis()
         val root = activity.window.decorView

@@ -239,6 +239,7 @@ androidComponents {
 dependencies {
     implementation(project(":core"))
     implementation(project(":shared"))
+    implementation(project(":ui"))
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.appcheck.playintegrity)
     // The debug provider never ships: release builds use Play Integrity.

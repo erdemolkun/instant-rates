@@ -35,6 +35,7 @@ import androidx.navigation3.ui.NavDisplay
 import co.touchlab.kermit.Logger
 import dynoapps.exchange_rates.AboutScreen
 import dynoapps.exchange_rates.AboutViewModel
+import dynoapps.exchange_rates.BuildConfig
 import dynoapps.exchange_rates.ChartModel
 import dynoapps.exchange_rates.ChartScreen
 import dynoapps.exchange_rates.ChartViewModel
@@ -52,8 +53,10 @@ import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.settings.ThemeMode
 import dynoapps.exchange_rates.ui.compose.PickerDialog
 import dynoapps.exchange_rates.ui.compose.PickerDialogs
+import dynoapps.exchange_rates.ui.resources.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -159,6 +162,8 @@ private fun LandingRoute(
     )
     if (showMenu) {
         NavigationBottomSheet(
+            appName = stringResource(R.string.app_name),
+            version = versionName,
             onChartSelected = openChart,
             onAlarmsSelected = { if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) navigate(Alarms) },
             onThemeSelected = { showTheme = true },
@@ -186,10 +191,10 @@ private fun ChartRoute(route: Chart, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val title = stringResource(
         when (viewModel.rateType) {
-            RateType.EUR -> R.string.euro_tl_graph
-            RateType.EUR_USD -> R.string.euro_usd_graph
-            RateType.ONS -> R.string.ons_dollar_grapsh
-            RateType.USD, RateType.ONS_TRY -> R.string.dollar_tl_graph
+            RateType.EUR -> Res.string.euro_tl_graph
+            RateType.EUR_USD -> Res.string.euro_usd_graph
+            RateType.ONS -> Res.string.ons_dollar_grapsh
+            RateType.USD, RateType.ONS_TRY -> Res.string.dollar_tl_graph
         },
     )
     ChartScreen(
@@ -236,6 +241,8 @@ private fun AboutRoute(onBack: () -> Unit, viewModel: AboutViewModel = koinViewM
     val browser = LocalUriHandler.current
     AboutScreen(
         sources = sources,
+        appName = stringResource(R.string.app_name),
+        version = versionName,
         onOpenWebsite = { website ->
             // Throws when no app can open it.
             runCatching { browser.openUri(website) }.onFailure { Logger.withTag("About").e(it) { "Opening $website failed" } }
@@ -276,3 +283,6 @@ private fun AlarmsRoute(onBack: () -> Unit, onAlarmAdded: () -> Unit, viewModel:
         AddAlarmHost(request = request, onClose = { addAlarm = null }, onAdded = onAlarmAdded)
     }
 }
+
+/** Without the build type suffix, e.g. "0.4.10" for "0.4.10 Debug". */
+private val versionName = BuildConfig.VERSION_NAME.substringBefore(' ')

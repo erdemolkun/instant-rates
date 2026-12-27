@@ -9,6 +9,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.res.stringResource
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziComposeOptions
 import com.github.takahirom.roborazzi.background
@@ -26,6 +27,7 @@ import dynoapps.exchange_rates.ChartSeries
 import dynoapps.exchange_rates.ChartUiState
 import dynoapps.exchange_rates.LandingScreen
 import dynoapps.exchange_rates.NavigationBottomSheet
+import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.RateCardState
 import dynoapps.exchange_rates.RateChart
 import dynoapps.exchange_rates.RateRowState
@@ -325,12 +327,14 @@ private fun About() = AboutScreen(
     sources = sources.map { it.copy(website = "https://www.${it.type.name.lowercase()}.example/") },
     onOpenWebsite = {},
     onBack = {},
+    appName = stringResource(R.string.app_name),
     version = "0.7",
 )
 
 /** The navigation sheet as the app opens it: the bottom sheet itself, expanded. */
 @Composable
 private fun MenuSheet() = NavigationBottomSheet(
+    appName = stringResource(R.string.app_name),
     version = "0.5",
     onChartSelected = {},
     onAlarmsSelected = {},

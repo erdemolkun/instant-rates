@@ -17,8 +17,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dynoapps.exchange_rates.data.CurrencySource
@@ -28,9 +26,12 @@ import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.ui.compose.RatesTheme
 import dynoapps.exchange_rates.ui.compose.RatesTopAppBar
 import dynoapps.exchange_rates.ui.compose.SourceDot
+import dynoapps.exchange_rates.ui.resources.*
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
- * The app's [version], and every source in its colour with its web site. Tapping a source calls
+ * The app's name and [version], and every source in its colour with its web site. Tapping a source calls
  * [onOpenWebsite] with it.
  */
 @Composable
@@ -38,11 +39,12 @@ fun AboutScreen(
     sources: List<CurrencySource>,
     onOpenWebsite: (website: String) -> Unit,
     onBack: () -> Unit,
-    // Without the build type suffix, as in the navigation sheet.
-    version: String = BuildConfig.VERSION_NAME.substringBefore(' '),
+    // From the app: a debug build has a name of its own.
+    appName: String,
+    version: String,
 ) {
     Scaffold(
-        topBar = { RatesTopAppBar(title = stringResource(R.string.about), onBack = onBack) },
+        topBar = { RatesTopAppBar(title = stringResource(Res.string.about), onBack = onBack) },
     ) { padding ->
         Column(
             modifier = Modifier
@@ -51,14 +53,14 @@ fun AboutScreen(
                 .padding(padding)
                 .padding(16.dp),
         ) {
-            AppHeader(version)
+            AppHeader(appName, version)
             Text(
-                text = stringResource(R.string.rate_sources),
+                text = stringResource(Res.string.rate_sources),
                 style = MaterialTheme.typography.titleSmallEmphasized,
                 modifier = Modifier.padding(start = 8.dp, top = 24.dp),
             )
             Text(
-                text = stringResource(if (sources.isEmpty()) R.string.sources_loading else R.string.rate_sources_hint),
+                text = stringResource(if (sources.isEmpty()) Res.string.sources_loading else Res.string.rate_sources_hint),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(start = 8.dp, top = 4.dp, end = 8.dp, bottom = 12.dp),
@@ -71,20 +73,20 @@ fun AboutScreen(
 }
 
 @Composable
-private fun AppHeader(version: String) {
+private fun AppHeader(appName: String, version: String) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(
-            painterResource(R.drawable.ic_logo),
+            painterResource(Res.drawable.ic_logo),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.secondary,
             modifier = Modifier.size(72.dp),
         )
-        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLargeEmphasized)
+        Text(appName, style = MaterialTheme.typography.titleLargeEmphasized)
         Text(
-            text = stringResource(R.string.version_placeholder, version),
+            text = stringResource(Res.string.version_placeholder, version),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium,
         )
@@ -108,7 +110,7 @@ private fun SourceItem(source: CurrencySource, index: Int, count: Int, onOpenWeb
             leadingContent = { SourceDot(source.color) },
             supportingContent = { Text(website.removePrefix("https://").removePrefix("www.").removeSuffix("/")) },
             trailingContent = {
-                Icon(painterResource(R.drawable.ic_open), contentDescription = null, modifier = Modifier.size(20.dp))
+                Icon(painterResource(Res.drawable.ic_open), contentDescription = null, modifier = Modifier.size(20.dp))
             },
         ) {
             Text(source.name)
@@ -126,6 +128,7 @@ private fun AboutScreenPreview() = RatesTheme {
         ),
         onOpenWebsite = {},
         onBack = {},
+        appName = "Instant Currencies",
         version = "0.7",
     )
 }

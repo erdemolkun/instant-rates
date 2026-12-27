@@ -18,6 +18,7 @@ rootProject.name = "instant-rates"
 include(":app")
 include(":core")
 include(":shared")
+include(":ui")
 include(":testing")
 include(":server")
 include(":baselineprofile")

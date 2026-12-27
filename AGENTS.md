@@ -11,6 +11,8 @@ live USD, EUR, EUR/USD and gold (ONS) rates from Turkish sources, with charts an
   only in Java: models, the rates server's API and client (`api/`), alarms logic. No iOS app uses it yet.
 - `shared/`: the app's data layer and ViewModels, multiplatform Kotlin for Android and iOS: settings (DataStore), the
   list of sources, polling, and alarms (Room). What only Android has is passed in by the app's Koin modules.
+- `ui/`: the app's look, in Compose Multiplatform for Android and iOS: the theme, every text and icon that a
+  screen shows (`composeResources/`), and the screens that have moved here so far. The others are still in `app/`.
 - `testing/`: test doubles and data for the tests of `app/` and `shared/`.
 - `server/`: the rates server (Kotlin, JVM). It fetches the sources' sites; the app only talks to
   this server. Only the server knows the sources (`SourceCatalog.kt`): never hard-code one in the app,
@@ -46,8 +48,8 @@ Use Java 21; Robolectric needs it for the unit tests.
 CI (`.github/workflows/android.yml`) runs the unit, screenshot, core and server tests, lint and the
 release builds, and an `apksim` job that launches both APKs, runs `.github/scripts/apksim-smoke.sh`
 and runs the device tests (`app/src/androidTest`) without an emulator. `ios.yml` runs the tests of
-`core/` and `shared/` on iOS, on a Mac; elsewhere, `./gradlew :shared:compileKotlinIosArm64` shows whether
-they compile. Make sure a change builds
+`core/` and `shared/` on iOS, on a Mac; elsewhere, `./gradlew :ui:compileKotlinIosArm64` shows whether
+they and `ui/` compile. Make sure a change builds
 and its tests pass before calling it done.
 
 ### Screenshots
@@ -81,8 +83,9 @@ computer); otherwise it uses the Cloud Run server. Release builds only allow `ht
   settings are interfaces bound in the Koin modules.
 - Behaviour that depends on the app being paused or left belongs in Robolectric tests; apksim
   doesn't pause the app on Home.
-- User-facing strings go in `res/values/strings.xml` with a Turkish translation in
-  `res/values-tr/strings.xml`.
+- Texts on a screen go in `ui/src/commonMain/composeResources/values/strings.xml`, with a Turkish
+  translation in `values-tr`. Placeholders are numbered there: `%1$s`, not `%s`. Texts that Android shows
+  itself, such as notifications, stay in the app's `res/values/strings.xml` and `res/values-tr/strings.xml`.
 - Comments and docs are plain, complete sentences that say why, not what.
 
 ## Git and pull requests

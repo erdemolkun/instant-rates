@@ -1,10 +1,10 @@
 package dynoapps.exchange_rates.ui.compose
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
-import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.data.CurrencySource
 import dynoapps.exchange_rates.data.SourceType
+import dynoapps.exchange_rates.ui.resources.*
+import org.jetbrains.compose.resources.stringResource
 
 /** The dialogs a screen's toolbar can open. */
 enum class PickerDialog { Sources, Interval }
@@ -20,14 +20,14 @@ fun SourcesDialog(
     onDismiss: () -> Unit,
 ) {
     MultiChoiceDialog(
-        title = stringResource(R.string.select_sources),
+        title = stringResource(Res.string.select_sources),
         items = sources.map { it.name },
         dots = sources.map { it.color },
         initialChecked = sources.map { it.isEnabled },
-        confirmText = stringResource(R.string.apply),
-        dismissText = stringResource(R.string.dismiss),
-        noneCheckedError = stringResource(R.string.select_at_least_one_source),
-        emptyText = stringResource(R.string.sources_loading),
+        confirmText = stringResource(Res.string.apply),
+        dismissText = stringResource(Res.string.dismiss),
+        noneCheckedError = stringResource(Res.string.select_at_least_one_source),
+        emptyText = stringResource(Res.string.sources_loading),
         onConfirm = { checked ->
             onApply(sources.filterIndexed { index, _ -> checked[index] }.map { it.type }.toSet())
         },
@@ -44,11 +44,11 @@ fun IntervalDialog(
     onDismiss: () -> Unit,
 ) {
     SingleChoiceDialog(
-        title = stringResource(R.string.select_time_interval),
+        title = stringResource(Res.string.select_time_interval),
         items = options,
         initialSelection = selectedIndex,
-        confirmText = stringResource(R.string.apply),
-        dismissText = stringResource(R.string.dismiss),
+        confirmText = stringResource(Res.string.apply),
+        dismissText = stringResource(Res.string.dismiss),
         onConfirm = onApply,
         onDismiss = onDismiss,
     )

@@ -16,7 +16,7 @@ private val Amber = Color(0xFFFFB300)
  * colours in web/public/style.css: change them together.
  */
 
-internal val LightColors = lightColorScheme(
+val LightColors = lightColorScheme(
     primary = Color(0xFF7E5700),
     onPrimary = Color.White,
     primaryContainer = Amber,
@@ -65,7 +65,7 @@ internal val LightColors = lightColorScheme(
     outlineVariant = Color(0xFFC0C8CD),
 )
 
-internal val DarkColors = darkColorScheme(
+val DarkColors = darkColorScheme(
     primary = Amber,
     onPrimary = Color(0xFF432C00),
     // Amber here too, rather than a dark tone, so the add button looks the same in both themes.

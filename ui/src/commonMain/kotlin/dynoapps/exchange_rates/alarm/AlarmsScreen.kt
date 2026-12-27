@@ -72,8 +72,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -81,11 +79,11 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.data.SourceColor
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.model.rates.icon
@@ -93,9 +91,12 @@ import dynoapps.exchange_rates.ui.compose.RatesTheme
 import dynoapps.exchange_rates.ui.compose.RatesTopAppBar
 import dynoapps.exchange_rates.ui.compose.SourceDot
 import dynoapps.exchange_rates.ui.compose.tabularNumbers
+import dynoapps.exchange_rates.ui.resources.*
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Test tags for [AlarmsScreen]. */
 object AlarmsScreenTags {
@@ -140,7 +141,7 @@ fun AlarmsScreen(
                 touches.onOpenItem = false
             }
         },
-        topBar = { RatesTopAppBar(title = stringResource(R.string.alarms), onBack = onBack) },
+        topBar = { RatesTopAppBar(title = stringResource(Res.string.alarms), onBack = onBack) },
         floatingActionButton = { AddAlarmButton(expanded = atTop || items.isEmpty(), onClick = onAdd) },
     ) { padding ->
         val layoutDirection = LocalLayoutDirection.current
@@ -317,8 +318,8 @@ private fun DeleteButton(shape: Shape, onClick: () -> Unit, modifier: Modifier =
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            painterResource(R.drawable.ic_delete),
-            contentDescription = stringResource(R.string.remove),
+            painterResource(Res.drawable.ic_delete),
+            contentDescription = stringResource(Res.string.remove),
             tint = MaterialTheme.colorScheme.onErrorContainer,
             // Keeps its size while the button is still narrower.
             modifier = Modifier.requiredSize(24.dp),
@@ -329,11 +330,11 @@ private fun DeleteButton(shape: Shape, onClick: () -> Unit, modifier: Modifier =
 /** Adds an alarm. Shrinks to its icon when not [expanded], to cover less of the list. */
 @Composable
 private fun AddAlarmButton(expanded: Boolean, onClick: () -> Unit) {
-    val label = stringResource(R.string.add_alarm)
+    val label = stringResource(Res.string.add_alarm)
     ExtendedFloatingActionButton(
         text = { Text(label) },
         // Needed next to the text too: Material hides the text from screen readers.
-        icon = { Icon(painterResource(R.drawable.ic_alarm_add), contentDescription = label) },
+        icon = { Icon(painterResource(Res.drawable.ic_alarm_add), contentDescription = label) },
         onClick = onClick,
         expanded = expanded,
     )
@@ -351,13 +352,13 @@ private fun MasterSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, m
             .semantics { role = Role.Switch },
         colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         supportingContent = if (checked) null else {
-            { Text(stringResource(R.string.alarms_off_hint)) }
+            { Text(stringResource(Res.string.alarms_off_hint)) }
         },
         verticalAlignment = Alignment.CenterVertically,
         // The whole row is the switch.
         trailingContent = { Switch(checked = checked, onCheckedChange = null) },
     ) {
-        Text(stringResource(R.string.use_alarms), style = MaterialTheme.typography.titleMediumEmphasized)
+        Text(stringResource(Res.string.use_alarms), style = MaterialTheme.typography.titleMediumEmphasized)
     }
 }
 
@@ -376,14 +377,14 @@ private fun NoAlarms(modifier: Modifier = Modifier) {
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                painterResource(R.drawable.ic_alarm),
+                painterResource(Res.drawable.ic_alarm),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
                 modifier = Modifier.size(40.dp),
             )
         }
         Text(
-            text = stringResource(R.string.have_no_alarms),
+            text = stringResource(Res.string.have_no_alarms),
             style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center,
             modifier = Modifier.testTag(AlarmsScreenTags.EMPTY),
@@ -435,19 +436,19 @@ private fun AlarmItem(
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        painterResource(if (item.isAbove) R.drawable.ic_arrow_upward else R.drawable.ic_arrow_downward),
+                        painterResource(if (item.isAbove) Res.drawable.ic_arrow_upward else Res.drawable.ic_arrow_downward),
                         contentDescription = null,
                         tint = if (!isActive) muted else if (item.isAbove) scheme.tertiary else scheme.error,
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(Modifier.width(4.dp))
-                    Text(stringResource(if (item.isAbove) R.string.above else R.string.below))
+                    Text(stringResource(if (item.isAbove) Res.string.above else Res.string.below))
                 }
             }
         },
         trailingContent = {
             val label = listOfNotNull(item.value, item.sourceName).joinToString()
-            val remove = CustomAccessibilityAction(stringResource(R.string.remove)) {
+            val remove = CustomAccessibilityAction(stringResource(Res.string.remove)) {
                 onDelete()
                 true
             }
@@ -491,14 +492,14 @@ private fun NotificationsOffNotice(onTurnOn: () -> Unit, modifier: Modifier = Mo
         ),
     ) {
         Column(modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 4.dp)) {
-            Text(stringResource(R.string.alarm_notifications_off), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(Res.string.alarm_notifications_off), style = MaterialTheme.typography.bodyMedium)
             TextButton(
                 onClick = onTurnOn,
                 modifier = Modifier.align(Alignment.End),
                 // The primary colour is hard to read on the error container.
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onErrorContainer),
             ) {
-                Text(stringResource(R.string.turn_on))
+                Text(stringResource(Res.string.turn_on))
             }
         }
     }
@@ -510,7 +511,7 @@ private fun AlarmsScreenPreview() = RatesTheme {
     AlarmsScreen(previewItems, alarmsEnabled = true, onAlarmsEnabledChange = {}, onAlarmEnabledChange = { _, _ -> }, onDelete = {}, onAdd = {}, onBack = {})
 }
 
-@Preview(uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
+@Preview(uiMode = AndroidUiModes.UI_MODE_NIGHT_YES)
 @Composable
 private fun AlarmsScreenDisabledDarkPreview() = RatesTheme {
     AlarmsScreen(previewItems, alarmsEnabled = false, onAlarmsEnabledChange = {}, onAlarmEnabledChange = { _, _ -> }, onDelete = {}, onAdd = {}, onBack = {})

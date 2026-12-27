@@ -34,6 +34,8 @@ class AboutScreenTest {
                     sources = listOf(source(1, "Source A", "https://www.a.example/"), source(2, "Source B", website = null)),
                     onOpenWebsite = { opened += it },
                     onBack = {},
+                    appName = "App",
+                    version = "0.7",
                 )
             }
         }

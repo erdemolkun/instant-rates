@@ -1,50 +1,10 @@
 <resources>
     <string name="app_name">Instant Currencies</string>
-    <string name="dismiss">Dismiss</string>
-    <string name="apply">Apply</string>
-    <string name="select_sources">Select Sources</string>
-    <string name="sources">Sources</string>
-    <string name="sources_loading">Loading the sources…</string>
-    <string name="sources_failed">The rates server can\'t be reached. Trying again soon.</string>
-    <string name="dollar_tl_graph">Dollar / TL Graph</string>
-    <string name="euro_tl_graph">Euro / TL Graph</string>
-    <string name="euro_usd_graph">Euro / Dollar Graph</string>
-    <string name="time_interval">Time Interval</string>
-    <string name="select_time_interval">Select Update Interval</string>
     <string name="sell">Sell</string>
     <string name="buy">Buy</string>
-    <string name="select_at_least_one_source">Select at least one source.</string>
-    <!-- %1$s is the bottom bar's sources icon, which opens the source selection. Screen readers get
-         the sources string in its place. -->
-    <string name="no_provider_found">No supported provider found, click %1$s to change</string>
-    <string name="remove">Remove</string>
-    <string name="back">Back</string>
-    <string name="ok">OK</string>
-    <string name="theme">Theme</string>
-    <string name="theme_light">Light</string>
-    <string name="theme_dark">Dark</string>
-    <string name="theme_system">System default</string>
-    <string name="menu">Menu</string>
-    <string name="interval_hint">Data update interval %s</string>
-    <string name="add_alarm">Add Alarm</string>
-    <string name="add">Add</string>
-    <string name="enter_value">Enter Value</string>
-    <string name="check_value">Check Value</string>
     <string name="is_below_value">%1$s %2$s value drop below %3$s</string>
     <string name="is_above_val">%1$s %2$s value reached above %3$s</string>
-    <string name="below">Below</string>
-    <string name="above">Above</string>
     <string name="alarms">Alarms</string>
-    <string name="use_alarms">Use alarms</string>
-    <string name="alarms_off_hint">No alarm can alert you while this is off.</string>
-    <string name="about">About</string>
-    <string name="rate_sources">Rate sources</string>
-    <string name="rate_sources_hint">Where the rates come from. Tap a source to open its website.</string>
-    <string name="graph_types">Graph Types</string>
-    <string name="others">Others</string>
-    <string name="have_no_alarms">You have no alarms set.</string>
-    <string name="ons_dollar_grapsh">Ons / Dollar Graph</string>
-    <string name="rate_types">Types</string>
     <string name="alarm_notifications">Alarm Notifications</string>
 
     <string name="notification_permission_title">Allow alarm notifications</string>
@@ -53,6 +13,4 @@
     <string name="continue_text">Continue</string>
     <string name="open_settings">Open settings</string>
     <string name="not_now">Not now</string>
-    <string name="alarm_notifications_off">Notifications are off for this app, so your alarms can\'t alert you.</string>
-    <string name="turn_on">Turn on</string>
 </resources>
