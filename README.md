@@ -59,3 +59,5 @@ Download the APK from the [latest release](https://github.com/erdemolkun/instant
 # Development
 
 [From a change to a release](docs/development.md) shows how the app is built, checked and released, with a diagram.
+
+An iPhone app is in the works and a Mac app is planned: see the [roadmap](docs/roadmap.md).
