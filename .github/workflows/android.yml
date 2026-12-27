@@ -40,6 +40,20 @@ jobs:
       - name: Unit and screenshot tests with coverage, shared, core and server tests
         run: ./gradlew createDebugUnitTestCoverageReport :shared:testAndroidHostTest :ui:testAndroidHostTest :core:jvmTest :server:test -Proborazzi.test.verify=true
 
+      # Kotlin's compiler for iOS, which isn't among the dependencies that Gradle's cache has.
+      - name: Cache the iOS compiler
+        uses: actions/cache@v6
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: konan-${{ runner.os }}-
+
+      # Only a Mac can run it (.github/workflows/ios.yml, on develop), but Linux can compile it.
+      - name: Compile the shared code and its tests for iOS
+        run: >
+          ./gradlew :ui:compileKotlinIosArm64 :core:compileTestKotlinIosSimulatorArm64
+          :shared:compileTestKotlinIosSimulatorArm64 :ui:compileTestKotlinIosSimulatorArm64
+
       - name: Coverage summary
         if: always()
         run: |
