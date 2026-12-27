@@ -3,6 +3,11 @@
 What changed for users in each version, newest first. The Release workflow
 (`docs/releasing.md`) puts a version's section in its GitHub release, so add one before releasing.
 
+## 0.6.7
+
+Nothing looks or works differently in this version. Most of the app's code is now shared with an iPhone
+app, which isn't released yet.
+
 ## 0.6.6
 
 ### Changed
