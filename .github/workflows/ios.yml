@@ -1,20 +1,11 @@
 name: iOS
 
-# Tests core, shared and ui on iOS, which needs a Mac: Android CI tests them on the JVM. A workflow of its
-# own, and only for changes that they are built from, because releases wait for Android CI and there is no iOS app yet.
+# Runs the tests of core, shared and ui in an iOS simulator, on a Mac. GitHub is often short of those, so
+# this only runs on develop, after merging, and only when the shared code or the build changed. Pull
+# requests and releases don't wait for it: Android CI runs the same tests on the JVM, and compiles all
+# of it for iOS on Linux. docs/testing.md says how to run them on a Mac of your own.
 on:
   push:
-    branches: [ develop ]
-    paths:
-      - 'core/**'
-      - 'shared/**'
-      - 'ui/**'
-      - 'testing/**'
-      - 'gradle/**'
-      - '*.gradle.kts'
-      - 'gradle.properties'
-      - '.github/workflows/ios.yml'
-  pull_request:
     branches: [ develop ]
     paths:
       - 'core/**'
@@ -51,8 +42,8 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v5
 
-      - name: Tests on an iOS simulator, and the build for devices
-        run: ./gradlew :core:iosSimulatorArm64Test :shared:iosSimulatorArm64Test :ui:iosSimulatorArm64Test :ui:compileKotlinIosArm64
+      - name: Tests in an iOS simulator
+        run: ./gradlew iosSimulatorArm64Test
 
       - name: Count the tests
         shell: bash  # with pipefail, so that none fails the job

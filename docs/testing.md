@@ -12,13 +12,13 @@ How the app is tested, checked against Google's
 | Unit tests of the shared code: view models, settings, sources, polling, when alarms fire, formatting | `shared/src/commonTest` | JVM | build job |
 | Polling only while the app is on screen: stops on pause, keeps going through a configuration change | `ResumedPollingTrackerTest` | JVM (Robolectric) | build job |
 | Screenshot tests (Roborazzi) of every Compose screen, and every dialog open over its screen | `app/src/test/.../screenshots`, references in `app/src/test/screenshots` | JVM (Robolectric) | build job |
-| `core/`, `shared/` and `ui/` on iOS: the same tests as on the JVM | their `src/commonTest` | iOS simulator | iOS workflow, on a Mac, when they or the build change |
+| `core/`, `shared/` and `ui/` on iOS: the same tests as on the JVM | their `src/commonTest` | iOS simulator | iOS workflow, on `develop`; compiled in the build job |
 | Website: rates, formatting, chart axis, polling, settings and texts | `web/test`; serving it in `server/.../WebsiteTest.kt` | Node, JVM | build job |
 | Unit test coverage (JaCoCo, built into AGP) | `createDebugUnitTestCoverageReport` | JVM | build job, summary in the job page |
 | Launch check: the debug and minified release APKs start and run 20 s without crashing or an ANR | `.github/scripts/apksim-launch.sh` | apksim | apksim job |
 | Smoke test: taps through every screen and dialog (except the notification permission one) of the debug and minified release APKs, and back; reports whether live rates showed | `.github/scripts/apksim-smoke.sh` | apksim | apksim job |
 | Compose UI behaviour tests: landing, alarms, theme dialog | `app/src/androidTest` | apksim | apksim job |
-| The alarm database on iOS, in a file | `shared/src/iosTest` | iOS simulator | iOS workflow |
+| The alarm database on iOS, in a file | `shared/src/iosTest` | iOS simulator | iOS workflow, on `develop`; compiled in the build job |
 | Room tests on an in-memory database | `app/src/androidTest/.../alarm/AlarmDatabaseTest.kt` | apksim | apksim job |
 | Settings migration from SharedPreferences | `app/src/androidTest/.../settings` | apksim | apksim job |
 | End to end: screens through the menu, back, the alarm notification intent | `ScreensSmokeTest` | apksim | apksim job |
@@ -31,6 +31,27 @@ the repositories and settings, which are all interfaces bound in the Koin
 modules (`di/`). Koin only looks a dependency up when it is needed, so `AppModulesTest` creates every
 definition to catch a missing one before a screen does. Device tests get the real graph from
 `KoinPlatform.getKoin()`.
+
+## iOS tests on a Mac
+
+```
+./gradlew iosSimulatorArm64Test
+```
+
+runs the tests of `core/`, `shared/` and `ui/` in an iOS simulator, and starts and stops the simulator by
+itself. The reports are in each module's `build/reports/tests/iosSimulatorArm64Test`. The first run
+downloads Kotlin's compiler for iOS and takes several minutes. It needs a Mac with Apple silicon and:
+
+- **Xcode**, from the App Store. Open it once and let it install its components, with an iOS simulator;
+  `xcodebuild -downloadPlatform iOS` gets one later. If the build can't find Xcode:
+  `sudo xcode-select -s /Applications/Xcode.app`.
+- **Java 21**, such as `brew install --cask temurin@21`. `java -version` shows which one is used.
+- **The Android SDK**, because Gradle sets up the Android modules too. Android Studio installs it; Gradle
+  finds it through `ANDROID_HOME`, usually `~/Library/Android/sdk`, or `sdk.dir` in `local.properties`.
+
+GitHub is often short of Macs, so pull requests don't run these: Android CI compiles the shared code and
+its tests for iOS on Linux, and runs the same tests on the JVM. The iOS workflow runs them in a simulator
+after a merge to `develop` that touches the shared code or the build, or when started by hand.
 
 ## apksim
 
