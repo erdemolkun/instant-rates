@@ -26,7 +26,8 @@ live USD, EUR, EUR/USD and gold (ONS) rates from Turkish sources, with charts an
 - `baselineprofile/`: startup benchmark and baseline profile generation.
 - `assets/`: pictures for the README and the Play listing (`playstore/`), and their sources (`art/`). Nothing
   in it ships in the app.
-- `docs/`: `testing.md` (what is tested where, how to run it), `server.md`; `docs/plans/` holds
+- `docs/`: `development.md` (from a change to a release, with a diagram: keep it in step with the workflows),
+  `testing.md` (what is tested where, how to run it), `server.md`; `docs/plans/` holds
   past design plans, kept as history.
 
 Build types: `debug` (`.debug` application ID suffix), `release` (minified, signed with the debug
