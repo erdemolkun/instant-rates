@@ -165,6 +165,8 @@ class ScreenshotTest(private val case: Case) {
                     CompositionLocalProvider(LocalInspectionMode provides true) { Landing(SourcesStatus.LOADING) }
                 } +
                 screenStates("LandingScreenFailed") { Landing(SourcesStatus.FAILED) } +
+                screenStates("LandingScreenSaved") { Landing(shownRows = savedRows) } +
+                Case("LandingScreenSaved", Variant("light", widthDp = 400, heightDp = 500)) { Landing(shownRows = savedRows) } +
                 screen("ChartScreen") { Chart() } +
                 screen("AlarmsScreen") { Alarms() } +
                 screenStates("AlarmsScreenEmpty") { Alarms(items = emptyList()) } +
@@ -232,6 +234,9 @@ private val rows = listOf(
         cards = listOf(RateCardState(TestSources.ALTININ, ValueType.AVG, "Altın.in", "3.947,89 $")),
     ),
 )
+
+/** [rows] while the server hasn't answered yet, with the values from the last time. */
+private val savedRows = rows.map { row -> row.copy(cards = row.cards.map { it.copy(isSaved = it.value.isNotEmpty()) }) }
 
 /** Every rate with its values, unlike [rows], which has gaps to test. */
 private val releaseRows = listOf(

@@ -44,6 +44,22 @@ export class Settings {
     this.#write('sourceList', JSON.stringify(response));
   }
 
+  /** The server's last rates, so the page can show them until new ones arrive; null if there are none. */
+  get lastRates() {
+    try {
+      return JSON.parse(this.#read('lastRates'));
+    } catch {
+      return null;
+    }
+  }
+
+  /** A source that is missing this time, because its site is slow, keeps its last rates. */
+  setLastRates(response) {
+    const names = new Set(response.sources.map((s) => s.source));
+    const missing = (this.lastRates?.sources ?? []).filter((s) => !names.has(s.source));
+    this.#write('lastRates', JSON.stringify({ sources: [...response.sources, ...missing] }));
+  }
+
   #read(key) {
     try {
       return this.#storage.getItem(key);

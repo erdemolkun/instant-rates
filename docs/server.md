@@ -112,7 +112,8 @@ cost about $0.40. Artifact Registry keeps the 3 newest images, about 300 MB, wit
 ### Things to know
 
 - **Cold start:** after a quiet period the first request starts the server (about 1 s) and fetches
-  the sources (about 3 s).
+  the sources (about 3 s). Clients bridge that: the app and the website save the last rates they had and show
+  them in grey until new ones arrive. Alarms and charts don't use the saved ones.
 - **The rate sites see Google's IP addresses.** If a site blocks them, `/health` shows that
   source's error.
 - **Logs:** Cloud Run → `rates` → Logs in the console.

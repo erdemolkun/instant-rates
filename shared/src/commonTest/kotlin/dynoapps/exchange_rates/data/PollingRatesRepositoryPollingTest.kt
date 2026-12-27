@@ -36,11 +36,13 @@ class PollingRatesRepositoryPollingTest {
 
     private val sources = FakeSourcesRepository(listOf(TestData.altinIn, TestData.yapiKredi))
 
+    private val settings = FakeSettingsRepository()
+
     private fun TestScope.repository() = PollingRatesRepository(
         sources,
         FakeIntervals(),
         { type -> listOf(altinIn, yapiKredi).single { it.source == type } },
-        FakeSettingsRepository(),
+        settings,
         backgroundScope,
     )
 
@@ -111,5 +113,44 @@ class PollingRatesRepositoryPollingTest {
         runCurrent()
         assertEquals(1, altinIn.fetches)
         assertEquals(0, yapiKredi.fetches)
+    }
+
+    @Test
+    fun whenPollingEnds_theRatesAreSavedForTheNextStart() = runTest {
+        val repository = repository()
+        repository.setPolling(true)
+        runCurrent()
+        repository.setPolling(false)
+
+        val restarted = repository()
+        assertEquals(listOf(TestData.avgUsd(41f)), restarted.savedRates.value[TestSources.ALTININ.name])
+        // Alarms and charts use these, so old rates must not be there.
+        assertEquals(emptyMap(), restarted.latestRates.value)
+    }
+
+    @Test
+    fun aSourceThatHasNotAnswered_keepsItsSavedRates() = runTest {
+        repository().run {
+            setPolling(true)
+            runCurrent()
+            setPolling(false)
+        }
+        sources.sources.value = listOf(TestData.altinIn)
+        val restarted = repository()
+        restarted.setPolling(true)
+        runCurrent()
+        restarted.setPolling(false)
+
+        assertEquals(setOf(TestSources.ALTININ.name, TestSources.YAPIKREDI.name), repository().savedRates.value.keys)
+    }
+
+    @Test
+    fun withoutNewRates_theSavedOnesStay_andUnreadableOnesAreIgnored() = runTest {
+        settings.setLastRates("{")
+        val repository = repository()
+        repository.setPolling(false)
+
+        assertEquals(emptyMap(), repository.savedRates.value)
+        assertEquals("{", settings.lastRates.value)
     }
 }

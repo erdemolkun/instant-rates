@@ -59,6 +59,14 @@ const shownSources = () => enabledSources(sources, settings.sources);
 
 /** The latest value per line and rate type; kept while the server can't be reached. */
 let values = new Map();
+
+/** The values from the last visit, shown greyed until the server sends new ones. They are not for the chart. */
+let savedValues = new Map();
+try {
+  savedValues = readRates(settings.lastRates);
+} catch {
+  // Not what the server sends; do without.
+}
 let updatedAt = null;
 let failed = false;
 
@@ -100,7 +108,9 @@ function buildList() {
 
 function updateValues() {
   for (const { node, key, type } of cardValues) {
-    const value = values.get(key);
+    const saved = !values.has(key) && savedValues.has(key);
+    node.classList.toggle('saved', saved);
+    const value = saved ? savedValues.get(key) : values.get(key);
     const text = value === undefined ? '–' : format(value, type);
     if (node.textContent === text) continue;
     // Only changes fade, not the first value.
@@ -113,7 +123,7 @@ function updateStatus() {
   const status = $('status');
   status.classList.toggle('error', failed);
   const interval = strings.updateInterval(strings.seconds(settings.interval));
-  status.textContent = failed ? strings.offline : updatedAt ? `${interval} · ${strings.updatedAt(formatTime(updatedAt))}` : strings.loading;
+  status.textContent = failed ? strings.offline : updatedAt ? `${interval} · ${strings.updatedAt(formatTime(updatedAt))}` : savedValues.size > 0 ? strings.savedRates : strings.loading;
 }
 
 // --- The chart ---
@@ -256,6 +266,7 @@ const poller = new Poller({
     const latest = readRates(response);
     values = new Map([...values, ...latest]);
     history.add(latest, updatedAt);
+    settings.setLastRates(response);
     updateValues();
     updateStatus();
     updateChart();

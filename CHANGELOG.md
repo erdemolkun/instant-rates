@@ -3,6 +3,12 @@
 What changed for users in each version, newest first. The Release workflow
 (`docs/releasing.md`) puts a version's section in its GitHub release, so add one before releasing.
 
+## 0.7.1
+
+### Changed
+- When the app opens, it shows the last known rates in grey until new ones arrive, instead of empty cards. The
+  website does the same.
+
 ## 0.7
 
 ### Changed

@@ -14,7 +14,16 @@ import kotlinx.serialization.json.Json
 
 /** The latest rates of every source the server polls, with when each was fetched. */
 @Serializable
-data class RatesResponse(val sources: List<SourceRates>)
+data class RatesResponse(val sources: List<SourceRates>) {
+
+    /** The rates as text, for the app to keep between runs. */
+    fun toJson(): String = RatesJson.encodeToString(serializer(), this)
+
+    companion object {
+        /** Reads what [toJson] or the server wrote. Throws [IllegalArgumentException] if it can't. */
+        fun fromJson(json: String): RatesResponse = RatesJson.decodeFromString(serializer(), json)
+    }
+}
 
 @Serializable
 data class SourceRates(

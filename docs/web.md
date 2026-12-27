@@ -24,6 +24,8 @@ After changing a file in `web/public`, restart the server to see it.
 - **Polling:** it asks the server for all rates every 10 s, or the interval chosen, and only while
   the page is visible. After a failure it waits longer each time, up to a minute, and keeps showing the last
   rates.
+- **Saved rates:** the browser keeps the last rates too. The next visit shows them in grey until the server
+  answers, which takes some seconds when it was asleep. The chart doesn't use them.
 - **Chart:** it shows the last 20 intervals. The server keeps no history, so the chart starts
   empty when the page opens. Sell lines are dashed, as in the app.
 - **Choices** are saved in the browser.

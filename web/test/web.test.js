@@ -87,7 +87,8 @@ test('settings fall back to the defaults for missing, unknown or unreadable valu
   const blocked = { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } };
   for (const s of [storage(), storage({ sourceList: '{', interval: '7', theme: 'pink' }), blocked, null]) {
     const settings = new Settings(s);
-    assert.deepEqual([settings.sources, settings.sourceList, settings.interval, settings.theme], [[], null, 10, 'system']);
+    assert.deepEqual([settings.sources, settings.sourceList, settings.lastRates, settings.interval, settings.theme], [[], null, null, 10, 'system']);
+    assert.equal(readRates(settings.lastRates).size, 0);
     settings.setInterval(5);
     assert.equal(settings.interval, 5);
   }
@@ -99,8 +100,12 @@ test('settings are saved, but never without a source', () => {
   settings.setSources(['TCMB']);
   settings.setSources([]);
   settings.setSourceList(list);
+  settings.setLastRates(answer);
   assert.deepEqual(new Settings(saved).sources, ['TCMB']);
   assert.deepEqual(new Settings(saved).sourceList, list);
+  assert.deepEqual(readRates(new Settings(saved).lastRates), readRates(answer));
+  settings.setLastRates({ sources: [] });
+  assert.deepEqual(readRates(new Settings(saved).lastRates), readRates(answer));
 });
 
 test('both languages have the same texts', () => {

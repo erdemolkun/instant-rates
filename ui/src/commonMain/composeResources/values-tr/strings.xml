@@ -21,6 +21,7 @@
     <string name="theme_system">Sistem varsayılanı</string>
     <string name="menu">Menü</string>
     <string name="interval_hint">Veri yenileme sıklığı %1$s</string>
+    <string name="saved_rates_hint">Son bilinen kurlar, yenileniyor…</string>
     <string name="add_alarm">Alarm Ekle</string>
     <string name="add">Ekle</string>
     <string name="enter_value">Değer Giriniz</string>

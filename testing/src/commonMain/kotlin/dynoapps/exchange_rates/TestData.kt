@@ -90,6 +90,7 @@ object TestData {
     /** [RatesRepository] whose rates and events the test sets. */
     class FakeRatesRepository : RatesRepository {
         override val latestRates = MutableStateFlow<Map<SourceType, RatesEvent>>(emptyMap())
+        override val savedRates = MutableStateFlow<Map<String, List<Rate>>>(emptyMap())
         override val rateEvents = MutableSharedFlow<RatesEvent>(extraBufferCapacity = 16)
         override val isPolling = MutableStateFlow(true)
         var refreshes = 0
@@ -123,6 +124,7 @@ object TestData {
         alarmsEnabled: Boolean = true,
         themeMode: ThemeMode = ThemeMode.SYSTEM,
         sourceList: String? = null,
+        lastRates: String? = null,
     ) : SettingsRepository {
         override val isLoaded = true
 
@@ -130,6 +132,7 @@ object TestData {
 
         override val sources = MutableStateFlow(sources)
         override val sourceList = MutableStateFlow(sourceList)
+        override val lastRates = MutableStateFlow(lastRates)
         override val pollingIntervalMillis = MutableStateFlow(pollingIntervalMillis)
         override val alarmsEnabled = MutableStateFlow(alarmsEnabled)
         override val themeMode = MutableStateFlow(themeMode)
@@ -140,6 +143,10 @@ object TestData {
 
         override fun setSourceList(json: String) {
             sourceList.value = json
+        }
+
+        override fun setLastRates(json: String) {
+            lastRates.value = json
         }
 
         override fun setPollingIntervalMillis(millis: Long) {

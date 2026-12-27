@@ -68,6 +68,21 @@ class LandingViewModelTest {
     }
 
     @Test
+    fun savedRates_areShownAndMarked_untilTheirSourceAnswers() = runTest(dispatcher) {
+        rates.savedRates.value = mapOf(
+            TestSources.ALTININ.name to listOf(avgUsd(40f)),
+            TestSources.YAPIKREDI.name to listOf(buySellUsd(buy = 39f, sell = 39.5f)),
+        )
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        assertEquals(listOf("40.0" to true, "39.0" to true, "39.5" to true), viewModel.usdCards().map { it.value to it.isSaved })
+
+        rates.latestRates.value = mapOf(TestSources.ALTININ to event(TestSources.ALTININ, avgUsd(41f)))
+        advanceUntilIdle()
+        assertEquals(listOf("41.0" to false, "39.0" to true, "39.5" to true), viewModel.usdCards().map { it.value to it.isSaved })
+    }
+
+    @Test
     fun fillsTheCardsFromTheLatestRates() = runTest(dispatcher) {
         val viewModel = viewModel()
 
