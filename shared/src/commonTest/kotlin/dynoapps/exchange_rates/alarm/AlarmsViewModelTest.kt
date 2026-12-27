@@ -57,13 +57,18 @@ class AlarmsViewModelTest {
         override fun setUpdating(updating: Boolean) = Unit
     }
 
+    private object CanNotify : AlarmNotificationAccess {
+        override val canNotify = MutableStateFlow(true)
+        override fun refresh() = Unit
+    }
+
     private fun TestScope.viewModel(repository: AlarmsRepository, sources: SourcesRepository = NoSources): AlarmsViewModel {
         val viewModel = AlarmsViewModel(
             repository,
             sources,
             CoroutineScope(UnconfinedTestDispatcher(testScheduler)),
             formatter = { value, _ -> value.toString() },
-            notificationAccess = { true },
+            notificationAccess = CanNotify,
         ).also { viewModels += it }
         // A screen collecting the state keeps it updated.
         viewModel.uiState.launchIn(backgroundScope)

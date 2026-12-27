@@ -13,7 +13,7 @@ import dynoapps.exchange_rates.MainActivity
 import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.data.SourcesRepository
 import dynoapps.exchange_rates.notification.NotificationChannels
-import dynoapps.exchange_rates.util.alarmValueText
+import kotlinx.coroutines.runBlocking
 
 /**
  * [AlarmNotifier] that shows a system notification, which opens the app. Shows nothing if the
@@ -26,19 +26,13 @@ class NotificationAlarmNotifier(
 
     override fun notify(triggered: TriggeredAlarm) {
         val alarm = triggered.alarm
-        val value = alarm.value
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
         ) {
             return
         }
 
-        val message = context.getString(
-            if (triggered.crossedAbove) R.string.is_above_val else R.string.is_below_value,
-            sourcesRepository.source(alarm.source)?.name.orEmpty(),
-            alarm.rateType.code ?: alarm.rateType.name,
-            alarmValueText(value, alarm.rateType),
-        )
+        val message = runBlocking { triggered.message(sourcesRepository.source(alarm.source)?.name.orEmpty()) }
         // Opens the alarms screen, where the fired alarm is gone and others can be checked.
         val openAlarms = PendingIntent.getActivity(
             context,

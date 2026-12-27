@@ -1,9 +1,5 @@
 <resources>
     <string name="app_name">Anlık Kurlar</string>
-    <string name="sell">Satış</string>
-    <string name="buy">Alış</string>
-    <string name="is_below_value">%1$s %2$s %3$s değerininin altına indi</string>
-    <string name="is_above_val">%1$s %2$s %3$s değerininin üstüne çıktı</string>
     <string name="alarms">Alarmlar</string>
     <string name="alarm_notifications">Alarm Bildirimleri</string>
 

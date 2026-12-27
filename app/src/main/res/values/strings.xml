@@ -1,9 +1,5 @@
 <resources>
     <string name="app_name">Instant Currencies</string>
-    <string name="sell">Sell</string>
-    <string name="buy">Buy</string>
-    <string name="is_below_value">%1$s %2$s value drop below %3$s</string>
-    <string name="is_above_val">%1$s %2$s value reached above %3$s</string>
     <string name="alarms">Alarms</string>
     <string name="alarm_notifications">Alarm Notifications</string>
 

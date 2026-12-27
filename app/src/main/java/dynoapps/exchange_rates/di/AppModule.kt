@@ -12,7 +12,6 @@ import dynoapps.exchange_rates.AppInfo
 import dynoapps.exchange_rates.BuildConfig
 import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.ResumedPollingTracker
-import dynoapps.exchange_rates.ValueLabels
 import dynoapps.exchange_rates.alarm.AlarmNotificationAccess
 import dynoapps.exchange_rates.alarm.AlarmNotifier
 import dynoapps.exchange_rates.alarm.DefaultAlarmNotificationAccess
@@ -51,17 +50,11 @@ private val androidModule = module {
 
     single<ElapsedTime> { ElapsedTime(SystemClock::elapsedRealtime) }
 
-    // These texts come from Android's resources, not the screens' own: they are needed at app start,
-    // on the main thread, before those are ready.
+    // From Android's resources, not the screens' own: they are needed at app start, on the main
+    // thread, before those are ready.
     single<IntervalLabels> {
         val resources = androidContext().resources
         IntervalLabels { it.intervalLabel(resources) }
-    }
-
-    // Made anew for each user of them, not a singleton: they follow the device's language.
-    factory<ValueLabels> {
-        val context = androidContext()
-        ValueLabels(sell = context.getString(R.string.sell), buy = context.getString(R.string.buy))
     }
 
     factory<ResumedPollingTracker> { ResumedPollingTracker(get(), get()) }
