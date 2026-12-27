@@ -27,8 +27,13 @@ kotlin {
         }
         withHostTest {}
     }
-    iosArm64()
-    iosSimulatorArm64()
+    // What iosApp, the Xcode project, is linked with.
+    listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
+        target.binaries.framework {
+            baseName = "Rates"
+            isStatic = true
+        }
+    }
 
     sourceSets {
         commonMain.dependencies {
@@ -51,6 +56,10 @@ kotlin {
         androidMain.dependencies {
             // Newer than the one the multiplatform library brings.
             implementation(libs.androidx.navigation3.ui)
+        }
+        iosMain.dependencies {
+            implementation(libs.ktor.client.darwin)
+            implementation(libs.okio)
         }
         commonTest.dependencies {
             implementation(project(":testing"))

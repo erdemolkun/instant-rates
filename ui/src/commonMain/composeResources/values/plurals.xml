@@ -1,0 +1,11 @@
+<resources>
+    <!-- For iOS. Android has its own copy, which it reads faster at app start: change both. -->
+    <plurals name="sec_short">
+        <item quantity="one">%1$d sec</item>
+        <item quantity="other">%1$d secs</item>
+    </plurals>
+    <plurals name="min_short">
+        <item quantity="one">%1$d min</item>
+        <item quantity="other">%1$d mins</item>
+    </plurals>
+</resources>

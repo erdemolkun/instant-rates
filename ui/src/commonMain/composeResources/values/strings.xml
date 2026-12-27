@@ -43,4 +43,8 @@
     <string name="alarm_notifications_off">Notifications are off for this app, so your alarms can't alert you.</string>
     <string name="turn_on">Turn on</string>
     <string name="version_placeholder">v %1$s</string>
+    <string name="sell">Sell</string>
+    <string name="buy">Buy</string>
+    <string name="is_below_value">%1$s %2$s value drop below %3$s</string>
+    <string name="is_above_val">%1$s %2$s value reached above %3$s</string>
 </resources>

@@ -264,9 +264,9 @@ private fun AlarmsRoute(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var addAlarm by rememberSaveable(stateSaver = AddAlarmRequest.Saver) { mutableStateOf<AddAlarmRequest?>(null) }
     // Checked again on resume: the user may have just turned notifications on in the settings.
-    var canNotify by remember { mutableStateOf(viewModel.canNotify()) }
+    val canNotify by viewModel.canNotify.collectAsStateWithLifecycle()
     LifecycleResumeEffect(viewModel) {
-        canNotify = viewModel.canNotify()
+        viewModel.refreshCanNotify()
         onPauseOrDispose {}
     }
     AlarmsScreen(

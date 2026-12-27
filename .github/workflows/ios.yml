@@ -1,6 +1,6 @@
 name: iOS
 
-# Runs the tests of core, shared and ui in an iOS simulator, on a Mac. GitHub is often short of those, so
+# Runs the tests of core, shared and ui in an iOS simulator and builds the iOS app, on a Mac. GitHub is often short of those, so
 # this only runs on develop, after merging, and only when the shared code or the build changed. Pull
 # requests and releases don't wait for it: Android CI runs the same tests on the JVM, and compiles all
 # of it for iOS on Linux. docs/testing.md says how to run them on a Mac of your own.
@@ -11,6 +11,7 @@ on:
       - 'core/**'
       - 'shared/**'
       - 'ui/**'
+      - 'iosApp/**'
       - 'testing/**'
       - 'gradle/**'
       - '*.gradle.kts'
@@ -57,6 +58,12 @@ jobs:
               if not total:
                   sys.exit("No tests ran")
           PY
+
+      # In the same job as the tests, so that it doesn't need another Mac.
+      - name: Build the app
+        run: >
+          xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug
+          -destination 'generic/platform=iOS Simulator' build CODE_SIGNING_ALLOWED=NO
 
       - name: Upload the test report
         if: failure()

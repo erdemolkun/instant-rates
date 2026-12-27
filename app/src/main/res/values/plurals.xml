@@ -1,4 +1,5 @@
 <resources>
+    <!-- Also in ui/src/commonMain/composeResources, for iOS: change both. -->
     <plurals name="sec_short">
         <item quantity="one">%d sec</item>
         <item quantity="other">%d secs</item>

@@ -53,3 +53,7 @@ captures/
 projectFilesBackup/
 
 .kotlin
+
+# Xcode
+xcuserdata/
+iosApp/build/

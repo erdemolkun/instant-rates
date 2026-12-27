@@ -100,7 +100,7 @@ fun RateChart(
         // Looked up here, so the lines change with the theme.
         val color = RatesTheme.sourceColors
         val lines = remember(color) { LineCache(color) }
-        val legendItems = remember(legendLabel, color) { HashMap<ChartData.Line, LegendItem>() }
+        val legendItems = remember(legendLabel, color) { HashMap<ChartLine, LegendItem>() }
         val timeFormat = remember(startMillis) { TimeLabels(startMillis) }
         CartesianChartHost(
             chart = rememberCartesianChart(
@@ -167,7 +167,7 @@ fun RateChart(
 }
 
 /** The lines and time window of the chart's current model, set with it in the same transaction. */
-private val LinesKey = ExtraStore.Key<List<ChartData.Line>>()
+private val LinesKey = ExtraStore.Key<List<ChartLine>>()
 private val WindowKey = ExtraStore.Key<LongRange>()
 
 private fun ExtraStore.window(): LongRange = getOrNull(WindowKey) ?: 0L..1L

@@ -5,8 +5,11 @@ import dynoapps.exchange_rates.data.SourceColor
 /** A chart value: [seconds] since the chart's start, and the rate. */
 data class ChartPoint(val seconds: Long, val value: Float)
 
-/** One chart line, such as "Bank Sell", with its points from oldest to newest. */
-data class ChartSeries(val line: ChartData.Line, val points: List<ChartPoint>)
+/** A chart line's name and look: [dashed] tells two lines of one colour apart. */
+data class ChartLine(val name: String, val color: SourceColor, val dashed: Boolean = false)
+
+/** A chart line, such as "Bank Sell", with its points from oldest to newest. */
+data class ChartSeries(val line: ChartLine, val points: List<ChartPoint>)
 
 /**
  * What the chart shows: the lines with their points in the [windowSeconds] up to [endSeconds],
@@ -28,13 +31,10 @@ data class ChartUiState(
  * Not thread-safe: use from one thread.
  */
 class ChartData(
-    private val lines: List<Line>,
+    private val lines: List<ChartLine>,
     /** Chart times are seconds since this; rates fetched earlier are left out. */
     val startMillis: Long,
 ) {
-    /** A line's name and look: [dashed] tells two lines of one colour apart. */
-    data class Line(val name: String, val color: SourceColor, val dashed: Boolean = false)
-
     private val points: List<ArrayDeque<ChartPoint>> = lines.map { ArrayDeque() }
     private var endSeconds = 0L
 

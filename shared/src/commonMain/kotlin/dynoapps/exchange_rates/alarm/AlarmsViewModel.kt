@@ -49,8 +49,13 @@ class AlarmsViewModel(
     private val notificationAccess: AlarmNotificationAccess,
 ) : ViewModel() {
 
-    /** Whether a fired alarm can show its notification; check again when the screen resumes. */
-    fun canNotify(): Boolean = notificationAccess.canNotify()
+    /** Whether a fired alarm can show its notification. */
+    val canNotify: StateFlow<Boolean> = notificationAccess.canNotify
+
+    /** Checks [canNotify] again, for when the screen resumes. */
+    fun refreshCanNotify() {
+        notificationAccess.refresh()
+    }
 
     val uiState: StateFlow<AlarmsUiState> =
         combine(repository.alarms, repository.alarmsEnabled, sourcesRepository.sources, ::toUiState)

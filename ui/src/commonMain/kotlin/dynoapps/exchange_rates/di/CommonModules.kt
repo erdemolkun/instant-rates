@@ -2,6 +2,7 @@ package dynoapps.exchange_rates.di
 
 import dynoapps.exchange_rates.AppDatabase
 import dynoapps.exchange_rates.AppInfo
+import dynoapps.exchange_rates.ValueLabels
 import dynoapps.exchange_rates.alarm.AlarmChecker
 import dynoapps.exchange_rates.alarm.AlarmDao
 import dynoapps.exchange_rates.alarm.AlarmsRepository
@@ -17,6 +18,7 @@ import dynoapps.exchange_rates.settings.DataStoreSettingsRepository
 import dynoapps.exchange_rates.settings.SettingsRepository
 import dynoapps.exchange_rates.time.PollingIntervalManager
 import dynoapps.exchange_rates.time.PollingIntervals
+import dynoapps.exchange_rates.ui.resources.*
 import dynoapps.exchange_rates.util.DefaultRateFormatter
 import dynoapps.exchange_rates.util.RateFormatter
 import io.ktor.client.HttpClient
@@ -24,13 +26,15 @@ import kotlin.time.Duration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.getString
 import org.koin.core.module.Module
 import org.koin.dsl.module
 
 /**
  * What is the same on every platform. The platform's own modules add what these need from it: an
  * [AppInfo], the [AppDatabase], the settings' `DataStore`, the [HttpClient], an [ElapsedTime],
- * [IntervalLabels], the `ValueLabels`, and the `AlarmNotifier` and `AlarmNotificationAccess`.
+ * [IntervalLabels], and the `AlarmNotifier` and `AlarmNotificationAccess`.
  */
 val commonModules: List<Module>
     get() = listOf(dataModule, viewModelsModule)
@@ -89,6 +93,8 @@ private val dataModule = module {
 
     single<RatesRepository> { PollingRatesRepository(get(), get(), get(), get(), get(ApplicationScope)) }
 
-    // Made anew for each user of it, not a singleton: it follows the device's language.
+    // Made anew for each user of them, not singletons: both follow the device's language.
     factory<RateFormatter> { DefaultRateFormatter() }
+
+    factory<ValueLabels> { runBlocking { ValueLabels(sell = getString(Res.string.sell), buy = getString(Res.string.buy)) } }
 }
