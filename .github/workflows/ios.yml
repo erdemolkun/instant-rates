@@ -1,6 +1,6 @@
 name: iOS
 
-# Tests core and shared on iOS, and builds ui for it, which needs a Mac: Android CI tests them on the JVM. A workflow of its
+# Tests core, shared and ui on iOS, which needs a Mac: Android CI tests them on the JVM. A workflow of its
 # own, and only for changes that they are built from, because releases wait for Android CI and there is no iOS app yet.
 on:
   push:
@@ -52,14 +52,14 @@ jobs:
         uses: gradle/actions/setup-gradle@v5
 
       - name: Tests on an iOS simulator, and the build for devices
-        run: ./gradlew :core:iosSimulatorArm64Test :shared:iosSimulatorArm64Test :ui:compileKotlinIosArm64
+        run: ./gradlew :core:iosSimulatorArm64Test :shared:iosSimulatorArm64Test :ui:iosSimulatorArm64Test :ui:compileKotlinIosArm64
 
       - name: Count the tests
         shell: bash  # with pipefail, so that none fails the job
         run: |
           python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
           import glob, sys, xml.etree.ElementTree as ET
-          for module in ("core", "shared"):
+          for module in ("core", "shared", "ui"):
               files = glob.glob(f"{module}/build/test-results/iosSimulatorArm64Test/*.xml")
               total = sum(int(ET.parse(f).getroot().get("tests")) for f in files)
               print(f"Tests of {module} on iOS: {total}")
@@ -75,4 +75,5 @@ jobs:
           path: |
             core/build/reports/tests/
             shared/build/reports/tests/
+            ui/build/reports/tests/
           if-no-files-found: ignore

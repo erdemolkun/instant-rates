@@ -67,6 +67,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -466,7 +467,7 @@ private fun LandingScreenPreview() = RatesTheme {
     LandingScreen(SourcesStatus.READY, previewRows, "10 secs", {}, { _, _ -> }, {}, {}, {}, {})
 }
 
-@Preview(uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
+@Preview(uiMode = AndroidUiModes.UI_MODE_NIGHT_YES)
 @Composable
 private fun LandingScreenDarkPreview() = RatesTheme {
     LandingScreen(SourcesStatus.READY, previewRows, "10 secs", {}, { _, _ -> }, {}, {}, {}, {})

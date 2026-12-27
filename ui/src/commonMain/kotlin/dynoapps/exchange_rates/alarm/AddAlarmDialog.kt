@@ -50,7 +50,6 @@ import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.ui.compose.RatesTheme
 import dynoapps.exchange_rates.ui.resources.*
-import java.math.RoundingMode
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -75,8 +74,15 @@ internal fun isAcceptableAlarmInput(text: String): Boolean {
 internal fun parseAlarmInput(text: String): Float? = text.replace(',', '.').toFloatOrNull()
 
 /** [value] as plain text the value field accepts: no grouping, "." separator, at most 4 decimals. */
-internal fun alarmInputText(value: Float): String =
-    value.toBigDecimal().setScale(MAX_DECIMAL_DIGITS, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
+internal fun alarmInputText(value: Float): String {
+    val text = value.toString()
+    val decimals = text.substringAfter('.', missingDelimiterValue = "")
+    if (decimals.length <= MAX_DECIMAL_DIGITS || !decimals.all { it.isDigit() }) return text.removeSuffix(".0")
+    // Rounded as a whole number, so that a digit such as the last one of 38.12345 is exact.
+    val digits = (text.substringBefore('.') + decimals.take(MAX_DECIMAL_DIGITS + 1)).toLong()
+    val rounded = ((digits + 5) / 10).toString().padStart(MAX_DECIMAL_DIGITS + 1, '0')
+    return (rounded.dropLast(MAX_DECIMAL_DIGITS) + "." + rounded.takeLast(MAX_DECIMAL_DIGITS)).trimEnd('0').removeSuffix(".")
+}
 
 /**
  * The "add alarm" form: a value, whether to fire above or below it, and the source and rate type

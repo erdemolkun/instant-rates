@@ -5,8 +5,8 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-// The app's look, in Compose for Android and iOS: the theme, the texts and icons, and the screens that
-// have moved here from the app so far. The app's screenshot tests cover it.
+// The app's look, in Compose for Android and iOS: the theme, the texts and icons, and the
+// screens. Going from one to the other is still the app's. The app's screenshot tests cover it.
 
 kotlin {
     android {
@@ -24,6 +24,7 @@ kotlin {
         androidResources {
             enable = true
         }
+        withHostTest {}
     }
     iosArm64()
     iosSimulatorArm64()
@@ -36,6 +37,14 @@ kotlin {
             implementation(libs.compose.multiplatform.material3)
             implementation(libs.compose.multiplatform.material.ripple)
             implementation(libs.compose.multiplatform.ui.tooling.preview)
+            implementation(libs.koin.compose.viewmodel)
+            implementation(libs.kotlinx.datetime)
+            // Part of RateChart's signature.
+            api(libs.vico.compose.m3)
+        }
+        commonTest.dependencies {
+            implementation(project(":testing"))
+            implementation(kotlin("test"))
         }
     }
 }
