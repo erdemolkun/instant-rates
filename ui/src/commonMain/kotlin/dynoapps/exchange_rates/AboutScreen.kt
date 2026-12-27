@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -23,6 +24,7 @@ import dynoapps.exchange_rates.data.CurrencySource
 import dynoapps.exchange_rates.data.SourceColor
 import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.model.rates.RateType
+import dynoapps.exchange_rates.ui.compose.MaxContentWidth
 import dynoapps.exchange_rates.ui.compose.RatesTheme
 import dynoapps.exchange_rates.ui.compose.RatesTopAppBar
 import dynoapps.exchange_rates.ui.compose.SourceDot
@@ -52,21 +54,24 @@ fun AboutScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(padding)
                 .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            AppHeader(appName, version)
-            Text(
-                text = stringResource(Res.string.rate_sources),
-                style = MaterialTheme.typography.titleSmallEmphasized,
-                modifier = Modifier.padding(start = 8.dp, top = 24.dp),
-            )
-            Text(
-                text = stringResource(if (sources.isEmpty()) Res.string.sources_loading else Res.string.rate_sources_hint),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(start = 8.dp, top = 4.dp, end = 8.dp, bottom = 12.dp),
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
-                sources.forEachIndexed { index, source -> SourceItem(source, index, sources.size, onOpenWebsite) }
+            Column(Modifier.widthIn(max = MaxContentWidth).fillMaxWidth()) {
+                AppHeader(appName, version)
+                Text(
+                    text = stringResource(Res.string.rate_sources),
+                    style = MaterialTheme.typography.titleSmallEmphasized,
+                    modifier = Modifier.padding(start = 8.dp, top = 24.dp),
+                )
+                Text(
+                    text = stringResource(if (sources.isEmpty()) Res.string.sources_loading else Res.string.rate_sources_hint),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(start = 8.dp, top = 4.dp, end = 8.dp, bottom = 12.dp),
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+                    sources.forEachIndexed { index, source -> SourceItem(source, index, sources.size, onOpenWebsite) }
+                }
             }
         }
     }

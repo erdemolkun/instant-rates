@@ -1,5 +1,8 @@
 package dynoapps.exchange_rates
 
+import androidx.compose.material3.Text
+import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -12,6 +15,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.model.rates.RateType
@@ -39,9 +44,10 @@ class LandingScreenTest {
     private var longClicked: Pair<RateType, RateCardState>? = null
     private var sourcesClicks = 0
 
-    private fun showScreen(rows: List<RateRowState> = this.rows) {
+    private fun showScreen(rows: List<RateRowState> = this.rows, window: DpSize? = null) {
         composeRule.setContent {
-            RatesTheme {
+            val size = window?.let { DeviceConfigurationOverride.ForcedSize(it) } ?: DeviceConfigurationOverride { it() }
+            DeviceConfigurationOverride(size) { RatesTheme {
                 LandingScreen(
                     sourcesStatus = SourcesStatus.READY,
                     rows = rows,
@@ -52,8 +58,9 @@ class LandingScreenTest {
                     onIntervalClick = {},
                     onSourcesClick = { sourcesClicks++ },
                     onAddAlarmClick = {},
+                    chart = { rateType, modifier -> Text("Chart of $rateType", modifier) },
                 )
-            }
+            } }
         }
     }
 
@@ -76,6 +83,26 @@ class LandingScreenTest {
 
         assertEquals(RateType.USD, clickedRate)
         assertEquals(RateType.USD to altinUsd, longClicked)
+    }
+
+    @Test
+    fun onATablet_tappingACardShowsItsChartNextToTheRates() {
+        val altinEur = altinUsd.copy(value = "55.7324 TL")
+        showScreen(rows + RateRowState(RateType.EUR, cards = listOf(altinEur)), window = DpSize(1280.dp, 800.dp))
+        composeRule.onNodeWithText("Chart of USD").assertExists()
+
+        composeRule.onNodeWithTag(LandingScreenTags.card(RateType.EUR, altinEur.source, altinEur.valueType)).performClick()
+
+        composeRule.onNodeWithText("Chart of EUR").assertExists()
+        composeRule.onNodeWithText("Chart of USD").assertDoesNotExist()
+        assertEquals(null, clickedRate)
+    }
+
+    @Test
+    fun onAPhoneOnItsSide_thereIsNoChartNextToTheRates() {
+        showScreen(window = DpSize(900.dp, 400.dp))
+
+        composeRule.onNodeWithTag(LandingScreenTags.CHART_PANE).assertDoesNotExist()
     }
 
     @Test

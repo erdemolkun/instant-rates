@@ -58,7 +58,7 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * Screenshots of the whole app window, rendered on Robolectric by Roborazzi and compared with the
  * images in src/test/screenshots. Screens are captured at nine window sizes (400, 610 and 900 dp
- * wide by 400, 500 and 1000 dp tall), in the dark theme and at 1.5× font; dialogs and the
+ * wide by 400, 500 and 1000 dp tall) and a tablet's, in the dark theme and at 1.5× font; dialogs and the
  * navigation sheet open over their screen, in the light and dark themes and at 1.5× font.
  * Behaviour is covered by the unit and device tests, not here.
  *
@@ -111,6 +111,9 @@ class ScreenshotTest(private val case: Case) {
             listOf(400, 500, 1000).map { h -> Variant("w$w-h$h", widthDp = w, heightDp = h) }
         }
 
+        /** A 10 inch tablet on its side. */
+        private val tabletVariant = Variant("tablet", widthDp = 1280, heightDp = 800)
+
         /** A phone-sized screen in the dark theme and with a large font. */
         private val screenVariants = listOf(
             Variant("dark", widthDp = 400, heightDp = 500, dark = true),
@@ -128,7 +131,7 @@ class ScreenshotTest(private val case: Case) {
         private val turkishVariant = Variant("tr-font150", widthDp = 400, heightDp = 800, fontScale = 1.5f, locale = "tr")
 
         private fun screen(name: String, content: @Composable () -> Unit) =
-            (sizes + screenVariants).map { Case(name, it, content) }
+            (sizes + tabletVariant + screenVariants).map { Case(name, it, content) }
 
         private fun screenStates(name: String, content: @Composable () -> Unit) =
             screenVariants.map { Case(name, it, content) }
@@ -171,6 +174,8 @@ class ScreenshotTest(private val case: Case) {
                 Case("AlarmsScreenDelete", Variant("light", widthDp = 400, heightDp = 500)) { Alarms(openItem = 2) } +
                 screenStates("AboutScreen") { About() } +
                 Case("AboutScreen", Variant("light", widthDp = 400, heightDp = 720)) { About() } +
+                Case("AboutScreen", tabletVariant) { About() } +
+                Case("AlarmsScreenEmpty", tabletVariant) { Alarms(items = emptyList()) } +
                 open("LandingScreen_NavigationSheet", { Landing() }) { MenuSheet() } +
                 open("LandingScreen_ThemeDialog", { Landing() }) {
                     ThemeDialog(selected = ThemeMode.SYSTEM, onSelect = {}, onDismiss = {})
@@ -261,7 +266,7 @@ private val releaseRows = listOf(
 
 @Composable
 private fun Landing(status: SourcesStatus = SourcesStatus.READY, shownRows: List<RateRowState> = rows) =
-    LandingScreen(status, shownRows, "10 secs", {}, { _, _ -> }, {}, {}, {}, {})
+    LandingScreen(status, shownRows, "10 secs", {}, { _, _ -> }, {}, {}, {}, {}) { _, modifier -> SampleChart(modifier) }
 
 private val alarms = listOf(
     AlarmItemState(1, isAbove = true, value = "51,0000 TL", rateType = RateType.USD, sourceName = "Altın.in", sourceColor = altinInColor, isEnabled = true),
@@ -310,16 +315,19 @@ private fun Chart() = ChartScreen(
     onBack = {},
     onIntervalClick = {},
     onSourcesClick = {},
-    // The app's own chart, with sample rates in place of the view model's.
-    chart = { modifier ->
-        val model = remember { CartesianChartModelProducer().also { runBlocking { it.show(chartState) } } }
-        // In inspection mode Vico prepares the chart at once instead of on a background thread, so
-        // it's always there when the screenshot is taken.
-        CompositionLocalProvider(LocalInspectionMode provides true) {
-            RateChart(model, chartStart, RateType.USD, contentDescription = "Dollar / TL Graph", modifier = modifier)
-        }
-    },
+    chart = { modifier -> SampleChart(modifier) },
 )
+
+/** The app's own chart, with sample rates in place of the view model's. */
+@Composable
+private fun SampleChart(modifier: Modifier) {
+    val model = remember { CartesianChartModelProducer().also { runBlocking { it.show(chartState) } } }
+    // In inspection mode Vico prepares the chart at once instead of on a background thread, so
+    // it's always there when the screenshot is taken.
+    CompositionLocalProvider(LocalInspectionMode provides true) {
+        RateChart(model, chartStart, RateType.USD, contentDescription = "Dollar / TL Graph", modifier = modifier)
+    }
+}
 
 /** The sources with made-up sites. */
 @Composable
