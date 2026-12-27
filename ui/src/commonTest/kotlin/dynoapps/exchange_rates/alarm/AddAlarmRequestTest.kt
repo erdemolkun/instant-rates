@@ -4,9 +4,9 @@ import androidx.compose.runtime.saveable.SaverScope
 import dynoapps.exchange_rates.TestSources
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.model.rates.ValueType
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class AddAlarmRequestTest {
 

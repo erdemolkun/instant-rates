@@ -25,10 +25,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import dynoapps.exchange_rates.ui.compose.BackButton
 import dynoapps.exchange_rates.ui.compose.BarAction
@@ -111,13 +113,25 @@ fun ChartScreen(
                     chart(
                         Modifier
                             .fillMaxWidth()
-                            .height(dimensionResource(R.dimen.chart_height))
+                            .height(chartHeight(LocalWindowInfo.current.containerDpSize))
                             .padding(16.dp)
                             .testTag(ChartScreenTags.CHART),
                     )
                 }
             }
         }
+    }
+}
+
+/** The chart's height in a [window] this size: lower on small phones, and on them in landscape. */
+internal fun chartHeight(window: DpSize): Dp {
+    val shortSide = minOf(window.width, window.height)
+    val isLandscape = window.width > window.height
+    return when {
+        shortSide >= 400.dp -> 480.dp
+        shortSide >= 360.dp -> if (isLandscape) 240.dp else 420.dp
+        shortSide >= 320.dp -> if (isLandscape) 216.dp else 288.dp
+        else -> 288.dp
     }
 }
 

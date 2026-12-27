@@ -265,11 +265,7 @@ dependencies {
 
     implementation(libs.kotlinx.coroutines.android)
 
-    implementation(libs.kotlinx.datetime)
-
     implementation(libs.kermit)
-
-    implementation(libs.vico.compose.m3)
 
     implementation(libs.androidx.datastore.preferences)
 
