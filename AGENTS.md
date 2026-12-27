@@ -48,9 +48,10 @@ Use Java 21; Robolectric needs it for the unit tests.
 
 CI (`.github/workflows/android.yml`) runs the unit, screenshot, core and server tests, lint and the
 release builds, and an `apksim` job that launches both APKs, runs `.github/scripts/apksim-smoke.sh`
-and runs the device tests (`app/src/androidTest`) without an emulator. `ios.yml` runs the tests of
-`core/`, `shared/` and `ui/` on iOS, on a Mac; elsewhere, `./gradlew :ui:compileKotlinIosArm64` shows whether
-they compile. Make sure a change builds
+and runs the device tests (`app/src/androidTest`) without an emulator. It also compiles
+`core/`, `shared/`, `ui/` and their tests for iOS, which Linux can do. Running them there needs a Mac:
+`ios.yml` does it on `develop` after a merge, and `./gradlew iosSimulatorArm64Test` on a Mac of your own
+(`docs/testing.md` says what that needs). Make sure a change builds
 and its tests pass before calling it done.
 
 ### Screenshots
@@ -100,6 +101,9 @@ computer); otherwise it uses the Cloud Run server. Release builds only allow `ht
   sell line in the chart". The body says why.
 - A user-visible change gets a line in `CHANGELOG.md`, under the next version to release. Releases
   are tags on `develop`, made by the Release workflow: see `docs/releasing.md`.
+- Merge a pull request when Android CI passes; it doesn't wait for the iOS tests. Don't start `ios.yml` on
+  a branch unless asked. When it fails on `develop`, say so and fix it in a pull request of its own. If no
+  Mac was free ("not acquired by Runner"), start it again once and leave it at that.
 - A pull request description says what changed, why, and how it was tested.
 - Never commit secrets: `signing/release.jks`, `signing/*.signing.properties`, `local.properties`
   (all git-ignored). `signing/debug.keystore` is the shared debug key and is meant to be tracked.
