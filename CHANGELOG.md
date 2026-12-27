@@ -3,17 +3,17 @@
 What changed for users in each version, newest first. The Release workflow
 (`docs/releasing.md`) puts a version's section in its GitHub release, so add one before releasing.
 
+## 0.7
+
+### Changed
+- Rates, buttons and switches are now blue instead of amber, in both themes and on the website.
+
 ## 0.6.8
 
 ### Changed
 - On a tablet, the chart is next to the rates. Tap a rate to see its chart there.
 - On a tablet, the chart screen's chart fills the screen, and the alarms and the sources on the About
   screen are no longer stretched across it.
-
-## 0.7
-
-### Changed
-- Rates, buttons and switches are now blue instead of amber, in both themes and on the website.
 
 ## 0.6.7
 
