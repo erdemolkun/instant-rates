@@ -3,10 +3,11 @@ plugins {
     alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
 }
 
-// The app's look, in Compose for Android and iOS: the theme, the texts and icons, and the
-// screens. Going from one to the other is still the app's. The app's screenshot tests cover it.
+// The app's look, in Compose for Android and iOS: the theme, the texts and icons, the
+// screens and going from one to the other. RatesApp is all of it. The app's screenshot tests cover it.
 
 kotlin {
     android {
@@ -38,13 +39,23 @@ kotlin {
             implementation(libs.compose.multiplatform.material.ripple)
             implementation(libs.compose.multiplatform.ui.tooling.preview)
             implementation(libs.koin.compose.viewmodel)
+            implementation(libs.androidx.lifecycle.runtime.compose)
+            implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+            implementation(libs.androidx.navigation3.runtime)
+            implementation(libs.navigation3.multiplatform.ui)
+            implementation(libs.kermit)
             implementation(libs.kotlinx.datetime)
             // Part of RateChart's signature.
             api(libs.vico.compose.m3)
         }
+        androidMain.dependencies {
+            // Newer than the one the multiplatform library brings.
+            implementation(libs.androidx.navigation3.ui)
+        }
         commonTest.dependencies {
             implementation(project(":testing"))
             implementation(kotlin("test"))
+            implementation(libs.kotlinx.serialization.json)
         }
     }
 }

@@ -3,7 +3,6 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.baselineprofile)
     alias(libs.plugins.roborazzi)
 }
@@ -249,14 +248,9 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui.tooling.preview)
-    implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.navigation3.runtime)
-    implementation(libs.androidx.navigation3.ui)
-    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
-    implementation(libs.kotlinx.serialization.core)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
-    implementation(libs.androidx.annotation)
     implementation(libs.androidx.core.ktx)
     // Installs the baseline profile on sideloaded installs too; Play does it on its own.
     implementation(libs.androidx.profileinstaller)
@@ -270,7 +264,6 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
 
     implementation(libs.koin.android)
-    implementation(libs.koin.compose.viewmodel)
 
     debugImplementation(libs.leakcanary)
 

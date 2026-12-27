@@ -1,6 +1,5 @@
 package dynoapps.exchange_rates.di
 
-import dynoapps.exchange_rates.api.RatesServerClient
 import dynoapps.exchange_rates.appcheck.AppCheckTokens
 import dynoapps.exchange_rates.appcheck.appCheckPlugin
 import io.ktor.client.HttpClient
@@ -10,8 +9,8 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
 /**
- * The HTTP client, the rates server client and its App Check tokens. The app talks only to the
- * rates server; the sources' sites are fetched by the server.
+ * The HTTP client for the rates server, and its App Check tokens. The app talks only to the rates
+ * server; the sources' sites are fetched by the server.
  */
 val networkModule = module {
 
@@ -31,12 +30,5 @@ val networkModule = module {
             }
             install(appCheckPlugin { appCheck })
         }
-    }
-
-    single<RatesServerClient> {
-        // The client is built on the first request rather than at app start: creating it loads the
-        // TLS trust store, which isn't free on the main thread.
-        val client by inject<HttpClient>()
-        RatesServerClient({ client })
     }
 }
