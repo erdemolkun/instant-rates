@@ -33,26 +33,26 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.data.CurrencySource
 import dynoapps.exchange_rates.data.SourceColor
 import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.ui.compose.RatesTheme
+import dynoapps.exchange_rates.ui.resources.*
 import java.math.RoundingMode
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 private const val MAX_DECIMAL_DIGITS = 4
 private const val MIN_ALARM_VALUE = 1.0
@@ -111,12 +111,12 @@ fun AddAlarmDialog(
         properties = DialogProperties(dismissOnClickOutside = false),
         icon = {
             Icon(
-                painter = painterResource(R.drawable.ic_logo),
+                painter = painterResource(Res.drawable.ic_logo),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
             )
         },
-        title = { Text(stringResource(R.string.add_alarm)) },
+        title = { Text(stringResource(Res.string.add_alarm)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -130,10 +130,10 @@ fun AddAlarmDialog(
                             showError = false
                         }
                     },
-                    label = { Text(stringResource(R.string.enter_value)) },
+                    label = { Text(stringResource(Res.string.enter_value)) },
                     isError = showError,
                     supportingText = if (showError) {
-                        { Text(stringResource(R.string.check_value)) }
+                        { Text(stringResource(Res.string.check_value)) }
                     } else {
                         null
                     },
@@ -146,18 +146,18 @@ fun AddAlarmDialog(
                     horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
                 ) {
                     DirectionOption(
-                        text = stringResource(R.string.above),
+                        text = stringResource(Res.string.above),
                         selected = isAbove,
                         shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
                     ) { isAbove = true }
                     DirectionOption(
-                        text = stringResource(R.string.below),
+                        text = stringResource(Res.string.below),
                         selected = !isAbove,
                         shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
                     ) { isAbove = false }
                 }
                 DropdownField(
-                    label = stringResource(R.string.sources),
+                    label = stringResource(Res.string.sources),
                     items = sources,
                     selected = source,
                     itemText = { it.name },
@@ -165,7 +165,7 @@ fun AddAlarmDialog(
                 )
                 if (rateTypes.isNotEmpty()) {
                     DropdownField(
-                        label = stringResource(R.string.rate_types),
+                        label = stringResource(Res.string.rate_types),
                         items = rateTypes,
                         selected = rateType,
                         itemText = { it.code.orEmpty() },
@@ -186,9 +186,9 @@ fun AddAlarmDialog(
                         onAdd(alarmValue, isAbove, alarmSource.type, alarmRateType)
                     }
                 },
-            ) { Text(stringResource(R.string.add)) }
+            ) { Text(stringResource(Res.string.add)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.dismiss)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.dismiss)) } },
     )
 }
 

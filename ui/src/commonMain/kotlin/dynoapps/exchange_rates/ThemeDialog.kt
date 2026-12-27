@@ -1,19 +1,19 @@
 package dynoapps.exchange_rates
 
-import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import dynoapps.exchange_rates.settings.ThemeMode
 import dynoapps.exchange_rates.ui.compose.InstantChoiceDialog
 import dynoapps.exchange_rates.ui.compose.RatesTheme
+import dynoapps.exchange_rates.ui.resources.*
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
-@get:StringRes
-private val ThemeMode.label: Int
+private val ThemeMode.label: StringResource
     get() = when (this) {
-        ThemeMode.LIGHT -> R.string.theme_light
-        ThemeMode.DARK -> R.string.theme_dark
-        ThemeMode.SYSTEM -> R.string.theme_system
+        ThemeMode.LIGHT -> Res.string.theme_light
+        ThemeMode.DARK -> Res.string.theme_dark
+        ThemeMode.SYSTEM -> Res.string.theme_system
     }
 
 /**
@@ -23,10 +23,10 @@ private val ThemeMode.label: Int
 @Composable
 fun ThemeDialog(selected: ThemeMode, onSelect: (ThemeMode) -> Unit, onDismiss: () -> Unit) {
     InstantChoiceDialog(
-        title = stringResource(R.string.theme),
+        title = stringResource(Res.string.theme),
         items = ThemeMode.entries.map { stringResource(it.label) },
         selected = selected.ordinal,
-        confirmText = stringResource(R.string.ok),
+        confirmText = stringResource(Res.string.ok),
         onSelect = { index -> onSelect(ThemeMode.entries[index]) },
         onDismiss = onDismiss,
     )

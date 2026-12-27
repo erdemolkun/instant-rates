@@ -61,8 +61,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
@@ -79,6 +77,9 @@ import dynoapps.exchange_rates.model.rates.icon
 import dynoapps.exchange_rates.ui.compose.BarAction
 import dynoapps.exchange_rates.ui.compose.RatesTheme
 import dynoapps.exchange_rates.ui.compose.tabularNumbers
+import dynoapps.exchange_rates.ui.resources.*
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Test tags for [LandingScreen]. */
 object LandingScreenTags {
@@ -131,10 +132,10 @@ fun LandingScreen(
             ) {
                 AssistChip(
                     onClick = onIntervalClick,
-                    label = { Text(stringResource(R.string.interval_hint, intervalSelection)) },
+                    label = { Text(stringResource(Res.string.interval_hint, intervalSelection)) },
                     leadingIcon = {
                         Icon(
-                            painterResource(R.drawable.ic_interval),
+                            painterResource(Res.drawable.ic_interval),
                             contentDescription = null,
                             modifier = Modifier.size(AssistChipDefaults.IconSize),
                         )
@@ -193,7 +194,7 @@ private fun LandingToolbar(
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             ) {
-                Icon(painterResource(R.drawable.ic_alarm_add), stringResource(R.string.add_alarm))
+                Icon(painterResource(Res.drawable.ic_alarm_add), stringResource(Res.string.add_alarm))
             }
         },
         modifier = modifier,
@@ -202,9 +203,9 @@ private fun LandingToolbar(
             toolbarContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         ),
     ) {
-        BarAction(R.drawable.ic_menu, stringResource(R.string.menu), onMenuClick)
-        BarAction(R.drawable.ic_interval, stringResource(R.string.time_interval), onIntervalClick)
-        BarAction(R.drawable.ic_sources, stringResource(R.string.sources), onSourcesClick)
+        BarAction(Res.drawable.ic_menu, stringResource(Res.string.menu), onMenuClick)
+        BarAction(Res.drawable.ic_interval, stringResource(Res.string.time_interval), onIntervalClick)
+        BarAction(Res.drawable.ic_sources, stringResource(Res.string.sources), onSourcesClick)
     }
 }
 
@@ -222,7 +223,7 @@ private fun SourcesLoading() {
         // Still in previews and screenshots, which can't wait for an endless animation to end.
         if (LocalInspectionMode.current) LoadingIndicator(progress = { 0.5f }) else LoadingIndicator()
         Text(
-            text = stringResource(R.string.sources_loading),
+            text = stringResource(Res.string.sources_loading),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.testTag(LandingScreenTags.SOURCES_NOTICE),
@@ -245,9 +246,9 @@ private fun SourcesFailed() {
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(painterResource(R.drawable.ic_cloud_off), contentDescription = null)
+            Icon(painterResource(Res.drawable.ic_cloud_off), contentDescription = null)
             Text(
-                text = stringResource(R.string.sources_failed),
+                text = stringResource(Res.string.sources_failed),
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.testTag(LandingScreenTags.SOURCES_NOTICE),
             )
@@ -374,7 +375,7 @@ fun RateCard(card: RateCardState, onClick: () -> Unit, onLongClick: () -> Unit, 
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = LocalIndication.current,
-                onLongClickLabel = stringResource(R.string.add_alarm),
+                onLongClickLabel = stringResource(Res.string.add_alarm),
                 onLongClick = onLongClick,
                 onClick = onClick,
             )
@@ -400,9 +401,9 @@ fun RateCard(card: RateCardState, onClick: () -> Unit, onLongClick: () -> Unit, 
  */
 @Composable
 fun NoProviderLabel(onSourcesClick: () -> Unit, modifier: Modifier = Modifier) {
-    val template = stringResource(R.string.no_provider_found)
-    val sourcesWord = stringResource(R.string.sources)
-    val selectSources = stringResource(R.string.select_sources)
+    val template = stringResource(Res.string.no_provider_found)
+    val sourcesWord = stringResource(Res.string.sources)
+    val selectSources = stringResource(Res.string.select_sources)
     val color = MaterialTheme.colorScheme.secondary
     val text = buildAnnotatedString {
         val parts = template.split(PLACEHOLDER, limit = 2)
@@ -415,7 +416,7 @@ fun NoProviderLabel(onSourcesClick: () -> Unit, modifier: Modifier = Modifier) {
     val inlineContent = mapOf(
         SOURCES_ICON_ID to InlineTextContent(Placeholder(1.4.em, 1.4.em, PlaceholderVerticalAlign.TextCenter)) {
             Icon(
-                painter = painterResource(R.drawable.ic_sources),
+                painter = painterResource(Res.drawable.ic_sources),
                 contentDescription = null,
                 tint = color,
                 modifier = Modifier

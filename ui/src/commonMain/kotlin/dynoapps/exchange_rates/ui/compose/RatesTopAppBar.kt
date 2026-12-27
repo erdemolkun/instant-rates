@@ -9,10 +9,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import dynoapps.exchange_rates.R
+import dynoapps.exchange_rates.ui.resources.*
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 /** The app's top bar: [title], a back button and optional [actions]. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -32,11 +33,11 @@ fun RatesTopAppBar(
 
 /** The back button of a top bar. */
 @Composable
-fun BackButton(onClick: () -> Unit) = BarAction(R.drawable.ic_arrow_back, stringResource(R.string.back), onClick)
+fun BackButton(onClick: () -> Unit) = BarAction(Res.drawable.ic_arrow_back, stringResource(Res.string.back), onClick)
 
 /** An icon button for an action in a top bar or toolbar. */
 @Composable
-fun BarAction(icon: Int, label: String, onClick: () -> Unit) {
+fun BarAction(icon: DrawableResource, label: String, onClick: () -> Unit) {
     IconButton(onClick = onClick) {
         Icon(painterResource(icon), contentDescription = label)
     }
@@ -46,6 +47,6 @@ fun BarAction(icon: Int, label: String, onClick: () -> Unit) {
 @Composable
 private fun RatesTopAppBarPreview() = RatesTheme {
     RatesTopAppBar(title = "Alarms", onBack = {}) {
-        BarAction(R.drawable.ic_sources, "Sources") {}
+        BarAction(Res.drawable.ic_sources, "Sources") {}
     }
 }

@@ -1,6 +1,5 @@
 package dynoapps.exchange_rates
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,20 +23,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.ui.compose.RatesTheme
+import dynoapps.exchange_rates.ui.resources.*
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 /** The bottom sheet with the chart screens and other destinations, opened fully expanded. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NavigationBottomSheet(
-    // Without the build type suffix, e.g. "0.4.10" for "0.4.10 Debug".
-    version: String = BuildConfig.VERSION_NAME.substringBefore(' '),
+    appName: String,
+    version: String,
     onChartSelected: (rateType: RateType) -> Unit,
     onAlarmsSelected: () -> Unit,
     onThemeSelected: () -> Unit,
@@ -56,6 +57,7 @@ fun NavigationBottomSheet(
     }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         NavigationSheetContent(
+            appName = appName,
             version = version,
             onChartSelected = { rateType -> navigate { onChartSelected(rateType) } },
             onAlarmsSelected = { navigate(onAlarmsSelected) },
@@ -67,6 +69,7 @@ fun NavigationBottomSheet(
 
 @Composable
 private fun NavigationSheetContent(
+    appName: String,
     version: String,
     onChartSelected: (rateType: RateType) -> Unit,
     onAlarmsSelected: () -> Unit,
@@ -79,7 +82,7 @@ private fun NavigationSheetContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                painter = painterResource(R.drawable.ic_logo),
+                painter = painterResource(Res.drawable.ic_logo),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.size(44.dp),
@@ -87,30 +90,30 @@ private fun NavigationSheetContent(
             Spacer(Modifier.width(8.dp))
             Column {
                 Text(
-                    text = stringResource(R.string.app_name),
+                    text = appName,
                     style = MaterialTheme.typography.titleMediumEmphasized,
                     color = MaterialTheme.colorScheme.secondary,
                 )
                 Text(
-                    text = stringResource(R.string.version_placeholder, version),
+                    text = stringResource(Res.string.version_placeholder, version),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.secondary,
                 )
             }
         }
-        SectionTitle(stringResource(R.string.graph_types))
+        SectionTitle(stringResource(Res.string.graph_types))
         NavigationGroup(
-            NavigationItem(R.drawable.ic_dollar, "USD") { onChartSelected(RateType.USD) },
-            NavigationItem(R.drawable.ic_euro, "EURO") { onChartSelected(RateType.EUR) },
-            NavigationItem(R.drawable.ic_euro_dollar, "EURO / USD") { onChartSelected(RateType.EUR_USD) },
-            NavigationItem(R.drawable.ic_gold, "ONS") { onChartSelected(RateType.ONS) },
+            NavigationItem(Res.drawable.ic_dollar, "USD") { onChartSelected(RateType.USD) },
+            NavigationItem(Res.drawable.ic_euro, "EURO") { onChartSelected(RateType.EUR) },
+            NavigationItem(Res.drawable.ic_euro_dollar, "EURO / USD") { onChartSelected(RateType.EUR_USD) },
+            NavigationItem(Res.drawable.ic_gold, "ONS") { onChartSelected(RateType.ONS) },
         )
 
-        SectionTitle(stringResource(R.string.others))
+        SectionTitle(stringResource(Res.string.others))
         NavigationGroup(
-            NavigationItem(R.drawable.ic_alarm, stringResource(R.string.alarms), onAlarmsSelected),
-            NavigationItem(R.drawable.ic_theme, stringResource(R.string.theme), onThemeSelected),
-            NavigationItem(R.drawable.ic_info, stringResource(R.string.about), onAboutSelected),
+            NavigationItem(Res.drawable.ic_alarm, stringResource(Res.string.alarms), onAlarmsSelected),
+            NavigationItem(Res.drawable.ic_theme, stringResource(Res.string.theme), onThemeSelected),
+            NavigationItem(Res.drawable.ic_info, stringResource(Res.string.about), onAboutSelected),
         )
         Spacer(Modifier.height(16.dp))
     }
@@ -125,7 +128,7 @@ private fun SectionTitle(text: String) {
     )
 }
 
-private class NavigationItem(@param:DrawableRes val icon: Int, val text: String, val onClick: () -> Unit)
+private class NavigationItem(val icon: DrawableResource, val text: String, val onClick: () -> Unit)
 
 @Composable
 private fun NavigationGroup(vararg items: NavigationItem) {
@@ -152,5 +155,5 @@ private fun NavigationGroup(vararg items: NavigationItem) {
 @Preview(showBackground = true)
 @Composable
 private fun NavigationSheetContentPreview() = RatesTheme {
-    NavigationSheetContent(version = "0.4.10", onChartSelected = {}, onAlarmsSelected = {}, onThemeSelected = {}, onAboutSelected = {})
+    NavigationSheetContent(appName = "Instant Currencies", version = "0.4.10", onChartSelected = {}, onAlarmsSelected = {}, onThemeSelected = {}, onAboutSelected = {})
 }

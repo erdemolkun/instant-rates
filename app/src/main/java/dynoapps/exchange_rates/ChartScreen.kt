@@ -27,13 +27,14 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dynoapps.exchange_rates.ui.compose.BackButton
 import dynoapps.exchange_rates.ui.compose.BarAction
 import dynoapps.exchange_rates.ui.compose.RatesTheme
+import dynoapps.exchange_rates.ui.resources.*
+import org.jetbrains.compose.resources.stringResource
 
 /** Test tags for [ChartScreen]. */
 object ChartScreenTags {
@@ -65,12 +66,12 @@ fun ChartScreen(
             MediumFlexibleTopAppBar(
                 title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 subtitle = {
-                    Text(stringResource(R.string.interval_hint, interval), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(Res.string.interval_hint, interval), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 },
                 navigationIcon = { BackButton(onBack) },
                 actions = {
-                    BarAction(R.drawable.ic_interval, stringResource(R.string.time_interval), onIntervalClick)
-                    BarAction(R.drawable.ic_sources, stringResource(R.string.sources), onSourcesClick)
+                    BarAction(Res.drawable.ic_interval, stringResource(Res.string.time_interval), onIntervalClick)
+                    BarAction(Res.drawable.ic_sources, stringResource(Res.string.sources), onSourcesClick)
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = barColor, scrolledContainerColor = barColor),
                 scrollBehavior = scrollBehavior,
