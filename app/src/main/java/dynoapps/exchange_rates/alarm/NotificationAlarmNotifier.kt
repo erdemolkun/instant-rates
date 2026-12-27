@@ -12,10 +12,8 @@ import androidx.core.content.ContextCompat
 import dynoapps.exchange_rates.MainActivity
 import dynoapps.exchange_rates.R
 import dynoapps.exchange_rates.data.SourcesRepository
-import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.notification.NotificationChannels
-import dynoapps.exchange_rates.util.Formatter
-import java.util.Locale
+import dynoapps.exchange_rates.util.alarmValueText
 
 /**
  * [AlarmNotifier] that shows a system notification, which opens the app. Shows nothing if the
@@ -61,15 +59,5 @@ class NotificationAlarmNotifier(
         // One notification per alarm and direction; a newer one replaces it.
         val tag = if (triggered.crossedAbove) "increasing" else "decreasing"
         NotificationManagerCompat.from(context).notify(tag, alarm.notificationId, notification)
-    }
-
-    internal companion object {
-        /** The alarm's value as the notification shows it: ounce gold to 3 decimals, others to 5. */
-        fun alarmValueText(value: Float, rateType: RateType, locale: Locale = Locale.getDefault()): String =
-            if (rateType == RateType.ONS) {
-                Formatter(3, 0, locale).format(value)
-            } else {
-                Formatter(5, 1, locale).format(value)
-            }
     }
 }

@@ -1,7 +1,6 @@
 package dynoapps.exchange_rates.util
 
 import dynoapps.exchange_rates.model.rates.RateType
-import java.util.Locale
 
 /** Formats a rate value for display, such as "41,8500 TL" or "3.733,41 $". */
 fun interface RateFormatter {
@@ -9,12 +8,12 @@ fun interface RateFormatter {
 }
 
 /**
- * The app's rate formats in [locale]: gold to two decimals, currencies to two to five, followed by
+ * The app's rate formats in the language of [languageTag] (null is the device's): gold to two decimals, currencies to two to five, followed by
  * the unit ("TL", or "$" for ounce gold; none for the EUR/USD parity).
  */
-class RateValueFormat(locale: Locale = Locale.getDefault()) : RateFormatter {
-    private val gold = Formatter(2, 0, locale)
-    private val currency = Formatter(5, 2, locale)
+class RateValueFormat(languageTag: String? = null) : RateFormatter {
+    private val gold = Formatter(2, 0, languageTag)
+    private val currency = Formatter(5, 2, languageTag)
 
     /** The number alone, such as "41,8500". */
     fun number(value: Float, rateType: RateType): String = when (rateType) {
@@ -34,3 +33,11 @@ class RateValueFormat(locale: Locale = Locale.getDefault()) : RateFormatter {
 
 /** [RateFormatter] in the device's locale. */
 class DefaultRateFormatter : RateFormatter by RateValueFormat()
+
+/** An alarm's value as its notification shows it: ounce gold to 3 decimals, others to 5. */
+fun alarmValueText(value: Float, rateType: RateType, languageTag: String? = null): String =
+    if (rateType == RateType.ONS) {
+        Formatter(3, 0, languageTag).format(value)
+    } else {
+        Formatter(5, 1, languageTag).format(value)
+    }

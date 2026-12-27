@@ -9,25 +9,22 @@ import dynoapps.exchange_rates.TestData.buySellUsd
 import dynoapps.exchange_rates.TestData.event
 import dynoapps.exchange_rates.model.rates.AvgRate
 import dynoapps.exchange_rates.model.rates.RateType
-import dynoapps.exchange_rates.navigation.Chart
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.time.Clock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.job
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
-import kotlinx.coroutines.withTimeout
-import org.junit.After
-import org.junit.Assert.assertEquals
-import org.junit.Before
-import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChartViewModelTest {
 
-    @Before
+    @BeforeTest
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
     }
@@ -35,13 +32,11 @@ class ChartViewModelTest {
     /** Every view model a test made, so their coroutines end with the test. */
     private val viewModels = mutableListOf<ChartViewModel>()
 
-    @After
+    @AfterTest
     fun tearDown() {
-        // Like a cleared view model. Vico runs a chart model update on Dispatchers.Default, and it
-        // resumes on Dispatchers.Main when it ends even once cancelled, so wait for it while the test
-        // dispatcher is still Main: otherwise it fails whichever runTest comes next.
+        // Like a cleared view model: otherwise a state update could resume on Dispatchers.Main after
+        // resetMain and fail whichever test runs next.
         viewModels.forEach { it.viewModelScope.cancel() }
-        runBlocking { withTimeout(5_000) { viewModels.forEach { it.viewModelScope.coroutineContext.job.join() } } }
         Dispatchers.resetMain()
     }
 
@@ -51,7 +46,7 @@ class ChartViewModelTest {
     private val sources = FakeSourcesRepository(listOf(TestData.altinIn, TestData.yapiKredi.copy(chartIndex = 1)))
 
     private fun viewModel(rateType: RateType = RateType.USD) =
-        ChartViewModel(rates, sources, FakeIntervals(), ValueLabels(sell = "Sell", buy = "Buy"), Chart(rateType))
+        ChartViewModel(rates, sources, FakeIntervals(), ValueLabels(sell = "Sell", buy = "Buy"), rateType)
             .also { viewModels += it }
 
     private fun ChartViewModel.values() = chartState.value.series.associate { it.line.name to it.points.map { p -> p.value } }
@@ -68,7 +63,7 @@ class ChartViewModelTest {
 
     @Test
     fun plotsTheCachedRates_thenEveryNewOne() {
-        val now = System.currentTimeMillis()
+        val now = Clock.System.now().toEpochMilliseconds()
         rates.latestRates.value = mapOf(TestSources.ALTININ to event(TestSources.ALTININ, avgUsd(41f), time = now))
         val viewModel = viewModel()
         assertEquals(listOf(41f), viewModel.values().getValue("Altın.in"))
@@ -89,7 +84,7 @@ class ChartViewModelTest {
         val viewModel = viewModel()
         assertEquals(emptyList<String>(), viewModel.values().keys.toList())
 
-        rates.latestRates.value = mapOf(TestSources.ALTININ to event(TestSources.ALTININ, avgUsd(41f), time = System.currentTimeMillis()))
+        rates.latestRates.value = mapOf(TestSources.ALTININ to event(TestSources.ALTININ, avgUsd(41f), time = Clock.System.now().toEpochMilliseconds()))
         sources.sources.value = listed
         assertEquals(listOf("Altın.in", "Yapı Kredi Sell", "Yapı Kredi Buy"), viewModel.values().keys.toList())
         assertEquals(listOf(41f), viewModel.values().getValue("Altın.in"))
@@ -98,10 +93,10 @@ class ChartViewModelTest {
     @Test
     fun otherRateTypes_areIgnored() {
         val viewModel = viewModel(RateType.EUR)
-        rates.rateEvents.tryEmit(event(TestSources.ALTININ, avgUsd(41f), time = System.currentTimeMillis()))
+        rates.rateEvents.tryEmit(event(TestSources.ALTININ, avgUsd(41f), time = Clock.System.now().toEpochMilliseconds()))
         assertEquals(false, viewModel.chartState.value.hasData)
 
-        rates.rateEvents.tryEmit(event(TestSources.ALTININ, AvgRate(RateType.EUR, 48f), time = System.currentTimeMillis()))
+        rates.rateEvents.tryEmit(event(TestSources.ALTININ, AvgRate(RateType.EUR, 48f), time = Clock.System.now().toEpochMilliseconds()))
         assertEquals(listOf(48f), viewModel.values().getValue("Altın.in"))
     }
 

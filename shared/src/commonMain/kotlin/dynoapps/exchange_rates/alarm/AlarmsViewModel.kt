@@ -1,12 +1,12 @@
 package dynoapps.exchange_rates.alarm
 
-import androidx.annotation.DrawableRes
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dynoapps.exchange_rates.data.CurrencySource
 import dynoapps.exchange_rates.data.SourceColor
 import dynoapps.exchange_rates.data.SourcesRepository
-import dynoapps.exchange_rates.model.rates.icon
+import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.util.RateFormatter
 import dynoapps.exchange_rates.util.launchLogging
 import kotlinx.coroutines.CoroutineScope
@@ -16,11 +16,12 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
 /** One alarm as the alarms screen shows it. */
+@Immutable
 data class AlarmItemState(
     val id: Long,
     val isAbove: Boolean,
     val value: String,
-    @DrawableRes val rateIcon: Int?,
+    val rateType: RateType,
     val sourceName: String?,
     val sourceColor: SourceColor?,
     val isEnabled: Boolean,
@@ -83,7 +84,7 @@ class AlarmsViewModel(
         id = alarm.id,
         isAbove = alarm.isAbove,
         value = formatter.format(alarm.value, alarm.rateType),
-        rateIcon = alarm.rateType.icon,
+        rateType = alarm.rateType,
         sourceName = source?.name,
         sourceColor = source?.color,
         isEnabled = alarm.isEnabled,

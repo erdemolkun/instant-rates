@@ -4,7 +4,6 @@ import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import dynoapps.exchange_rates.di.appModules
 import dynoapps.exchange_rates.model.rates.RateType
-import dynoapps.exchange_rates.navigation.Chart
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -36,7 +35,7 @@ class AppModulesTest {
         val failures = definitions.mapNotNull { definition ->
             // Only the chart's ViewModel takes a parameter; the others ignore it.
             runCatching {
-                app.koin.get<Any>(definition.primaryType, definition.qualifier) { parametersOf(Chart(RateType.USD)) }
+                app.koin.get<Any>(definition.primaryType, definition.qualifier) { parametersOf(RateType.USD) }
             }.exceptionOrNull()?.let { "$definition: ${generateSequence(it) { e -> e.cause }.last()}" }
         }
 

@@ -1,14 +1,13 @@
 package dynoapps.exchange_rates.util
 
 import dynoapps.exchange_rates.model.rates.RateType
-import java.util.Locale
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class RateValueFormatTest {
 
-    private val turkish = RateValueFormat(Locale.forLanguageTag("tr-TR"))
-    private val english = RateValueFormat(Locale.US)
+    private val turkish = RateValueFormat("tr-TR")
+    private val english = RateValueFormat("en-US")
 
     @Test
     fun currencies_haveTwoToFiveDecimals_andTl() {

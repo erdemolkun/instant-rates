@@ -2,7 +2,6 @@ package dynoapps.exchange_rates
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartModelProducer
 import dynoapps.exchange_rates.data.CurrencySource
 import dynoapps.exchange_rates.data.RatesRepository
 import dynoapps.exchange_rates.data.SourceType
@@ -13,7 +12,6 @@ import dynoapps.exchange_rates.model.rates.BuySellRate
 import dynoapps.exchange_rates.model.rates.Rate
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.model.rates.rateOf
-import dynoapps.exchange_rates.navigation.Chart
 import dynoapps.exchange_rates.time.PollingIntervals
 import kotlin.time.Clock
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,11 +32,9 @@ class ChartViewModel(
     private val sourcesRepository: SourcesRepository,
     private val intervals: PollingIntervals,
     private val labels: ValueLabels,
-    route: Chart,
+    /** The rate type to chart. */
+    val rateType: RateType,
 ) : ViewModel() {
-
-    /** The rate type to chart, from the route. */
-    val rateType: RateType = route.rateType
 
     private var data: ChartData
 
@@ -46,9 +42,6 @@ class ChartViewModel(
 
     /** The chart's lines and time window; changes with every new rate and interval. */
     val chartState: StateFlow<ChartUiState>
-
-    /** The chart's Vico model, kept in step with [chartState] off the main thread. */
-    val chartModel = CartesianChartModelProducer()
 
     /** Chart times are seconds since this time. */
     val startMillis: Long
@@ -64,8 +57,6 @@ class ChartViewModel(
         data = newData()
         _chartState = MutableStateFlow(data.state(windowSeconds))
         chartState = _chartState.asStateFlow()
-        // One update at a time, in order; the conversion runs on Vico's background thread.
-        viewModelScope.launch { chartState.collect { chartModel.show(it) } }
 
         viewModelScope.launch {
             ratesRepository.rateEvents.collect { event ->

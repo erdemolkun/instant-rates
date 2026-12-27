@@ -4,13 +4,14 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
-// The app's data layer, for Android and, once there is an iOS app, for iOS: the settings, the list of
-// sources, polling their rates, and the alarms with their database. What only one platform has comes in through constructors: the
+// The app's data layer and ViewModels, for Android and, once there is an iOS app, for iOS: the settings, the list of
+// sources, polling their rates, the alarms with their database, and what the screens show of it all. What only one platform has comes in through constructors: the
 // app's Koin modules pass it.
 
 kotlin {
     compilerOptions {
-        // The database's constructor is an expect object, which Kotlin still calls beta.
+        // The database's constructor and the number format are declared here and written per platform,
+        // which Kotlin still calls beta.
         freeCompilerArgs.add("-Xexpect-actual-classes")
     }
     android {
@@ -37,6 +38,7 @@ kotlin {
             api(project(":core"))
             api(libs.androidx.datastore.preferences.core)
             api(libs.androidx.room.runtime)
+            api(libs.androidx.lifecycle.viewmodel)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kermit)
             // Only the @Immutable annotation, which tells Compose in the app what it can skip.
