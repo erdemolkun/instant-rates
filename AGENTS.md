@@ -9,13 +9,15 @@ live USD, EUR, EUR/USD and gold (ONS) rates from Turkish sources, with charts an
   Android (`di/AppModule.kt`).
 - `core/`: multiplatform Kotlin (JVM and iOS) shared by the app and the server, with nothing that is
   only in Java: models, the rates server's API and client (`api/`), alarms logic.
-- `shared/`: the app's data layer and ViewModels, multiplatform Kotlin for Android and iOS: settings (DataStore), the
+- `shared/`: the app's data layer and ViewModels, multiplatform Kotlin for Android, iOS and the desktop: settings (DataStore), the
   list of sources, polling, and alarms (Room). What only one platform has is passed in by its Koin module.
-- `ui/`: the app's look, in Compose Multiplatform for Android and iOS: the theme, every text and icon that a
+- `ui/`: the app's look, in Compose Multiplatform for Android, iOS and the desktop: the theme, every text and icon that a
   screen shows (`composeResources/`), the screens, Navigation 3 between them
   (routes in `navigation/Routes.kt`) and the Koin modules that are the same everywhere. `RatesApp` is all of it.
 - `iosApp/`: the Xcode project of the iOS app, not released yet. It only starts the code in `ui/`, whose
   `iosMain` has what is only on iOS. See `docs/ios.md`.
+- `desktopApp/`: the app in a desktop window, for the Mac, not released yet. Like `iosApp/` it only starts `ui/`, and has
+  what is only on a computer. See `docs/desktop.md`.
 - `testing/`: test doubles and data for the tests of `app/` and `shared/`.
 - `server/`: the rates server (Kotlin, JVM). It fetches the sources' sites; the app only talks to
   this server. Only the server knows the sources (`SourceCatalog.kt`): never hard-code one in the app,
@@ -43,13 +45,15 @@ Use Java 21; Robolectric needs it for the unit tests.
 ./gradlew testDebugUnitTest                     # unit tests
 ./gradlew verifyRoborazziDebug                  # unit tests + screenshot comparison
 ./gradlew :shared:testAndroidHostTest :ui:testAndroidHostTest   # shared code
+./gradlew :desktopApp:test :shared:jvmTest :ui:jvmTest          # the desktop app
+./gradlew :desktopApp:run                       # the desktop app itself
 ./gradlew :core:jvmTest :server:test            # core and the server
 (cd web && node --test)                         # website
 ./gradlew lintDebug                             # lint, as CI runs it
 ./gradlew :server:run                           # local rates server on :8080
 ```
 
-CI (`.github/workflows/android.yml`) runs the unit, screenshot, core and server tests, lint and the
+CI (`.github/workflows/android.yml`) runs the unit, screenshot, desktop, core and server tests, lint and the
 release builds, and an `apksim` job that launches both APKs, runs `.github/scripts/apksim-smoke.sh`
 and runs the device tests (`app/src/androidTest`) without an emulator. It also compiles
 `core/`, `shared/`, `ui/` and their tests for iOS, which Linux can do. Running them there needs a Mac:

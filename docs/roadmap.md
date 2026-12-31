@@ -8,7 +8,7 @@ What comes next for the app outside Android, in the order that makes sense today
 |---|---|---|
 | Android | Yes | Released |
 | iPhone and iPad | Yes | Runs in the simulator, not on a real device yet, and not released ([ios.md](ios.md)) |
-| Mac | It could | Not started; the shared code compiles for it (below) |
+| Mac | Yes | Runs in a window from the source code, not packaged or released ([desktop.md](desktop.md)) |
 | Website | No, a copy in JavaScript | Released with the server ([web.md](web.md)) |
 
 The screens, navigation, settings, alarms and networking are in `core/`, `shared/` and `ui/`. A platform adds
@@ -40,24 +40,19 @@ the server to check them and send push notifications. That is a project of its o
 | The iPad app on a Mac | Almost no work, and it comes with the App Store release | Only on Macs with Apple silicon, and it feels like an iPad app |
 | A new app in SwiftUI | The most like a Mac app | Every screen written and kept up to date a second time |
 
-A trial on 27 December 2026 added a desktop (JVM) target to `shared/`, `testing/` and `ui/`. All the code compiled
-without changing the shared part, and its 92 tests passed. It needed only two small files: the number format and
-opening the database. The app has not been opened in a window yet, and Mac packages can only be made on a Mac.
+`desktopApp/` goes the first way. The shared code needed only two small files for it: the number format and opening the database.
+Mac packages can only be made on a Mac.
 
 ### Steps
 
-1. **Look at the iPad app on a Mac.** In Xcode, choose "My Mac (Designed for iPad)" and press Run. It needs a team for
-   signing. It shows at once how the screens feel in a window.
-   *Done when* we know whether that is already good enough.
-2. **Open the app in a window.** Add the desktop target and a small `desktopApp/` module that starts Koin and shows
-   `RatesApp`. It provides what `CommonModules.kt` lists: the app's name and version, the database and settings files in
-   `~/Library/Application Support`, the network client and a clock.
-   *Done when* rates, the chart, alarms and settings work after a restart, and Android CI runs the desktop tests.
+1. **Decide between the ways above.** Done: Compose for desktop.
+2. **Open the app in a window.** Done: rates, the chart, alarms and settings work, also after a restart, and Android CI runs
+   the desktop tests. It has only run on Linux so far, so the first look at it on a Mac is still to come.
 3. **Make it feel like a Mac app.** The window remembers its size and place, and has a menu with About, Settings and Quit
    and the usual shortcuts. Wide windows already get the tablet layout. Things that need a touch today, such as swiping an
    alarm to delete it, also need a way with the mouse and keyboard.
    *Done when* everything can be done without a touch screen.
-4. **Alarms and the menu bar.** Show alarms as Mac notifications. Let the app keep running in the menu bar, with a rate
+4. **Alarms and the menu bar.** Show alarms as the app's own Mac notifications, not the Script Editor's. Let the app keep running in the menu bar, with a rate
    next to the clock, so that alarms also work with the window closed. Check first how well notifications work from Java.
    *Done when* an alarm shows while the window is closed.
 5. **Package and release it.** Build a `.dmg` with the app's icon, sign it and have Apple notarize it, so that it opens
@@ -66,7 +61,7 @@ opening the database. The app has not been opened in a window yet, and Mac packa
    *Done when* a GitHub release has a `.dmg` that opens on a Mac that never saw the project.
 6. **Updates.** Start with a message that a new version is out, which links to the release page.
 
-Steps 1 and 2 are cheap, and decide the rest. Stop after them if a Mac app isn't worth keeping up.
+Look at the app on a Mac before step 3, and stop there if it isn't worth keeping up.
 
 ### To decide
 

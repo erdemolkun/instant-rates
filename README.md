@@ -60,4 +60,4 @@ Download the APK from the [latest release](https://github.com/erdemolkun/instant
 
 [From a change to a release](docs/development.md) shows how the app is built, checked and released, with a diagram.
 
-An iPhone app is in the works and a Mac app is planned: see the [roadmap](docs/roadmap.md).
+Apps for iPhone and Mac are in the works: see the [roadmap](docs/roadmap.md).

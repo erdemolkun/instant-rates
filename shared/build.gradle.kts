@@ -4,9 +4,9 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
-// The app's data layer and ViewModels, for Android and, once there is an iOS app, for iOS: the settings, the list of
-// sources, polling their rates, the alarms with their database, and what the screens show of it all. What only one platform has comes in through constructors: the
-// app's Koin modules pass it.
+// The app's data layer and ViewModels, for Android, iOS and the desktop: the settings, the list of sources,
+// polling their rates, the alarms with their database, and what the screens show of it all. What only one
+// platform has comes in through constructors: the platform's Koin module passes it.
 
 kotlin {
     compilerOptions {
@@ -30,6 +30,12 @@ kotlin {
             isReturnDefaultValues = true
         }
     }
+    // For desktopApp.
+    jvm {
+        compilerOptions {
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        }
+    }
     iosArm64()
     iosSimulatorArm64()
 
@@ -44,6 +50,9 @@ kotlin {
             // Only the @Immutable annotation, which tells Compose in the app what it can skip.
             implementation(project.dependencies.platform(libs.androidx.compose.bom))
             implementation(libs.androidx.compose.runtime.annotation)
+        }
+        jvmMain.dependencies {
+            implementation(libs.androidx.sqlite.bundled)
         }
         iosMain.dependencies {
             // Not on Android, where it would make the app half as big again: the phone has one.
@@ -61,6 +70,7 @@ kotlin {
 
 // Room generates the database's code for each platform.
 dependencies {
+    add("kspJvm", libs.androidx.room.compiler)
     add("kspAndroid", libs.androidx.room.compiler)
     add("kspIosArm64", libs.androidx.room.compiler)
     add("kspIosSimulatorArm64", libs.androidx.room.compiler)
