@@ -16,7 +16,7 @@ live USD, EUR, EUR/USD and gold (ONS) rates from Turkish sources, with charts an
   (routes in `navigation/Routes.kt`) and the Koin modules that are the same everywhere. `RatesApp` is all of it.
 - `iosApp/`: the Xcode project of the iOS app, not released yet. It only starts the code in `ui/`, whose
   `iosMain` has what is only on iOS. See `docs/ios.md`.
-- `desktopApp/`: the app in a desktop window, for the Mac, not released yet. Like `iosApp/` it only starts `ui/`, and has
+- `desktopApp/`: the app in a desktop window, released for the Mac as a `.dmg`. Like `iosApp/` it only starts `ui/`, and has
   what is only on a computer. See `docs/desktop.md`.
 - `testing/`: test doubles and data for the tests of `app/` and `shared/`.
 - `server/`: the rates server (Kotlin, JVM). It fetches the sources' sites; the app only talks to

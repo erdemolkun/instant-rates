@@ -64,6 +64,11 @@ jobs:
           Download the `.apk` file below on your phone and open it. It is signed with a different key than
           the Play version, so Android won't install it over that one: uninstall the Play version first,
           which also deletes its alarms and settings.
+
+          ### Installing on a Mac
+          For Macs with Apple silicon. The `.dmg` file is added below some minutes after the release. Open it and drag
+          the app to Applications. Apple hasn't checked the app, so macOS refuses to open it the first time: then go to
+          System Settings → Privacy & Security and choose **Open Anyway**.
           NOTES
           echo "VERSION_NAME=$version" >> "$GITHUB_ENV"
 
@@ -84,6 +89,40 @@ jobs:
             --generate-notes \
             --latest
           gh release view "v/$VERSION_NAME" --json url --jq '"Released: " + .url' >> "$GITHUB_STEP_SUMMARY"
+
+  # After the release and in a job of its own, because GitHub is often short of Macs: Android doesn't wait
+  # for one. If there was none, use "Re-run failed jobs" later.
+  mac:
+    needs: release
+    runs-on: macos-latest  # Apple silicon, and so is the package
+    timeout-minutes: 30
+    permissions:
+      contents: write  # to add the package to the release
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Build the package
+        run: ./gradlew :desktopApp:packageDmg
+
+      # Nothing else runs the packaged app, and it can lack a part of Java that the build has.
+      - name: Check that the packaged app starts
+        run: bash .github/scripts/mac-package-check.sh desktopApp/build/compose/binaries/main/dmg/*.dmg
+
+      - name: Add it to the release
+        run: |
+          version=$(./gradlew -q help | sed -n 's/^Version : //p' | head -1)
+          cp desktopApp/build/compose/binaries/main/dmg/*.dmg "instant-rates-mac-$version.dmg"
+          gh release upload "v/$version" "instant-rates-mac-$version.dmg" --clobber
 
   # After the release, so a problem with the page can't stop one.
   project-page:

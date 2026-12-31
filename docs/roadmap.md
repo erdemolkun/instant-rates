@@ -8,7 +8,7 @@ What comes next for the app outside Android, in the order that makes sense today
 |---|---|---|
 | Android | Yes | Released |
 | iPhone and iPad | Yes | Runs in the simulator, not on a real device yet, and not released ([ios.md](ios.md)) |
-| Mac | Yes | Runs in a window from the source code, not packaged or released ([desktop.md](desktop.md)) |
+| Mac | Yes | Released as a `.dmg` for Apple silicon, not checked by Apple ([desktop.md](desktop.md)) |
 | Website | No, a copy in JavaScript | Released with the server ([web.md](web.md)) |
 
 The screens, navigation, settings, alarms and networking are in `core/`, `shared/` and `ui/`. A platform adds
@@ -47,7 +47,7 @@ Mac packages can only be made on a Mac.
 
 1. **Decide between the ways above.** Done: Compose for desktop.
 2. **Open the app in a window.** Done: rates, the chart, alarms and settings work, also after a restart, and Android CI runs
-   the desktop tests. It has only run on Linux so far, so the first look at it on a Mac is still to come.
+   the desktop tests.
 3. **Make it feel like a Mac app.** The window remembers its size and place, and has a menu with About, Settings and Quit
    and the usual shortcuts. Wide windows already get the tablet layout. Things that need a touch today, such as swiping an
    alarm to delete it, also need a way with the mouse and keyboard.
@@ -55,16 +55,12 @@ Mac packages can only be made on a Mac.
 4. **Alarms and the menu bar.** Show alarms as the app's own Mac notifications, not the Script Editor's. Let the app keep running in the menu bar, with a rate
    next to the clock, so that alarms also work with the window closed. Check first how well notifications work from Java.
    *Done when* an alarm shows while the window is closed.
-5. **Package and release it.** Build a `.dmg` with the app's icon, sign it and have Apple notarize it, so that it opens
-   without a warning. This needs the same paid account as iOS. Building needs a Mac: do it in the Release workflow only,
-   because GitHub is often short of them.
-   *Done when* a GitHub release has a `.dmg` that opens on a Mac that never saw the project.
+5. **Package and release it.** Done in part: each release from 1.0 on has a `.dmg` for Apple silicon. Still to do is
+   signing it and having Apple notarize it, so that it opens without a warning. This needs the same paid account as iOS.
+   *Done when* the `.dmg` opens at once on a Mac that never saw the project.
 6. **Updates.** Start with a message that a new version is out, which links to the release page.
-
-Look at the app on a Mac before step 3, and stop there if it isn't worth keeping up.
 
 ### To decide
 
-- Is it for the Mac App Store, or only a download from GitHub? The download is simpler to start with.
-- Should it run on Macs with Intel? It would need a second package.
+- Is it for the Mac App Store too, or only a download from GitHub, as now?
 - Is the rate in the menu bar the main point? Then step 4 should come before step 3.

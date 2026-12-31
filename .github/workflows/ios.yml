@@ -1,9 +1,9 @@
 name: iOS
 
-# Runs the tests of core, shared and ui in an iOS simulator and builds the iOS app, on a Mac. GitHub is often short of those, so
-# this only runs on develop, after merging, and only when the shared code or the build changed. Pull
-# requests and releases don't wait for it: Android CI runs the same tests on the JVM, and compiles all
-# of it for iOS on Linux. docs/testing.md says how to run them on a Mac of your own.
+# Runs the tests of core, shared and ui in an iOS simulator, and builds the iOS app and the Mac package, on a
+# Mac. GitHub is often short of those, so this only runs on develop, after merging, and only when the shared
+# code, those apps or the build changed. Pull requests don't wait for it: Android CI runs the same tests on the
+# JVM, and compiles all of it for iOS on Linux. docs/testing.md says how to run them on a Mac of your own.
 on:
   push:
     branches: [ develop ]
@@ -12,6 +12,7 @@ on:
       - 'shared/**'
       - 'ui/**'
       - 'iosApp/**'
+      - 'desktopApp/**'
       - 'testing/**'
       - 'gradle/**'
       - '*.gradle.kts'
@@ -64,6 +65,12 @@ jobs:
         run: >
           xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug
           -destination 'generic/platform=iOS Simulator' build CODE_SIGNING_ALLOWED=NO
+
+      # Here too, so that a problem shows before a release: only a Mac can make the package.
+      - name: Build the Mac package, and check that it starts
+        run: |
+          ./gradlew :desktopApp:packageDmg
+          bash .github/scripts/mac-package-check.sh desktopApp/build/compose/binaries/main/dmg/*.dmg
 
       - name: Upload the test report
         if: failure()

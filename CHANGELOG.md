@@ -3,6 +3,14 @@
 What changed for users in each version, newest first. The Release workflow
 (`docs/releasing.md`) puts a version's section in its GitHub release, so add one before releasing.
 
+## 1.0
+
+### New
+- The app for the Mac, with rates and the live chart side by side, alarms and the dark theme. It needs a Mac with
+  Apple silicon (M1 or newer).
+
+Nothing changes on Android in this version.
+
 ## 0.7.1
 
 ### Changed

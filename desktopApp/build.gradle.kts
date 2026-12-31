@@ -1,3 +1,5 @@
+import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.compose.multiplatform)
@@ -44,8 +46,27 @@ compose.desktop {
         mainClass = "dynoapps.exchange_rates.MainKt"
         jvmArgs += listOf("-Dapp.version=$versionName", "-Drates.server.url=${property("ratesServerUrl")}")
         nativeDistributions {
+            targetFormats(TargetFormat.Dmg)
+            packageName = "Instant Currencies"
+            packageVersion = versionName
+            // The package has only the parts of Java that it names. These are what suggestRuntimeModules says is
+            // missing: saving the settings needs jdk.unsupported, for one.
+            modules("java.instrument", "java.management", "jdk.unsupported")
             macOS {
+                bundleID = "dynoapps.exchangerates.mac"
                 dockName = "Instant Currencies"
+                // Made from assets/art/orco_512.svg.
+                iconFile.set(project.file("icon.icns"))
+                // The languages it has, for macOS to choose from.
+                infoPlist {
+                    extraKeysRawXml = """
+                        <key>CFBundleLocalizations</key>
+                        <array>
+                            <string>en</string>
+                            <string>tr</string>
+                        </array>
+                    """.trimIndent()
+                }
             }
         }
     }
