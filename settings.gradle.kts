@@ -16,6 +16,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "instant-rates"
 include(":app")
+include(":desktopApp")
 include(":core")
 include(":shared")
 include(":ui")

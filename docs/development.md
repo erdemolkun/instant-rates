@@ -15,7 +15,7 @@ flowchart TD
 
     subgraph check [Check develop]
         ci2{Android CI again}
-        ios[iOS tests and build, on a Mac]
+        ios[iOS tests, iOS app and Mac package, on a Mac]
         deploy[Deploy the server and website]
     end
 
@@ -23,10 +23,12 @@ flowchart TD
         profile[Refresh the start-up profile]
         start[Start the Release workflow]
         github[GitHub release]
+        mac[Mac package, added to it]
         page[Project page]
         devices[Try it on real devices]
         profile -. optional .-> start
         start --> github --> page --> devices
+        github --> mac --> devices
     end
 
     merge -- always --> ci2
@@ -55,7 +57,7 @@ A merge starts up to three workflows:
 | Workflow | Runs when | What it does |
 |---|---|---|
 | Android CI | Always | The same checks again, on `develop`. It also builds the app bundle for Google Play. |
-| iOS | Shared code, `iosApp/` or the build changed | Runs the tests in a simulator and builds the Xcode project. |
+| iOS | Shared code, `iosApp/`, `desktopApp/` or the build changed | Runs the tests in a simulator, builds the Xcode project, and builds and starts the Mac package. |
 | Deploy server | The server, `web/`, `core/` or the build changed | Tests the server, deploys it with the website to Cloud Run, and checks that it answers. |
 
 If the iOS workflow fails, fix it in a pull request of its own. If GitHub had no Mac free, start it again once.
@@ -67,7 +69,8 @@ If the iOS workflow fails, fix it in a pull request of its own. If GitHub had no
 2. Raise the version in `gradle.properties` and add its section to `CHANGELOG.md`, in a pull request.
 3. When Android CI has passed on `develop`, start the **Release** workflow by hand. It refuses a commit that hasn't
    passed, a version that is already released, and one without a changelog section.
-4. It tags the commit and publishes the GitHub release, with the APK and screenshots. Then it copies the screenshots
+4. It tags the commit and publishes the GitHub release, with the APK and screenshots. A job of its own adds the Mac
+   package, some minutes later or when GitHub has a Mac free. Then it copies the screenshots
    to the [project page](https://erdemolkun.github.io/instant-rates/).
 
 [releasing.md](releasing.md) has the details, such as how the APK is signed.

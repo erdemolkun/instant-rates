@@ -2,7 +2,7 @@
 
 [![Android CI](https://github.com/erdemolkun/instant-rates/actions/workflows/android.yml/badge.svg?branch=develop)](https://github.com/erdemolkun/instant-rates/actions/workflows/android.yml)
 
-Instant Rates is an Android app that shows live dollar, euro and gold rates from several Turkish
+Instant Rates is an app for Android and the Mac that shows live dollar, euro and gold rates from several Turkish
 sources side by side.
 
 - **Compare sources:** see their rates at a glance, and choose which ones to show.
@@ -48,7 +48,9 @@ It has no ads and needs no account.
     </picture>
 </p>
 
-Download the APK from the [latest release](https://github.com/erdemolkun/instant-rates/releases/latest).
+Download the APK, or the app for a Mac with Apple silicon, from the
+[latest release](https://github.com/erdemolkun/instant-rates/releases/latest). How to install it on a Mac is in
+[docs/desktop.md](docs/desktop.md#install-it).
 
 <p align="center">
     <a href="https://play.google.com/store/apps/details?id=dynoapps.exchange_rates">
@@ -60,4 +62,4 @@ Download the APK from the [latest release](https://github.com/erdemolkun/instant
 
 [From a change to a release](docs/development.md) shows how the app is built, checked and released, with a diagram.
 
-An iPhone app is in the works and a Mac app is planned: see the [roadmap](docs/roadmap.md).
+An iPhone app is in the works: see the [roadmap](docs/roadmap.md).

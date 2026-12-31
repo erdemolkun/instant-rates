@@ -27,6 +27,13 @@ After publishing, the **Project page** workflow copies the current screenshots t
 https://erdemolkun.github.io/instant-rates/. That page is the `gh-pages` branch: change its text there.
 The workflow can also be run by itself, from the Actions tab.
 
+## The Mac package
+
+The workflow's `mac` job builds the `.dmg` after the release is published, starts it once and adds it. GitHub is often
+short of Macs: if the job found none, open the run later and choose **Re-run failed jobs**. The Android release is
+complete without it. The iOS workflow builds the same package on `develop`, so check that it passed before releasing.
+All apps have the version in `gradle.properties`.
+
 ## Baseline profile
 
 The APK includes the baseline profile in `app/src/main/generated/baselineProfiles`, which tells Android

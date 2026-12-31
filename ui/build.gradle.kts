@@ -6,7 +6,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-// The app's look, in Compose for Android and iOS: the theme, the texts and icons, the
+// The app's look, in Compose for Android, iOS and the desktop: the theme, the texts and icons, the
 // screens and going from one to the other. RatesApp is all of it. The app's screenshot tests cover it.
 
 kotlin {
@@ -26,6 +26,12 @@ kotlin {
             enable = true
         }
         withHostTest {}
+    }
+    // For desktopApp.
+    jvm {
+        compilerOptions {
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        }
     }
     // What iosApp, the Xcode project, is linked with.
     listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->

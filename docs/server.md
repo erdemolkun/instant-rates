@@ -97,8 +97,8 @@ the setup below is done.
    shows the server's address, `https://rates-<project number>.europe-west1.run.app`, and its
    health.
 
-The app uses `https://rates-1019368434528.europe-west1.run.app/` (`RATES_SERVER_URL` in
-`app/build.gradle.kts`); change it there if the server moves.
+The apps use `https://rates-1019368434528.europe-west1.run.app/`. If the server moves, change `ratesServerUrl` in
+`gradle.properties` and `RatesServerUrl` in `iosApp/iosApp/Info.plist`.
 
 ### Cost
 
