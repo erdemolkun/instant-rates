@@ -58,6 +58,9 @@ kotlin {
             // Not on Android, where it would make the app half as big again: the phone has one.
             implementation(libs.androidx.sqlite.bundled)
         }
+        // The same test for the platforms whose database is a file that the app opens by its path. Android's is
+        // tested in the app.
+        listOf(jvmTest, iosTest).forEach { it { kotlin.srcDir("src/fileDatabaseTest/kotlin") } }
         commonTest.dependencies {
             implementation(project(":testing"))
             implementation(kotlin("test"))
