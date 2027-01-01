@@ -64,9 +64,9 @@ runner, which starts an app in about a second without an emulator or KVM: it lau
 and minified release builds (`apksim-launch.sh`), taps through their screens with apksim's own
 `input` and view dump (`apksim-smoke.sh`), then runs the device tests in apksim's adb mode
 (`apksim-device-tests.sh`). A crash, an ANR or a failing test fails the job. A problem with the
-tool itself (no download, apksim unable to start, or its view dump or input failing in the smoke
-test) only warns, since the CLI can't be pinned to a
-version.
+tool itself only warns in the launch check and the smoke test, since the CLI can't be pinned to a version. The device
+tests are stricter: when they can't run, apksim is started once more, and then the job fails. Otherwise a run passes
+without them. If it was apksim's fault, re-run the failed job.
 
 Two things to know, from trying it in December 2026 (Android CLI 1.1.17205650, apksim on Android
 17):
