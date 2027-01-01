@@ -5,6 +5,7 @@ import { nearest, niceTicks } from '../public/chart.js';
 import { History } from '../public/history.js';
 import { Poller } from '../public/poller.js';
 import { linesFor, rateFormatter, readRates } from '../public/rates.js';
+import { navigate } from '../public/router.js';
 import { Settings } from '../public/settings.js';
 import { enabledSources, readSources } from '../public/sources.js';
 import { pickLanguage, stringsFor } from '../public/strings.js';
@@ -164,4 +165,54 @@ test('polls at the interval, backs off after failures, honours Retry-After and s
   assert.equal(await after(0), 5);
   poller.stop();
   mock.timers.reset();
+});
+
+/** A browser's history and address, as far as `navigate` uses them. */
+function browser() {
+  const steps = [{ state: null, hash: '' }];
+  let at = 0;
+  const hashOf = (address) => address.slice(1);
+  return {
+    steps,
+    get hash() { return steps[at].hash; },
+    open(type, wide) {
+      navigate(type, {
+        wide,
+        location: { pathname: '/', search: '', hash: steps[at].hash },
+        history: {
+          state: steps[at].state,
+          pushState: (state, _, address) => { steps.splice(++at, Infinity, { state, hash: hashOf(address) }); },
+          replaceState: (state, _, address) => { steps[at] = { state, hash: hashOf(address) }; },
+          back: () => { at--; },
+        },
+        show: () => {},
+      });
+    },
+  };
+}
+
+test('choosing rates on a wide window leaves nothing for the Back button', () => {
+  const page = browser();
+  for (const type of ['EUR', 'ONS', 'USD']) page.open(type, true);
+  assert.equal(page.hash, '#USD');
+  assert.equal(page.steps.length, 1);
+});
+
+test('on a phone a chart is one step over the list, however often one is opened', () => {
+  const page = browser();
+  for (const type of ['EUR', 'ONS', 'USD']) {
+    page.open(type, false);
+    assert.equal(page.hash, `#${type}`);
+    assert.equal(page.steps.length, 2);
+    page.open(null, false);
+    assert.equal(page.hash, '');
+  }
+});
+
+test('on a phone, going back from a chart that was opened by its address shows the list', () => {
+  const page = browser();
+  page.steps[0].hash = '#EUR';
+  page.open(null, false);
+  assert.equal(page.hash, '');
+  assert.equal(page.steps.length, 1);
 });

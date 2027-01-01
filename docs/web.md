@@ -30,6 +30,8 @@ After changing a file in `web/public`, restart the server to see it.
   empty when the page opens. Sell lines are dashed, as in the app.
 - **Choices** are saved in the browser.
 - **Wide windows** show the list and the chart side by side; phones show one at a time.
+- **Back button:** the address names the shown chart, such as `#EUR`, so it can be shared. On a wide window, choosing
+  another rate only changes the address: Back leaves the site. On a phone a chart is one step over the list.
 
 ## Things to know
 

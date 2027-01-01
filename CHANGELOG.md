@@ -3,6 +3,12 @@
 What changed for users in each version, newest first. The Release workflow
 (`docs/releasing.md`) puts a version's section in its GitHub release, so add one before releasing.
 
+## 1.0.3
+
+### Changed
+- On the website, choosing another currency no longer adds a step to the browser's history: Back returns to the page
+  you came from. On a phone, where the chart covers the list, Back returns to the list first.
+
 ## 1.0.2
 
 ### Changed

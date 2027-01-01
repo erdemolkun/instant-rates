@@ -2,6 +2,7 @@ import { Chart, colored } from './chart.js';
 import { History, WINDOW_POLLS } from './history.js';
 import { Poller } from './poller.js';
 import { INTERVALS, RATE_TYPES, linesFor, rateFormatter, readRates } from './rates.js';
+import { navigate } from './router.js';
 import { Settings } from './settings.js';
 import { enabledSources, readSources } from './sources.js';
 import { pickLanguage, stringsFor } from './strings.js';
@@ -295,9 +296,19 @@ for (const [id, label, open] of [
 buildList();
 updateStatus();
 route();
-window.addEventListener('hashchange', () => {
+const isWide = () => matchMedia('(min-width: 900px)').matches;
+const show = () => {
   route();
-  if (!matchMedia('(min-width: 900px)').matches) window.scrollTo(0, 0);
+  if (!isWide()) window.scrollTo(0, 0);
+};
+window.addEventListener('hashchange', show);
+// The links work without this too, such as in a new tab, but each would add a step to the history.
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('a[href^="#"]');
+  if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  // The browser's history; `history` here is the rates seen so far.
+  navigate(link.getAttribute('href').slice(1) || null, { wide: isWide(), history: window.history, location, show });
 });
 
 // Like the app, which polls only while it is on screen.
