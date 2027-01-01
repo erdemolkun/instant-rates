@@ -19,7 +19,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.koin.core.context.startKoin
 
 /** As small as a phone, which the screens are made for. Below that, texts and buttons no longer fit. */
-private val MINIMUM_SIZE = Dimension(400, 500)
+private val MINIMUM_SIZE = Dimension(400, 600)
 
 fun main() {
     // Without this ⌘Q ends a Mac app on the spot, before the window's content can save the last rates.
