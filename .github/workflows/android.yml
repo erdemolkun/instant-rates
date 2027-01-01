@@ -38,7 +38,8 @@ jobs:
       # comparing with src/test/screenshots. The pictures are in the
       # "screenshots" artifact, and any differences in "screenshot-diffs".
       - name: Unit and screenshot tests with coverage, shared, desktop, core and server tests
-        run: ./gradlew createDebugUnitTestCoverageReport :shared:testAndroidHostTest :ui:testAndroidHostTest :shared:jvmTest :ui:jvmTest :desktopApp:test :core:jvmTest :server:test -Proborazzi.test.verify=true
+        # coverageReport runs the app's, core's, server's and desktop's tests, and the shared ones on the JVM.
+        run: ./gradlew coverageReport :shared:testAndroidHostTest :ui:testAndroidHostTest -Proborazzi.test.verify=true
 
       # Kotlin's compiler for iOS, which isn't among the dependencies that Gradle's cache has.
       - name: Cache the iOS compiler
@@ -68,17 +69,9 @@ jobs:
       - name: Coverage summary
         if: always()
         run: |
-          report=app/build/reports/coverage/test/debug/report.xml
-          [ -f "$report" ] || exit 0
-          python3 - "$report" <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
-          import sys, xml.etree.ElementTree as ET
-          root = ET.parse(sys.argv[1]).getroot()
-          counters = {c.get("type"): c for c in root.findall("counter")}
-          for kind in ("LINE", "BRANCH"):
-              c = counters[kind]
-              covered, missed = int(c.get("covered")), int(c.get("missed"))
-              print(f"Unit test {kind.lower()} coverage: {100 * covered / (covered + missed):.0f}% ({covered}/{covered + missed})")
-          PY
+          # There is no report when a test failed.
+          [ -d build/reports/jacoco ] || exit 0
+          python3 .github/scripts/coverage-summary.py build/reports/jacoco | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Lint
         # Fails the build on lint errors; warnings are reported but don't block.
@@ -156,7 +149,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: reports
-          path: app/build/reports/
+          path: |
+            app/build/reports/
+            build/reports/jacoco/
           if-no-files-found: ignore
 
   apksim:

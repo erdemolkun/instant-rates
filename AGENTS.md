@@ -44,6 +44,7 @@ Use Java 21; Robolectric needs it for the unit tests.
 ./gradlew assembleRelease                       # minified APK
 ./gradlew testDebugUnitTest                     # unit tests
 ./gradlew verifyRoborazziDebug                  # unit tests + screenshot comparison
+./gradlew coverageReport                        # every module's unit tests, and how much of the code they cover
 ./gradlew :shared:testAndroidHostTest :ui:testAndroidHostTest   # shared code
 ./gradlew :desktopApp:test :shared:jvmTest :ui:jvmTest          # the desktop app
 ./gradlew :desktopApp:run                       # the desktop app itself

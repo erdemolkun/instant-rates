@@ -17,11 +17,12 @@ How the app is tested, checked against Google's
 | The packaged and shrunk desktop app: Java accepts its code, it starts and makes its files | `.github/scripts/desktop-app-check.sh` | JVM, in a virtual display | build job; the Mac package in the iOS workflow, on `develop` |
 | `shared/` and `ui/` on the desktop: the same tests again, with its own number format and database | their `src/commonTest` | JVM | build job |
 | Website: rates, formatting, chart axis, polling, settings and texts | `web/test`; serving it in `server/.../WebsiteTest.kt` | Node, JVM | build job |
-| Unit test coverage (JaCoCo, built into AGP) | `createDebugUnitTestCoverageReport` | JVM | build job, summary in the job page |
+| Unit test coverage of all modules (JaCoCo) | `coverageReport` | JVM | build job, a table on the run's page |
+| Alarms on Android: what a notification says and opens, its channel, and when it can't show | `app/src/test/.../alarm`, `.../notification` | JVM (Robolectric) | build job |
 | Launch check: the debug and minified release APKs start and run 20 s without crashing or an ANR | `.github/scripts/apksim-launch.sh` | apksim | apksim job |
 | Smoke test: taps through every screen and dialog (except the notification permission one) of the debug and minified release APKs, and back; reports whether live rates showed | `.github/scripts/apksim-smoke.sh` | apksim | apksim job |
 | Compose UI behaviour tests: landing, alarms, theme dialog | `app/src/androidTest` | apksim | apksim job |
-| The alarm database on iOS, in a file | `shared/src/iosTest` | iOS simulator | iOS workflow, on `develop`; compiled in the build job |
+| The alarm database on iOS and the desktop, in a file | `shared/src/fileDatabaseTest` | iOS simulator, JVM | build job; iOS workflow, on `develop` |
 | Room tests on an in-memory database | `app/src/androidTest/.../alarm/AlarmDatabaseTest.kt` | apksim | apksim job |
 | Settings migration from SharedPreferences | `app/src/androidTest/.../settings` | apksim | apksim job |
 | End to end: screens through the menu, back, the alarm notification intent | `ScreensSmokeTest` | apksim | apksim job |
@@ -89,11 +90,15 @@ The unit tests need Java 21: Robolectric runs Android 16 only on Java 21 or late
 
 ```
 ./gradlew testDebugUnitTest                          # unit tests (skips the screenshot captures)
-./gradlew createDebugUnitTestCoverageReport          # unit tests + coverage: app/build/reports/coverage/test/debug
+./gradlew coverageReport                             # all modules' unit tests + coverage: build/reports/jacoco
 ./gradlew verifyRoborazziDebug                       # screenshot tests, compared with src/test/screenshots
 ./gradlew recordRoborazziDebug                       # re-record the screenshots after a UI change
 ./gradlew connectedDebugAndroidTest                  # device tests, with a device or emulator attached
 ```
+
+`coverageReport` prints the coverage of each module, and the HTML reports show it line by line. With
+`-Proborazzi.test.verify=true` it also compares the screenshots, which cover most of the screens. Code that Room, Compose
+and others generate doesn't count, and neither do the device tests.
 
 After a deliberate UI change, re-record the screenshots and review the changed images in the diff
 before committing them. A failing screenshot test writes the expected, actual and difference

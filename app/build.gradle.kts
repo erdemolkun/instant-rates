@@ -132,7 +132,7 @@ android {
             applicationIdSuffix = ".debug"
             signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = false
-            // JaCoCo coverage of the unit tests: ./gradlew createDebugUnitTestCoverageReport
+            // For ./gradlew coverageReport, which is in the top-level build file.
             enableUnitTestCoverage = true
         }
         getByName("release") {
@@ -180,6 +180,17 @@ android {
 
         // Roborazzi screenshot tests run on Robolectric, which needs the app's resources.
         unitTests.isIncludeAndroidResources = true
+    }
+}
+
+// Robolectric loads the app's classes itself, without saying where they are from. JaCoCo leaves such classes out unless
+// told otherwise, and nearly all tests here use Robolectric. The Android plugin sets this too, so it has to be changed late.
+gradle.taskGraph.whenReady {
+    allTasks.filterIsInstance<Test>().filter { it.project == project }.forEach { test ->
+        test.extensions.findByType<JacocoTaskExtension>()?.apply {
+            isIncludeNoLocationClasses = true
+            excludes = listOf("jdk.internal.*")
+        }
     }
 }
 
