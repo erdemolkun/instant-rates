@@ -8,6 +8,9 @@
     <string name="dollar_tl_graph">Dolar / TL Grafiği</string>
     <string name="euro_tl_graph">Avro / TL Grafiği</string>
     <string name="euro_usd_graph">Avro / Dolar Grafiği</string>
+    <string name="gold_tl_graph">Altın (gram) / TL Grafiği</string>
+    <!-- %1$s is a chart's title. What screen readers say for the icon that opens it. -->
+    <string name="show_graph">Göster: %1$s</string>
     <string name="time_interval">Zaman Aralığı</string>
     <string name="select_time_interval">Güncelleme Sıklığını Seçiniz</string>
     <string name="select_at_least_one_source">En az bir kaynak seçmelisiniz</string>

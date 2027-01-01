@@ -4,6 +4,7 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
@@ -83,6 +84,26 @@ class LandingScreenTest {
 
         assertEquals(RateType.USD, clickedRate)
         assertEquals(RateType.USD to altinUsd, longClicked)
+    }
+
+    @Test
+    fun tappingTheIconOpensItsRateToo_butNotWithoutASource() {
+        showScreen()
+
+        composeRule.onNodeWithTag(LandingScreenTags.icon(RateType.USD)).performClick()
+
+        assertEquals(RateType.USD, clickedRate)
+        composeRule.onNodeWithTag(LandingScreenTags.icon(RateType.ONS_TRY)).assertDoesNotExist()
+    }
+
+    @Test
+    fun onATablet_tappingAnIconShowsItsChartAndMarksItsRow() {
+        showScreen(rows + RateRowState(RateType.EUR, cards = listOf(altinUsd)), window = DpSize(1280.dp, 800.dp))
+
+        composeRule.onNodeWithTag(LandingScreenTags.icon(RateType.EUR)).performClick()
+
+        composeRule.onNodeWithText("Chart of EUR").assertExists()
+        composeRule.onNodeWithTag(LandingScreenTags.row(RateType.EUR)).assertIsSelected()
     }
 
     @Test

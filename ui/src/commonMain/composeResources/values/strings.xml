@@ -8,6 +8,9 @@
     <string name="dollar_tl_graph">Dollar / TL Graph</string>
     <string name="euro_tl_graph">Euro / TL Graph</string>
     <string name="euro_usd_graph">Euro / Dollar Graph</string>
+    <string name="gold_tl_graph">Gold (gram) / TL Graph</string>
+    <!-- %1$s is a chart's title. What screen readers say for the icon that opens it. -->
+    <string name="show_graph">Show %1$s</string>
     <string name="time_interval">Time Interval</string>
     <string name="select_time_interval">Select Update Interval</string>
     <string name="select_at_least_one_source">Select at least one source.</string>
