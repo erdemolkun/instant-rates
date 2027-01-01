@@ -13,7 +13,56 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Skips the jobs below when nothing but the website or documents changed. They can't be left out with `paths`:
+  # without a run that passed, the Release workflow refuses the commit.
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read  # to list the changed files
+      actions: read  # to find the last commit of develop that passed
+    outputs:
+      full: ${{ steps.decide.outputs.full }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Decide what to check
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+        run: bash .github/scripts/needs-android-checks.sh | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # Instead of the jobs below; they run these tests too.
+  website:
+    needs: changes
+    if: needs.changes.outputs.full == 'false'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Website tests
+        run: node --test
+        working-directory: web
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      # The server has the website's files in it, and serves them.
+      - name: Server tests
+        run: ./gradlew :server:test
+
   build:
+    needs: changes
+    if: needs.changes.outputs.full != 'false'
     runs-on: ubuntu-latest
 
     steps:
@@ -159,6 +208,8 @@ jobs:
     # experimental runner, launches the debug and minified release builds, taps through their
     # screens, then runs the device tests.
     name: apksim launch check, smoke test and device tests
+    needs: changes
+    if: needs.changes.outputs.full != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 15
 

@@ -84,6 +84,13 @@ Not covered any more since the emulator job was removed: comparing how many rate
 minified builds show (it read the screen with `uiautomator`, which apksim lacks). The launch check
 still catches the minified build crashing.
 
+## What Android CI leaves out
+
+A change to nothing but the website and documents doesn't need the Android checks, so the `build` and `apksim` jobs are
+skipped, and the `website` job runs the website's and the server's tests. The run still passes, which releasing needs. On
+`develop` the change is compared with the last commit that passed, so a website change can't hide app code whose
+checks were cancelled. To check everything anyway, start Android CI by hand from the Actions tab.
+
 ## Running them
 
 The unit tests need Java 21: Robolectric runs Android 16 only on Java 21 or later.
