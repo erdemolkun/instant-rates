@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -71,11 +72,15 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.AndroidUiModes
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import dynoapps.exchange_rates.data.SourceType
 import dynoapps.exchange_rates.model.rates.RateType
 import dynoapps.exchange_rates.model.rates.ValueType
@@ -106,6 +111,12 @@ private val WIDE_WINDOW = 600.dp
 /** From this size the chart of the selected rate is next to the rates. A phone on its side is too low for it. */
 private val TWO_PANE_WIDTH = 840.dp
 private val TWO_PANE_HEIGHT = 480.dp
+
+/** Left and right of a card's texts. */
+private val CARD_PADDING = 16.dp
+
+/** More texts than the cards have, so that only the ones that change are measured again. */
+private const val MEASURED_TEXTS = 64
 
 /**
  * The main screen: the polling interval and a row of rate cards per rate type, under a toolbar.
@@ -181,18 +192,22 @@ fun LandingScreen(
                         when (sourcesStatus) {
                             SourcesStatus.LOADING -> SourcesLoading()
                             SourcesStatus.FAILED -> SourcesFailed()
-                            SourcesStatus.READY -> rows.forEach { row ->
-                                // Capture the rate type, not the row: a new row object arrives with every poll,
-                                // and capturing it would give every card new lambdas, so none could skip.
-                                val rateType = row.rateType
-                                RateRow(
-                                    row = row,
-                                    wrapCards = wrapCards,
-                                    isSelected = paneChart != null && rateType == chartRate,
-                                    onCardClick = { if (paneChart != null) chartRate = rateType else onCardClick(rateType) },
-                                    onCardLongClick = { card -> onCardLongClick(rateType, card) },
-                                    onSourcesClick = onSourcesClick,
-                                )
+                            SourcesStatus.READY -> {
+                                val cardWidth = rememberCardWidth(rows)
+                                rows.forEach { row ->
+                                    // Capture the rate type, not the row: a new row object arrives with every poll,
+                                    // and capturing it would give every card new lambdas, so none could skip.
+                                    val rateType = row.rateType
+                                    RateRow(
+                                        row = row,
+                                        cardWidth = cardWidth,
+                                        wrapCards = wrapCards,
+                                        isSelected = paneChart != null && rateType == chartRate,
+                                        onCardClick = { if (paneChart != null) chartRate = rateType else onCardClick(rateType) },
+                                        onCardLongClick = { card -> onCardLongClick(rateType, card) },
+                                        onSourcesClick = onSourcesClick,
+                                    )
+                                }
                             }
                         }
                     }
@@ -228,6 +243,36 @@ private fun List<RateRowState>.areSaved(): Boolean {
     val shown = flatMap { it.cards }.filter { it.value.isNotEmpty() }
     return shown.isNotEmpty() && shown.all { it.isSaved }
 }
+
+/**
+ * One width for every card, which fits the widest of them. It never gets smaller while the same sources are
+ * shown, or all cards would move whenever a rate has a digit less.
+ */
+@Composable
+private fun rememberCardWidth(rows: List<RateRowState>): Dp {
+    val cards = rows.flatMap { it.cards }
+    val measurer = rememberTextMeasurer(cacheSize = MEASURED_TEXTS)
+    val density = LocalDensity.current
+    val titleStyle = cardTitleStyle
+    val valueStyle = cardValueStyle
+    // Not a state: it only changes here, while the new rows are shown anyway.
+    val widest = remember(density, titleStyle, valueStyle, cards.map { it.title }) { intArrayOf(0) }
+    for (card in cards) {
+        widest[0] = maxOf(
+            widest[0],
+            measurer.measure(card.title, titleStyle, maxLines = 1).size.width,
+            measurer.measure(card.value, valueStyle, maxLines = 1).size.width,
+        )
+    }
+    return with(density) { widest[0].toDp() } + CARD_PADDING * 2
+}
+
+private val cardTitleStyle: TextStyle
+    @Composable get() = MaterialTheme.typography.labelMedium
+
+/** Between Material's large title, which leaves room for fewer cards, and its medium one, which is small for a rate. */
+private val cardValueStyle: TextStyle
+    @Composable get() = MaterialTheme.typography.titleLargeEmphasized.tabularNumbers.copy(fontSize = 18.sp, lineHeight = 24.sp)
 
 /** The chart of [rateType] under its title, as tall as the window. */
 @Composable
@@ -347,12 +392,13 @@ private fun StatusBarProtection(color: Color = MaterialTheme.colorScheme.backgro
 
 /**
  * The rate type's icon followed by its cards, or by a message when no enabled source provides the
- * rate. The cards continue on the next line with [wrapCards]; otherwise the row scrolls sideways.
- * [isSelected] marks the rate whose chart is next to the rates.
+ * rate. All cards are [cardWidth] wide. They continue on the next line with [wrapCards]; otherwise the row
+ * scrolls sideways. [isSelected] marks the rate whose chart is next to the rates.
  */
 @Composable
 fun RateRow(
     row: RateRowState,
+    cardWidth: Dp,
     wrapCards: Boolean,
     onCardClick: () -> Unit,
     onCardLongClick: (RateCardState) -> Unit,
@@ -365,7 +411,7 @@ fun RateRow(
                 card = card,
                 onClick = onCardClick,
                 onLongClick = { onCardLongClick(card) },
-                modifier = Modifier.testTag(LandingScreenTags.card(row.rateType, card.source, card.valueType)),
+                modifier = Modifier.width(cardWidth).testTag(LandingScreenTags.card(row.rateType, card.source, card.valueType)),
             )
         }
     }
@@ -459,16 +505,17 @@ fun RateCard(card: RateCardState, onClick: () -> Unit, onLongClick: () -> Unit, 
                 onClick = onClick,
             )
             .defaultMinSize(minWidth = 100.dp, minHeight = 72.dp)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = CARD_PADDING, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
     ) {
-        Text(card.title, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelLarge)
+        Text(card.title, color = MaterialTheme.colorScheme.onSurfaceVariant, style = cardTitleStyle, maxLines = 1)
         Text(
             text = card.value,
             // Without the colour of live rates until there is one.
             color = if (card.isSaved) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
-            style = MaterialTheme.typography.titleLargeEmphasized.tabularNumbers,
+            style = cardValueStyle,
+            maxLines = 1,
             modifier = Modifier.graphicsLayer { alpha = valueAlpha.value },
         )
     }
