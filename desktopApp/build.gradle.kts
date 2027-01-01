@@ -1,3 +1,7 @@
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
+import org.gradle.internal.os.OperatingSystem
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 plugins {
@@ -45,6 +49,14 @@ compose.desktop {
     application {
         mainClass = "dynoapps.exchange_rates.MainKt"
         jvmArgs += listOf("-Dapp.version=$versionName", "-Drates.server.url=${property("ratesServerUrl")}")
+        // The release package leaves out the library code that the app doesn't use, which is most of it.
+        buildTypes.release.proguard {
+            configurationFiles.from(project.file("proguard-rules.pro"))
+            // Crash reports stay readable.
+            obfuscate.set(false)
+            // Rewriting the code saves little more, and is what usually breaks an app.
+            optimize.set(false)
+        }
         nativeDistributions {
             targetFormats(TargetFormat.Dmg)
             packageName = "Instant Currencies"
@@ -69,5 +81,31 @@ compose.desktop {
                 }
             }
         }
+    }
+}
+
+// SQLite comes with a library for each system, and a package needs only its own.
+val sqliteLibrary: String = OperatingSystem.current().let { os ->
+    val name = if (os.isMacOsX) "osx" else if (os.isWindows) "windows" else "linux"
+    val arch = if (System.getProperty("os.arch") in listOf("aarch64", "arm64")) "arm64" else "x64"
+    "natives/${name}_$arch/"
+}
+tasks.matching { it.name == "proguardReleaseJars" }.configureEach {
+    val library = sqliteLibrary
+    doLast {
+        val jar = outputs.files.asFileTree.single { it.name.startsWith("sqlite-bundled-jvm") }
+        val smaller = File(temporaryDir, jar.name)
+        ZipFile(jar).use { zip ->
+            // Without it the app couldn't open its database.
+            check(zip.entries().asSequence().any { it.name.startsWith(library) }) { "No $library in ${jar.name}" }
+            ZipOutputStream(smaller.outputStream()).use { out ->
+                zip.entries().asSequence().filter { !it.name.startsWith("natives/") || it.name.startsWith(library) }.forEach {
+                    out.putNextEntry(ZipEntry(it.name))
+                    zip.getInputStream(it).copyTo(out)
+                    out.closeEntry()
+                }
+            }
+        }
+        smaller.copyTo(jar, overwrite = true)
     }
 }

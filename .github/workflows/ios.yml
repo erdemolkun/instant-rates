@@ -69,8 +69,8 @@ jobs:
       # Here too, so that a problem shows before a release: only a Mac can make the package.
       - name: Build the Mac package, and check that it starts
         run: |
-          ./gradlew :desktopApp:packageDmg
-          bash .github/scripts/mac-package-check.sh desktopApp/build/compose/binaries/main/dmg/*.dmg
+          ./gradlew :desktopApp:packageReleaseDmg
+          bash .github/scripts/mac-package-check.sh desktopApp/build/compose/binaries/main-release/dmg/*.dmg
 
       - name: Upload the test report
         if: failure()

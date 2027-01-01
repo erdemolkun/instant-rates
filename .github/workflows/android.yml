@@ -54,6 +54,17 @@ jobs:
           ./gradlew :ui:compileKotlinIosArm64 :core:compileTestKotlinIosSimulatorArm64
           :shared:compileTestKotlinIosSimulatorArm64 :ui:compileTestKotlinIosSimulatorArm64
 
+      # Shrinking can break it in ways that only show when it runs. The Mac package is made the same way, but
+      # only on develop (.github/workflows/ios.yml).
+      - name: Package the desktop app for Linux, and check that it starts
+        env:
+          SKIKO_RENDER_API: SOFTWARE
+          XDG_DATA_HOME: ${{ runner.temp }}/desktop-app
+        run: |
+          ./gradlew :desktopApp:createReleaseDistributable
+          app="desktopApp/build/compose/binaries/main-release/app/Instant Currencies"
+          xvfb-run -a bash .github/scripts/desktop-app-check.sh "$app/bin/Instant Currencies" "$app/lib/app" "$XDG_DATA_HOME/Instant Rates"
+
       - name: Coverage summary
         if: always()
         run: |

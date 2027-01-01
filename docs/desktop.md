@@ -25,13 +25,19 @@ You need Java 21 and the Android SDK, because Gradle sets up the Android modules
 ## Package it
 
 ```
-./gradlew :desktopApp:packageDmg        # in desktopApp/build/compose/binaries/main/dmg
+./gradlew :desktopApp:packageReleaseDmg        # in desktopApp/build/compose/binaries/main-release/dmg
 ```
 
 This needs a Mac, and the package is for the kind of Mac it is made on. It brings its own Java, so nothing else has to be
 installed. A package you made yourself opens without the detour above. The Release workflow makes the one in a release,
 and the iOS workflow makes one after each merge that could break it. Both start it with
 `.github/scripts/mac-package-check.sh`; don't run that on a Mac where you use the app.
+
+**Shrinking:** the release package leaves out the library code that the app doesn't use (ProGuard), and SQLite's copies for
+other systems, which makes it about a quarter smaller. What remains is mostly Java and the drawing engine. Code that is only
+found by its name has to be listed in `desktopApp/proguard-rules.pro`, or it is missing while the app runs. After adding or updating a library, try
+the shrunk app: `./gradlew :desktopApp:runRelease`. Android CI packages and starts it for Linux on every pull request,
+and has Java check all of its code.
 
 ## How it works
 
