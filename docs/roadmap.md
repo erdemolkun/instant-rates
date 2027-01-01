@@ -18,14 +18,14 @@ only its start, its notifications, its network engine and the places where its f
 
 1. **Try the iOS app on a real iPhone.** Still untested there: the chart, an alarm with its notification, Turkish
    texts, and swiping an alarm.
-2. **Remove what is left over from the move.** The interval texts are in both the app's `plurals.xml` and `ui/`, and
-   comments in the build files of `core/` and `shared/` still say that there is no iOS app.
-3. **Release to TestFlight.** This needs a paid Apple Developer account, signing in CI, Apple's privacy answers, and
-   screenshots of the iOS app.
-4. **Prove that requests come from the app.** Android sends a Firebase App Check token; iOS sends nothing. App Attest is
+2. **Release to TestFlight.** Ready: the privacy manifest, the answer about encryption, and a check that the app starts
+   ([ios.md](ios.md)). Still needed: a paid Apple Developer account, the app's entry in App Store Connect, and a
+   workflow that signs and uploads it.
+3. **Prove that requests come from the app.** Android sends a Firebase App Check token; iOS sends nothing. App Attest is
    Apple's way to do it. By default the server only counts requests without a token. It must not refuse them
    before the iPhone and Mac apps can send one.
-5. **Release to the App Store**, once testers have used it for a while.
+4. **Release to the App Store**, once testers have used it for a while. This also needs Apple's privacy answers and
+   screenshots of the iOS app.
 
 Later, if users ask for it: alarms that work while the app is closed. They are checked on the device, so this needs
 the server to check them and send push notifications. That is a project of its own, on every platform.

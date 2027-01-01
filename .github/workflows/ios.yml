@@ -1,7 +1,7 @@
 name: iOS
 
-# Runs the tests of core, shared and ui in an iOS simulator, and builds the iOS app and the Mac package, on a
-# Mac. GitHub is often short of those, so this only runs on develop, after merging, and only when the shared
+# Runs the tests of core, shared and ui in an iOS simulator, and builds and starts the iOS app and the Mac package,
+# on a Mac. GitHub is often short of those, so this only runs on develop, after merging, and only when the shared
 # code, those apps or the build changed. Pull requests don't wait for it: Android CI runs the same tests on the
 # JVM, and compiles all of it for iOS on Linux. docs/testing.md says how to run them on a Mac of your own.
 on:
@@ -18,6 +18,7 @@ on:
       - '*.gradle.kts'
       - 'gradle.properties'
       - '.github/workflows/ios.yml'
+      - '.github/scripts/ios-app-check.sh'
   workflow_dispatch:
 
 concurrency:
@@ -64,7 +65,21 @@ jobs:
       - name: Build the app
         run: >
           xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug
-          -destination 'generic/platform=iOS Simulator' build CODE_SIGNING_ALLOWED=NO
+          -destination 'generic/platform=iOS Simulator' -derivedDataPath iosApp/build
+          build CODE_SIGNING_ALLOWED=NO
+
+      - name: Check that the app starts
+        run: >
+          bash .github/scripts/ios-app-check.sh
+          iosApp/build/Build/Products/Debug-iphonesimulator/InstantRates.app iosApp/build/screenshots
+
+      - name: Upload the app's screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-screenshots
+          path: iosApp/build/screenshots/
+          if-no-files-found: ignore
 
       # Here too, so that a problem shows before a release: only a Mac can make the package.
       - name: Build the Mac package, and check that it starts

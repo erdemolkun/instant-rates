@@ -29,9 +29,12 @@
 	<!-- Lets Compose draw at 120 Hz; it stops the app without it. -->
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<!-- The app only uses https, which Apple doesn't ask export papers for. Without this it asks at every upload. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-	<!-- The rates server, the same as the Android app's (app/build.gradle.kts). -->
+	<!-- The rates server, the same as the other apps' (ratesServerUrl in gradle.properties). -->
 	<key>RatesServerUrl</key>
 	<string>https://rates-1019368434528.europe-west1.run.app/</string>
 	<key>UIApplicationSceneManifest</key>
