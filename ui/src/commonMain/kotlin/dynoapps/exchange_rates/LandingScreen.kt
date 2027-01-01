@@ -58,6 +58,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -66,6 +67,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.selected
@@ -98,6 +100,7 @@ object LandingScreenTags {
     const val NO_PROVIDER_SOURCES = "no_provider_sources"
     const val CHART_PANE = "chart_pane"
     fun row(rateType: RateType) = "rate_row_${rateType.id}"
+    fun icon(rateType: RateType) = "rate_icon_${rateType.id}"
     fun noProvider(rateType: RateType) = "no_provider_${rateType.id}"
     fun card(rateType: RateType, source: SourceType, valueType: ValueType) = "rate_card_${rateType.id}_${source.id}_${valueType.id}"
 }
@@ -122,7 +125,7 @@ private const val MEASURED_TEXTS = 64
  * The main screen: the polling interval and a row of rate cards per rate type, under a toolbar.
  *
  * On a large window [chart], which draws a rate type's chart in the given modifier's bounds, is next to
- * them. Tapping a card then shows its rate there, instead of calling [onCardClick].
+ * them. Tapping a card or its icon then shows its rate there, instead of calling [onCardClick].
  */
 @Composable
 fun LandingScreen(
@@ -425,7 +428,8 @@ fun RateRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RateIcon(row.rateType, isSelected)
+        // Without a card there is no source whose rates a chart could show.
+        RateIcon(row.rateType, isSelected, onClick = onCardClick.takeIf { row.cards.isNotEmpty() })
         when {
             row.cards.isEmpty() -> NoProviderLabel(
                 onSourcesClick = onSourcesClick,
@@ -443,22 +447,32 @@ fun RateRow(
     }
 }
 
-/** The rate type's icon, on a shape of its own that makes it easier to find. */
+/** The rate type's icon, on a shape of its own that makes it easier to find. Tapping it opens the chart, as on a card. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun RateIcon(rateType: RateType, isSelected: Boolean) {
+private fun RateIcon(rateType: RateType, isSelected: Boolean, onClick: (() -> Unit)?) {
     val colors = MaterialTheme.colorScheme
-    val shape = when (rateType) {
+    val description = stringResource(Res.string.show_graph, chartTitle(rateType))
+    val polygon = when (rateType) {
         RateType.USD -> MaterialShapes.Cookie9Sided
         RateType.EUR -> MaterialShapes.Cookie4Sided
         RateType.EUR_USD -> MaterialShapes.Clover4Leaf
         RateType.ONS -> MaterialShapes.Sunny
         RateType.ONS_TRY -> MaterialShapes.Gem
     }
+    val shape = polygon.toShape()
     Box(
         modifier = Modifier
             .size(52.dp)
-            .background(if (isSelected) colors.primaryContainer else colors.secondaryContainer, shape.toShape()),
+            .background(if (isSelected) colors.primaryContainer else colors.secondaryContainer, shape)
+            .clip(shape)
+            .then(
+                if (onClick == null) Modifier
+                else Modifier
+                    .testTag(LandingScreenTags.icon(rateType))
+                    .semantics { contentDescription = description }
+                    .clickable(role = Role.Button, onClick = onClick),
+            ),
         contentAlignment = Alignment.Center,
     ) {
         Icon(

@@ -137,7 +137,8 @@ internal fun chartTitle(rateType: RateType): String = stringResource(
         RateType.EUR -> Res.string.euro_tl_graph
         RateType.EUR_USD -> Res.string.euro_usd_graph
         RateType.ONS -> Res.string.ons_dollar_grapsh
-        RateType.USD, RateType.ONS_TRY -> Res.string.dollar_tl_graph
+        RateType.ONS_TRY -> Res.string.gold_tl_graph
+        RateType.USD -> Res.string.dollar_tl_graph
     },
 )
 

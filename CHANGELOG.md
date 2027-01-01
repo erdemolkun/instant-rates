@@ -8,6 +8,10 @@ What changed for users in each version, newest first. The Release workflow
 ### Changed
 - All rate cards are equally wide, and their text is a little smaller, so that more of them fit on the screen. The
   website has the same.
+- Tapping a currency's icon opens its chart, as tapping one of its cards does. The website's headings do the same.
+
+### Fixed
+- The chart of gram gold has its own title, instead of the dollar's.
 
 ## 1.0.1
 

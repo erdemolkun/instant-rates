@@ -97,7 +97,9 @@ function buildList() {
       });
       const empty = () =>
         el('p', { className: 'empty' }, `${strings.noProvider} `, el('button', { className: 'link', onclick: openSources }, strings.chooseSources));
-      const heading = el('h2', {}, icon(type), strings.rateTypes[type]);
+      // The heading opens the chart too, as a card does, unless no source has the rate.
+      const title = [icon(type), strings.rateTypes[type]];
+      const heading = el('h2', {}, ...(lines.length ? [el('a', { href: `#${type}` }, ...title)] : title));
       const row = el('section', { className: 'row' }, heading, lines.length ? el('div', { className: 'cards' }, ...cards) : empty());
       row.dataset.type = type;
       return row;
