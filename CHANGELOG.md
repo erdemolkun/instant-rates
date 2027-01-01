@@ -3,19 +3,15 @@
 What changed for users in each version, newest first. The Release workflow
 (`docs/releasing.md`) puts a version's section in its GitHub release, so add one before releasing.
 
-## 1.0.3
-
-### Changed
-- Tapping a currency's icon opens its chart, as tapping one of its cards does. The website's headings do the same.
-
-### Fixed
-- The chart of gram gold has its own title, instead of the dollar's.
-
 ## 1.0.2
 
 ### Changed
 - All rate cards are equally wide, and their text is a little smaller, so that more of them fit on the screen. The
   website has the same.
+- Tapping a currency's icon opens its chart, as tapping one of its cards does. The website's headings do the same.
+
+### Fixed
+- The chart of gram gold has its own title, instead of the dollar's.
 
 ## 1.0.1
 
