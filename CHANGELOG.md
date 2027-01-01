@@ -9,6 +9,9 @@ What changed for users in each version, newest first. The Release workflow
 - On the website, choosing another currency no longer adds a step to the browser's history: Back returns to the page
   you came from. On a phone, where the chart covers the list, Back returns to the list first.
 
+### Fixed
+- The Mac app's window can't be made so small that its content no longer fits.
+
 ## 1.0.2
 
 ### Changed
