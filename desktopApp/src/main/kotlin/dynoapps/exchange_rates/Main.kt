@@ -1,5 +1,6 @@
 package dynoapps.exchange_rates
 
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
@@ -11,10 +12,14 @@ import dynoapps.exchange_rates.desktop.resources.Res
 import dynoapps.exchange_rates.desktop.resources.app_icon
 import dynoapps.exchange_rates.di.desktopModules
 import java.awt.Desktop
+import java.awt.Dimension
 import java.awt.desktop.QuitStrategy
 import kotlin.system.exitProcess
 import org.jetbrains.compose.resources.painterResource
 import org.koin.core.context.startKoin
+
+/** As small as a phone, which the screens are made for. Below that, texts and buttons no longer fit. */
+private val MINIMUM_SIZE = Dimension(400, 600)
 
 fun main() {
     // Without this ⌘Q ends a Mac app on the spot, before the window's content can save the last rates.
@@ -33,6 +38,7 @@ fun main() {
             title = koin.get<AppInfo>().name,
             icon = painterResource(Res.drawable.app_icon),
         ) {
+            LaunchedEffect(Unit) { window.minimumSize = MINIMUM_SIZE }
             DesktopApp(koin)
         }
     }
