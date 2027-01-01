@@ -48,6 +48,8 @@ flowchart TD
    screen, update its screenshots ([testing.md](testing.md)). A change that users notice gets a line in `CHANGELOG.md`.
 3. Open a pull request to `develop`. **Android CI** runs the tests, the screenshot comparison and lint, compiles the
    shared code for iOS, and launches and tests both APKs.
+   When only `web/`, `docs/`, `assets/` or Markdown files changed, it only tests the website and the server, and skips
+   the rest (`.github/scripts/needs-android-checks.sh`).
 4. When it passes, merge with a merge commit. Pull requests don't wait for the iOS tests.
 
 ## Check develop
@@ -56,7 +58,7 @@ A merge starts up to three workflows:
 
 | Workflow | Runs when | What it does |
 |---|---|---|
-| Android CI | Always | The same checks again, on `develop`. It also builds the app bundle for Google Play. |
+| Android CI | Always, but with light checks when only the website or documents changed | The same checks again, on `develop`. It also builds the app bundle for Google Play. |
 | iOS | Shared code, `iosApp/`, `desktopApp/` or the build changed | Runs the tests in a simulator, builds the Xcode project, and builds and starts the Mac package. |
 | Deploy server | The server, `web/`, `core/` or the build changed | Tests the server, deploys it with the website to Cloud Run, and checks that it answers. |
 

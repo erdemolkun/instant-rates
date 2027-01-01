@@ -59,7 +59,8 @@ release builds, and an `apksim` job that launches both APKs, runs `.github/scrip
 and runs the device tests (`app/src/androidTest`) without an emulator. It also compiles
 `core/`, `shared/`, `ui/` and their tests for iOS, which Linux can do. Running them there needs a Mac:
 `ios.yml` does it on `develop` after a merge, and `./gradlew iosSimulatorArm64Test` on a Mac of your own
-(`docs/testing.md` says what that needs). Make sure a change builds
+(`docs/testing.md` says what that needs). When only `web/`, `docs/`, `assets/` or Markdown files changed, CI only
+runs the website's and the server's tests. Make sure a change builds
 and its tests pass before calling it done.
 
 ### Screenshots
