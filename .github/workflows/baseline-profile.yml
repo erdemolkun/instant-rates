@@ -65,8 +65,8 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
-            ./gradlew :app:generateBaselineProfile -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.enabledRules=BaselineProfile -Pandroid.testInstrumentationRunnerArguments.class=dynoapps.exchange_rates.baselineprofile.BaselineProfileGenerator
-            ./gradlew :baselineprofile:connectedBenchmarkReleaseAndroidTest -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.enabledRules=Macrobenchmark -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR -Pandroid.testInstrumentationRunnerArguments.class=dynoapps.exchange_rates.baselineprofile.StartupBenchmark
+            ./gradlew :app:generateBaselineProfile -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.enabledRules=BaselineProfile -Pandroid.testInstrumentationRunnerArguments.class=com.dynoapps.currencies.baselineprofile.BaselineProfileGenerator
+            ./gradlew :baselineprofile:connectedBenchmarkReleaseAndroidTest -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.enabledRules=Macrobenchmark -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR -Pandroid.testInstrumentationRunnerArguments.class=com.dynoapps.currencies.baselineprofile.StartupBenchmark
 
       - name: Print the startup times
         run: |
@@ -79,7 +79,7 @@ jobs:
       - name: Check the profile has the app's screens
         run: |
           for screen in LandingScreenKt ChartScreenKt; do
-            grep -q "Ldynoapps/exchange_rates/$screen;" app/src/main/generated/baselineProfiles/baseline-prof.txt ||
+            grep -q "Lcom/dynoapps/currencies/$screen;" app/src/main/generated/baselineProfiles/baseline-prof.txt ||
               { echo "::error::The baseline profile doesn't have $screen."; exit 1; }
           done
 

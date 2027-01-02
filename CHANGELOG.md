@@ -3,6 +3,13 @@
 What changed for users in each version, newest first. The Release workflow
 (`docs/releasing.md`) puts a version's section in its GitHub release, so add one before releasing.
 
+## 1.1
+
+### Changed
+- The Android app is a new app for your phone, with the ID `com.dynoapps.currencies`. It installs next to an older version
+  instead of updating it, and starts without its alarms and settings. Uninstall the older version when you no longer
+  need it.
+
 ## 1.0.3
 
 ### Changed

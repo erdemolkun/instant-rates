@@ -298,7 +298,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "dynoapps.exchangerates.debug";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.dynoapps.currencies.debug";
 				PRODUCT_NAME = InstantRates;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -324,7 +324,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "dynoapps.exchangerates";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.dynoapps.currencies";
 				PRODUCT_NAME = InstantRates;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -339,7 +339,7 @@
 				ARCHS = arm64;
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = "dynoapps.exchangerates.uitests";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.dynoapps.currencies.uitests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_VERSION = 5.0;
@@ -354,7 +354,7 @@
 				ARCHS = arm64;
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = "dynoapps.exchangerates.uitests";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.dynoapps.currencies.uitests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_VERSION = 5.0;

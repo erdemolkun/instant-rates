@@ -47,6 +47,13 @@ the profile changed, it opens a pull request with it, or updates the open one, a
 there. It needs **Allow GitHub Actions to create and approve pull requests**, in Settings → Actions →
 General.
 
+## Google Play
+
+The app isn't on Google Play at the moment. It starts over there as a new app, `com.dynoapps.currencies`; the old one was
+`dynoapps.exchange_rates`. The ID can't change once a bundle is uploaded. When the new app is live, put its link back
+in `README.md` and on the project page:
+`https://play.google.com/store/apps/details?id=com.dynoapps.currencies`.
+
 ## Signing
 
 The APK is the `release` build: minified like the Play one, but signed with the shared debug key in

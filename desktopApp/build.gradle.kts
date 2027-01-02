@@ -38,7 +38,7 @@ dependencies {
 }
 
 compose.resources {
-    packageOfResClass = "dynoapps.exchange_rates.desktop.resources"
+    packageOfResClass = "com.dynoapps.currencies.desktop.resources"
 }
 
 /** The version in gradle.properties, as in app/build.gradle.kts, without the build number. */
@@ -47,7 +47,7 @@ val versionName = listOf("versionMajor", "versionMinor", "versionPatch").map { p
 
 compose.desktop {
     application {
-        mainClass = "dynoapps.exchange_rates.MainKt"
+        mainClass = "com.dynoapps.currencies.MainKt"
         jvmArgs += listOf("-Dapp.version=$versionName", "-Drates.server.url=${property("ratesServerUrl")}")
         // The release package leaves out the library code that the app doesn't use, which is most of it.
         buildTypes.release.proguard {
@@ -65,7 +65,7 @@ compose.desktop {
             // missing: saving the settings needs jdk.unsupported, for one.
             modules("java.instrument", "java.management", "jdk.unsupported")
             macOS {
-                bundleID = "dynoapps.exchangerates.mac"
+                bundleID = "com.dynoapps.currencies.mac"
                 dockName = "Instant Currencies"
                 // Made from assets/art/orco_512.svg.
                 iconFile.set(project.file("icon.icns"))
