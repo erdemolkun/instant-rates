@@ -11,7 +11,7 @@ plugins {
 
 kotlin {
     android {
-        namespace = "dynoapps.exchange_rates.ui"
+        namespace = "com.dynoapps.currencies.ui"
         compileSdk {
             version = release(libs.versions.compileSdk.get().toInt()) {
                 minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
@@ -76,7 +76,7 @@ kotlin {
 }
 
 compose.resources {
-    packageOfResClass = "dynoapps.exchange_rates.ui.resources"
+    packageOfResClass = "com.dynoapps.currencies.ui.resources"
     // The app uses them too.
     publicResClass = true
 }

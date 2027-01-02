@@ -7,7 +7,7 @@ plugins {
 
 kotlin {
     android {
-        namespace = "dynoapps.exchange_rates.testing"
+        namespace = "com.dynoapps.currencies.testing"
         compileSdk {
             version = release(libs.versions.compileSdk.get().toInt()) {
                 minorApiLevel = libs.versions.compileSdkMinor.get().toInt()

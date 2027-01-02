@@ -1,0 +1,57 @@
+package com.dynoapps.currencies.alarm
+
+import android.Manifest
+import android.app.Notification
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import com.dynoapps.currencies.MainActivity
+import com.dynoapps.currencies.R
+import com.dynoapps.currencies.data.SourcesRepository
+import com.dynoapps.currencies.notification.NotificationChannels
+import kotlinx.coroutines.runBlocking
+
+/**
+ * [AlarmNotifier] that shows a system notification, which opens the app. Shows nothing if the
+ * notification permission was denied.
+ */
+class NotificationAlarmNotifier(
+    private val context: Context,
+    private val sourcesRepository: SourcesRepository,
+) : AlarmNotifier {
+
+    override fun notify(triggered: TriggeredAlarm) {
+        val alarm = triggered.alarm
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+
+        val message = runBlocking { triggered.message(sourcesRepository.source(alarm.source)?.name.orEmpty()) }
+        // Opens the alarms screen, where the fired alarm is gone and others can be checked.
+        val openAlarms = PendingIntent.getActivity(
+            context,
+            0,
+            Intent(context, MainActivity::class.java).setAction(MainActivity.ACTION_OPEN_ALARMS),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val notification = NotificationCompat.Builder(context, NotificationChannels.ALARM)
+            .setSmallIcon(R.drawable.ic_alarm)
+            .setContentTitle(context.getString(R.string.app_name))
+            .setDefaults(Notification.DEFAULT_SOUND or Notification.DEFAULT_VIBRATE or Notification.DEFAULT_LIGHTS)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(message))
+            .setColor(ContextCompat.getColor(context, R.color.notification))
+            .setContentIntent(openAlarms)
+            .setContentText(message)
+            .setAutoCancel(true)
+            .build()
+        // One notification per alarm and direction; a newer one replaces it.
+        val tag = if (triggered.crossedAbove) "increasing" else "decreasing"
+        NotificationManagerCompat.from(context).notify(tag, alarm.notificationId, notification)
+    }
+}

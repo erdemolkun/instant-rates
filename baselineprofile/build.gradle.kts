@@ -7,7 +7,7 @@ plugins {
 //   ./gradlew :app:generateReleaseBaselineProfile
 // The result lands in app/src/main/generated/baselineProfiles.
 android {
-    namespace = "dynoapps.exchange_rates.baselineprofile"
+    namespace = "com.dynoapps.currencies.baselineprofile"
     compileSdk {
         version = release(libs.versions.compileSdk.get().toInt()) {
             minorApiLevel = libs.versions.compileSdkMinor.get().toInt()

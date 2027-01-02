@@ -15,7 +15,7 @@ kotlin {
         freeCompilerArgs.add("-Xexpect-actual-classes")
     }
     android {
-        namespace = "dynoapps.exchange_rates.shared"
+        namespace = "com.dynoapps.currencies.shared"
         compileSdk {
             version = release(libs.versions.compileSdk.get().toInt()) {
                 minorApiLevel = libs.versions.compileSdkMinor.get().toInt()

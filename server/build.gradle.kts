@@ -24,7 +24,7 @@ tasks.processResources {
 }
 
 application {
-    mainClass.set("dynoapps.exchange_rates.server.MainKt")
+    mainClass.set("com.dynoapps.currencies.server.MainKt")
 }
 
 dependencies {

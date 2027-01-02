@@ -42,7 +42,7 @@ fun buildVersionCode(): Int {
 }
 
 android {
-    namespace = "dynoapps.exchange_rates"
+    namespace = "com.dynoapps.currencies"
     compileSdk {
         version = release(libs.versions.compileSdk.get().toInt()) {
             minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
@@ -111,7 +111,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "dynoapps.exchange_rates"
+        applicationId = "com.dynoapps.currencies"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = buildVersionCode()

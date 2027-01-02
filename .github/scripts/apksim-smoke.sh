@@ -193,7 +193,7 @@ step_sources() {
 
 step_alarm_intent() {
   STEP="Alarm notification intent"
-  sim am --instance "$INSTANCE" start -n "$COMPONENT" -a dynoapps.exchange_rates.action.OPEN_ALARMS > /dev/null ||
+  sim am --instance "$INSTANCE" start -n "$COMPONENT" -a com.dynoapps.currencies.action.OPEN_ALARMS > /dev/null ||
     { broken "send the intent"; return 1; }
   wait_for "Add Alarm" && wait_gone "Menu" && back && wait_for "Menu"
 }

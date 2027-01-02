@@ -1,0 +1,41 @@
+package com.dynoapps.currencies.alarm
+
+import com.dynoapps.currencies.data.SourceType
+import com.dynoapps.currencies.model.rates.AvgRate
+import com.dynoapps.currencies.model.rates.BuySellRate
+import com.dynoapps.currencies.model.rates.RateType
+import com.dynoapps.currencies.model.rates.ValueType
+import kotlin.test.Test
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+/** The alarm rule the app's checker uses, and the server will. */
+class AlarmCrossingTest {
+
+    private fun alarm(isAbove: Boolean, valueType: ValueType? = null) =
+        Alarm(value = 41f, isAbove = isAbove, source = SourceType(1), rateType = RateType.USD, valueType = valueType)
+
+    private fun avg(value: Float) = AvgRate(RateType.USD, value)
+
+    @Test
+    fun above_firesWhenTheRateGoesFromAtOrBelowToAbove() {
+        assertTrue(alarm(isAbove = true).isCrossedBy(avg(40.9f), avg(41.1f)))
+        assertTrue(alarm(isAbove = true).isCrossedBy(avg(41f), avg(41.1f)))
+        assertFalse(alarm(isAbove = true).isCrossedBy(avg(41.1f), avg(41.2f)))
+        assertFalse(alarm(isAbove = true).isCrossedBy(avg(41.2f), avg(40f)))
+    }
+
+    @Test
+    fun below_firesWhenTheRateGoesFromAtOrAboveToBelow() {
+        assertTrue(alarm(isAbove = false).isCrossedBy(avg(41f), avg(40.9f)))
+        assertFalse(alarm(isAbove = false).isCrossedBy(avg(40.9f), avg(40.8f)))
+    }
+
+    @Test
+    fun buySellAlarms_compareTheSellingPrice_unlessTheyChoseBuy() {
+        val before = BuySellRate(RateType.USD, buy = 40.5f, sell = 40.9f)
+        val now = BuySellRate(RateType.USD, buy = 40.8f, sell = 41.2f)
+        assertTrue(alarm(isAbove = true).isCrossedBy(before, now))
+        assertFalse(alarm(isAbove = true, valueType = ValueType.BUY).isCrossedBy(before, now))
+    }
+}
