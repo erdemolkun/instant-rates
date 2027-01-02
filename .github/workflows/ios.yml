@@ -1,9 +1,10 @@
 name: iOS
 
-# Runs the tests of core, shared and ui in an iOS simulator, and builds and starts the iOS app and the Mac package,
-# on a Mac. GitHub is often short of those, so this only runs on develop, after merging, and only when the shared
-# code, those apps or the build changed. Pull requests don't wait for it: Android CI runs the same tests on the
-# JVM, and compiles all of it for iOS on Linux. docs/testing.md says how to run them on a Mac of your own.
+# Runs the tests of core, shared and ui in an iOS simulator, goes through the iOS app's screens, and builds and
+# starts the Mac package, on a Mac. GitHub is often short of those, so this only runs on develop, after merging,
+# and only when the shared code, those apps or the build changed. Pull requests don't wait for it: Android CI runs
+# the same tests on the JVM, and compiles all of it for iOS on Linux. docs/testing.md says how to run them on a Mac
+# of your own.
 on:
   push:
     branches: [ develop ]
@@ -36,7 +37,7 @@ permissions:
 jobs:
   shared-code:
     runs-on: macos-latest
-    timeout-minutes: 40
+    timeout-minutes: 60  # going through the app's screens takes 20 of them
 
     steps:
       - uses: actions/checkout@v7

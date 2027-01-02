@@ -18,7 +18,7 @@ only its start, its notifications, its network engine and the places where its f
 
 1. **Try the iOS app on a real iPhone.** Still untested there: the chart, an alarm with its notification, Turkish
    texts, and swiping an alarm.
-2. **Release to TestFlight.** Ready: the privacy manifest, the answer about encryption, and a check that the app starts
+2. **Release to TestFlight.** Ready: the privacy manifest, the answer about encryption, and a check that the app's screens work
    ([ios.md](ios.md)). Still needed: a paid Apple Developer account, the app's entry in App Store Connect, and a
    workflow that signs and uploads it.
 3. **Prove that requests come from the app.** Android sends a Firebase App Check token; iOS sends nothing. App Attest is

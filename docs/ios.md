@@ -14,23 +14,22 @@ It isn't in the App Store, and is not finished. It runs on iOS 16 and newer.
 The first build takes several minutes. To run it on your own iPhone, choose your team under the `iosApp`
 target's Signing & Capabilities. Don't commit that change.
 
-From a terminal, this shows whether it builds:
+From a terminal, this builds the app and goes through its screens in English and Turkish, as a user does:
 
 ```
-xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug \
-  -destination 'generic/platform=iOS Simulator' -derivedDataPath iosApp/build build CODE_SIGNING_ALLOWED=NO
+bash .github/scripts/ios-app-check.sh
 ```
 
-and this whether the built app starts, in a simulator of its own that it deletes again. It also takes screenshots,
-in English and Turkish:
+It taps through the menu, the chart, every dialog, the alarms and the dark theme, and fails if something doesn't show.
+The pictures of all those screens are then in `iosApp/build/screenshots`. It uses a simulator of its own, which it
+deletes again, and takes 10 to 20 minutes. What it does is in `iosApp/iosAppUITests`. Run from Xcode, that test also
+works, but it removes an alarm from the simulator you chose.
 
-```
-bash .github/scripts/ios-app-check.sh \
-  iosApp/build/Build/Products/Debug-iphonesimulator/InstantRates.app iosApp/build/screenshots
-```
+To get the pictures without a Mac, start the iOS workflow on GitHub with "Only go through the iOS app's screens"
+ticked, and download `ios-screenshots` from the run's page.
 
 Only a Mac can build it. Linux can compile the Kotlin code for iOS, which Android CI does for every pull
-request; the iOS workflow builds and starts the app after a merge to `develop`.
+request; the iOS workflow goes through the app's screens after a merge to `develop`.
 
 ## How the build works
 
