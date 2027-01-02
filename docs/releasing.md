@@ -49,10 +49,8 @@ General.
 
 ## Google Play
 
-The app isn't on Google Play at the moment. It starts over there as a new app, `com.dynoapps.currencies`; the old one was
-`dynoapps.exchange_rates`. The ID can't change once a bundle is uploaded. When the new app is live, put its link back
-in `README.md` and on the project page:
-`https://play.google.com/store/apps/details?id=com.dynoapps.currencies`.
+The Android app's ID there is `dynoapps.exchange_rates`, while the code's package is `com.dynoapps.currencies`. Only the ID
+matters to Google Play and to phones: with another one it would be another app. No workflow uploads the bundle.
 
 ## Signing
 

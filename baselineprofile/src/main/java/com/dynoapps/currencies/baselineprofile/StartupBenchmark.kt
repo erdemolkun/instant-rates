@@ -42,7 +42,7 @@ class StartupBenchmark(private val compilationMode: CompilationMode) {
 
     companion object {
         // The release build type has no application ID suffix.
-        private const val PACKAGE_NAME = "com.dynoapps.currencies"
+        private const val PACKAGE_NAME = "dynoapps.exchange_rates"
 
         @JvmStatic
         @Parameterized.Parameters(name = "{0}")

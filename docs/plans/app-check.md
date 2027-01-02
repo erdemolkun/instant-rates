@@ -23,10 +23,10 @@ accept only requests from the genuine app on a real device.
 1. **Firebase:** in the Firebase console, add Firebase to the existing Google Cloud project
    `instant-rates-518310`.
 2. **Register two Android apps** in that Firebase project:
-   - `com.dynoapps.currencies`, the release app, with the SHA-256 fingerprints of the release
+   - `dynoapps.exchange_rates`, the release app, with the SHA-256 fingerprints of the release
      signing key. With Play App Signing, use the app signing key's fingerprint from Play Console →
      Setup → App signing, plus the upload key's.
-   - `com.dynoapps.currencies.debug`, the debug build, with the debug key's fingerprint
+   - `dynoapps.exchange_rates.debug`, the debug build, with the debug key's fingerprint
      (`./gradlew signingReport`).
 
    Then put three values in `gradle.properties`: each app's **App ID** (Project settings → Your

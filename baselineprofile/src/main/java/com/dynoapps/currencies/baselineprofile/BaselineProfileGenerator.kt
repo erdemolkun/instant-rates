@@ -53,7 +53,7 @@ class BaselineProfileGenerator {
 
     private companion object {
         // The release build type has no application ID suffix.
-        const val PACKAGE_NAME = "com.dynoapps.currencies"
+        const val PACKAGE_NAME = "dynoapps.exchange_rates"
         const val RATES_TIMEOUT_MILLIS = 20_000L
         const val SCREEN_TIMEOUT_MILLIS = 10_000L
         const val CHART_DRAW_MILLIS = 3_000L

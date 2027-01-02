@@ -25,10 +25,10 @@
             android:windowSoftInputMode="adjustResize"
             android:theme="@style/AppTheme" />
 
-        <!-- The launcher entry keeps its old name, so icons users placed on their home screen keep
-             working. -->
+        <!-- The launcher entry keeps its old name, with the code's old package, so icons users placed on
+             their home screen keep working. -->
         <activity-alias
-            android:name=".LandingActivity"
+            android:name="dynoapps.exchange_rates.LandingActivity"
             android:exported="true"
             android:targetActivity=".MainActivity">
 
