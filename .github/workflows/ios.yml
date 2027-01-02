@@ -20,6 +20,11 @@ on:
       - '.github/workflows/ios.yml'
       - '.github/scripts/ios-app-check.sh'
   workflow_dispatch:
+    inputs:
+      screenshots_only:
+        description: Only go through the iOS app's screens and keep the pictures
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -31,7 +36,7 @@ permissions:
 jobs:
   shared-code:
     runs-on: macos-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
 
     steps:
       - uses: actions/checkout@v7
@@ -46,9 +51,11 @@ jobs:
         uses: gradle/actions/setup-gradle@v5
 
       - name: Tests in an iOS simulator
+        if: ${{ !inputs.screenshots_only }}
         run: ./gradlew iosSimulatorArm64Test
 
       - name: Count the tests
+        if: ${{ !inputs.screenshots_only }}
         shell: bash  # with pipefail, so that none fails the job
         run: |
           python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
@@ -62,16 +69,8 @@ jobs:
           PY
 
       # In the same job as the tests, so that it doesn't need another Mac.
-      - name: Build the app
-        run: >
-          xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug
-          -destination 'generic/platform=iOS Simulator' -derivedDataPath iosApp/build
-          build CODE_SIGNING_ALLOWED=NO
-
-      - name: Check that the app starts
-        run: >
-          bash .github/scripts/ios-app-check.sh
-          iosApp/build/Build/Products/Debug-iphonesimulator/InstantRates.app iosApp/build/screenshots
+      - name: Build the app, and go through its screens
+        run: bash .github/scripts/ios-app-check.sh iosApp/build/screenshots
 
       - name: Upload the app's screenshots
         if: always()
@@ -83,6 +82,7 @@ jobs:
 
       # Here too, so that a problem shows before a release: only a Mac can make the package.
       - name: Build the Mac package, and check that it starts
+        if: ${{ !inputs.screenshots_only }}
         run: |
           ./gradlew :desktopApp:packageReleaseDmg
           bash .github/scripts/mac-package-check.sh desktopApp/build/compose/binaries/main-release/dmg/*.dmg
