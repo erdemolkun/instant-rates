@@ -20,6 +20,8 @@ env:
 jobs:
   release:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
 
     steps:
       - name: Release only develop
@@ -49,6 +51,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v5
 
       - name: Check the version and its changelog
+        id: version
         run: |
           version=$(./gradlew -q help | sed -n 's/^Version : //p' | head -1)
           [ -n "$version" ] || { echo "::error::Couldn't read the version."; exit 1; }
@@ -71,6 +74,7 @@ jobs:
           System Settings → Privacy & Security and choose **Open Anyway**.
           NOTES
           echo "VERSION_NAME=$version" >> "$GITHUB_ENV"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Assemble release APK
         run: ./gradlew assembleRelease
@@ -123,6 +127,26 @@ jobs:
           version=$(./gradlew -q help | sed -n 's/^Version : //p' | head -1)
           cp desktopApp/build/compose/binaries/main-release/dmg/*.dmg "instant-rates-mac-$version.dmg"
           gh release upload "v/$version" "instant-rates-mac-$version.dmg" --clobber
+
+  # After the release too, so that a problem with them can't stop one. The iOS app itself isn't released yet, so they
+  # are only a file, and not in the notes.
+  ios-screenshots:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # to add them to the release
+      actions: read  # to get them from the iOS workflow's run
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Add the iOS app's screenshots to the release
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          bash .github/scripts/release-ios-screenshots.sh "$VERSION" ios
+          zip="ios/ios-screenshots-$VERSION.zip"
+          if [ -f "$zip" ]; then gh release upload "v/$VERSION" "$zip" --clobber; fi
 
   # After the release, so a problem with the page can't stop one.
   project-page:
