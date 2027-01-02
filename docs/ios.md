@@ -26,7 +26,7 @@ deletes again, and takes 10 to 20 minutes. What it does is in `iosApp/iosAppUITe
 works, but it removes an alarm from the simulator you chose.
 
 To get the pictures without a Mac, start the iOS workflow on GitHub with "Only go through the iOS app's screens"
-ticked, and download `ios-screenshots` from the run's page.
+ticked, and download `ios-screenshots-` with the run's ID from the run's page.
 
 Only a Mac can build it. Linux can compile the Kotlin code for iOS, which Android CI does for every pull
 request; the iOS workflow goes through the app's screens after a merge to `develop`.
