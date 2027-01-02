@@ -23,6 +23,10 @@ The notes also show the app's screens. Those are the `Release_` images in `app/s
 which `ScreenshotTest` keeps up to date with the app like the others, so there is nothing to do for
 them. They are also attached as files, next to the APK, with a zip of all the test's screenshots.
 
+The iOS app's screenshots are attached as `ios-screenshots-<version>.zip`, but aren't in the notes while the iOS app isn't
+released. They come from the newest iOS run on `develop` that passed, and the job's summary says of which commit. If that
+run was still going when you released, run the `ios-screenshots` job again afterwards to replace them.
+
 After publishing, the **Project page** workflow copies the current screenshots to
 https://erdemolkun.github.io/instant-rates/. That page is the `gh-pages` branch: change its text there.
 The workflow can also be run by itself, from the Actions tab.

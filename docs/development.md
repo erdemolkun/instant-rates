@@ -71,9 +71,9 @@ If the iOS workflow fails, fix it in a pull request of its own. If GitHub had no
 2. Raise the version in `gradle.properties` and add its section to `CHANGELOG.md`, in a pull request.
 3. When Android CI has passed on `develop`, start the **Release** workflow by hand. It refuses a commit that hasn't
    passed, a version that is already released, and one without a changelog section.
-4. It tags the commit and publishes the GitHub release, with the APK and screenshots. A job of its own adds the Mac
-   package, some minutes later or when GitHub has a Mac free. Then it copies the screenshots
-   to the [project page](https://erdemolkun.github.io/instant-rates/).
+4. It tags the commit and publishes the GitHub release, with the APK and the screenshots of the Android and iOS
+   apps. A job of its own adds the Mac package, some minutes later or when GitHub has a Mac free. Then it copies the
+   Android screenshots to the [project page](https://erdemolkun.github.io/instant-rates/).
 
 [releasing.md](releasing.md) has the details, such as how the APK is signed.
 
