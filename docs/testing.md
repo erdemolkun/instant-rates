@@ -15,7 +15,7 @@ How the app is tested, checked against Google's
 | `core/`, `shared/` and `ui/` on iOS: the same tests as on the JVM | their `src/commonTest` | iOS simulator | iOS workflow, on `develop`; compiled in the build job |
 | The desktop app: the whole app in a window that isn't shown, with a made-up rates server; its files and notifications | `desktopApp/src/test` | JVM | build job |
 | The packaged and shrunk desktop app: Java accepts its code, it starts and makes its files | `.github/scripts/desktop-app-check.sh` | JVM, in a virtual display | build job; the Mac package in the iOS workflow, on `develop` |
-| The iOS app: it starts in English and Turkish and makes its files | `.github/scripts/ios-app-check.sh` | iOS simulator | iOS workflow, on `develop`, with screenshots |
+| The iOS app: its screens, dialogs, adding and removing an alarm, and the dark theme, in English and Turkish | `iosApp/iosAppUITests`, run by `.github/scripts/ios-app-check.sh` | iOS simulator | iOS workflow, on `develop`, with a picture of each screen |
 | `shared/` and `ui/` on the desktop: the same tests again, with its own number format and database | their `src/commonTest` | JVM | build job |
 | Website: rates, formatting, chart axis, polling, settings and texts | `web/test`; serving it in `server/.../WebsiteTest.kt` | Node, JVM | build job |
 | Unit test coverage of all modules (JaCoCo) | `coverageReport` | JVM | build job, a table on the run's page |

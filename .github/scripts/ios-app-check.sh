@@ -1,18 +1,26 @@
 #!/usr/bin/env bash
-# Checks that the iOS app starts, in English and Turkish: that it keeps running, makes its files and has Apple's
-# privacy manifest. Takes a screenshot of each language. It makes a simulator of its own and deletes it again, so
-# the ones on your Mac stay as they are. Needs a Mac with Xcode.
+# Builds the iOS app and goes through its screens in English and Turkish, as a user does (iosApp/iosAppUITests).
+# Saves a picture of each screen in a folder. It makes a simulator of its own and deletes it again, so the ones on
+# your Mac stay as they are. Needs a Mac with Xcode.
 #
-#   bash .github/scripts/ios-app-check.sh InstantRates.app screenshots-folder
+#   bash .github/scripts/ios-app-check.sh [folder-for-the-pictures]
 set -euo pipefail
+cd "$(dirname "$0")/../.."
 
-app=${1:?Give the app, built for the simulator} shots=${2:?Give a folder for the screenshots}
+build=iosApp/build
+pictures=${1:-$build/screenshots}
+mkdir -p "$pictures"
+# Made here, so nobody's own; xcodebuild doesn't write over an old one.
+rm -rf "$build/screens.xcresult" "$build/attachments"
+
+run() { xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug -derivedDataPath "$build" "$@"; }
+# Signed for this Mac only, which a simulator accepts without an Apple account.
+run -destination 'generic/platform=iOS Simulator' build-for-testing CODE_SIGN_IDENTITY=-
+
+app=$build/Build/Products/Debug-iphonesimulator/InstantRates.app
 plist() { /usr/libexec/PlistBuddy -c "Print :$1" "$app/Info.plist"; }
-id=$(plist CFBundleIdentifier)
-echo "$(plist CFBundleDisplayName) $(plist CFBundleShortVersionString), $id"
+echo "$(plist CFBundleDisplayName) $(plist CFBundleShortVersionString), $(plist CFBundleIdentifier)"
 plutil -lint "$app/PrivacyInfo.xcprivacy"
-mkdir -p "$shots"
-log=$(mktemp)
 
 # The same iPhone and iOS as one that Xcode already has, because not every pair of them works.
 read -r type runtime < <(xcrun simctl list devices available -j | python3 -c '
@@ -26,45 +34,34 @@ echo "$type, $runtime"
 phone=$(xcrun simctl create "Instant Rates check" "$type" "$runtime")
 trap 'xcrun simctl shutdown "$phone" > /dev/null 2>&1 || true; xcrun simctl delete "$phone"' EXIT
 xcrun simctl bootstatus "$phone" -b
-xcrun simctl install "$phone" "$app"
-files="$(xcrun simctl get_app_container "$phone" "$id" data)/Library/Application Support"
+# The same in every picture.
+xcrun simctl status_bar "$phone" override --time 9:41 --batteryState charged --batteryLevel 100 || true
 
-# The first thing the app saves is the server's list of sources, so that is only expected when the server
-# answers. Asking it first also wakes it up.
+# Without the server there are no rates, and then the test can't go on. Asking it first also wakes it up.
 server=
 if curl -fsS --max-time 30 --retry 2 -o /dev/null "$(plist RatesServerUrl)v1/sources"; then server=1; fi
 
-start() {  # language, region
-  echo "Starting in $1"
-  # With --console this ends when the app does, which is how a crash shows. The app's errors are in the log.
-  xcrun simctl launch --console --terminate-running-process "$phone" "$id" \
-    -AppleLanguages "($1)" -AppleLocale "$2" > "$log" 2>&1 &
-  local launch=$!
-  for _ in $(seq 30); do
-    sleep 1
-    kill -0 "$launch" 2> /dev/null || break
-    if [ -s "$files/alarms.db" ] && [ -s "$files/settings.preferences_pb" ]; then break; fi
-  done
-  # Time to get the rates and draw them, and for a late crash.
-  sleep 10
-  xcrun simctl io "$phone" screenshot "$shots/$1.png" || true
-  if ! kill -0 "$launch" 2> /dev/null; then
-    cat "$log"
-    echo "The app ended by itself." >&2
-    exit 1
-  fi
-  xcrun simctl terminate "$phone" "$id"
-  wait "$launch" || true
-  cat "$log"
-}
-start en en_US
-start tr tr_TR
+result=0
+run -destination "id=$phone" -parallel-testing-enabled NO -resultBundlePath "$build/screens.xcresult" \
+  test-without-building || result=$?
 
-[ -s "$files/alarms.db" ] || { echo "The app didn't open its database." >&2; exit 1; }
-if [ -z "$server" ]; then
-  echo "::warning title=iOS app::The rates server couldn't be reached, so only starting was checked."
-elif [ ! -s "$files/settings.preferences_pb" ]; then
-  echo "The app didn't save its settings." >&2
+# Also after a failure, when they show what went wrong. Xcode adds a number and an ID to each name.
+xcrun xcresulttool export attachments --path "$build/screens.xcresult" --output-path "$build/attachments"
+python3 - "$build/attachments" "$pictures" <<'PY'
+import json, pathlib, re, shutil, sys
+attachments, pictures = map(pathlib.Path, sys.argv[1:])
+for test in json.loads((attachments / "manifest.json").read_text()):
+    for file in test["attachments"]:
+        name = re.sub(r"_\d+_[0-9A-Fa-f-]{36}", "", file["suggestedHumanReadableName"])
+        shutil.copy(attachments / file["exportedFileName"], pictures / name.replace("/", "-"))
+PY
+ls "$pictures"
+[ "$result" = 0 ] || { echo "Going through the app's screens failed." >&2; exit "$result"; }
+if [ -n "$(find "$pictures" -name 'tr-*-theme.png')" ]; then
+  echo "Every screen of the iOS app opened."
+elif [ -n "$server" ]; then
+  echo "The app showed no rates, though the rates server answers." >&2
   exit 1
+else
+  echo "::warning title=iOS app::The rates server couldn't be reached, so only the first screen was checked."
 fi
-echo "The iOS app starts and works."

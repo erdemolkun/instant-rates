@@ -59,7 +59,7 @@ A merge starts up to three workflows:
 | Workflow | Runs when | What it does |
 |---|---|---|
 | Android CI | Always, but with light checks when only the website or documents changed | The same checks again, on `develop`. It also builds the app bundle for Google Play. |
-| iOS | Shared code, `iosApp/`, `desktopApp/` or the build changed | Runs the tests in a simulator, and builds and starts the iOS app and the Mac package. |
+| iOS | Shared code, `iosApp/`, `desktopApp/` or the build changed | Runs the tests in a simulator, goes through the iOS app's screens, and builds and starts the Mac package. |
 | Deploy server | The server, `web/`, `core/` or the build changed | Tests the server, deploys it with the website to Cloud Run, and checks that it answers. |
 
 If the iOS workflow fails, fix it in a pull request of its own. If GitHub had no Mac free, start it again once.
