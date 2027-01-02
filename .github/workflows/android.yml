@@ -153,10 +153,19 @@ jobs:
         if: github.event_name == 'push'
         env:
           RELEASE_PATH_ENCODED: ${{ secrets.RELEASE_PATH_ENCODED }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_ALIAS: ${{ secrets.RELEASE_ALIAS }}
+          RELEASE_PASSWORD: ${{ secrets.RELEASE_PASSWORD }}
         run: |
-          if [ -n "$RELEASE_PATH_ENCODED" ]; then
-            echo "$RELEASE_PATH_ENCODED" | base64 -d > release.jks
+          missing=
+          for name in RELEASE_PATH_ENCODED RELEASE_STORE_PASSWORD RELEASE_ALIAS RELEASE_PASSWORD; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error title=App bundle::Missing repository secrets:$missing. See docs/releasing.md."
+            exit 1
           fi
+          echo "$RELEASE_PATH_ENCODED" | base64 -d > release.jks
 
       - name: Build production bundle
         if: github.event_name == 'push'
@@ -165,6 +174,10 @@ jobs:
           RELEASE_ALIAS: ${{ secrets.RELEASE_ALIAS }}
           RELEASE_PASSWORD: ${{ secrets.RELEASE_PASSWORD }}
         run: ./gradlew bundleProduction
+
+      - name: Check the app bundle's signature
+        if: github.event_name == 'push'
+        run: bash .github/scripts/bundle-signature-check.sh app/build/outputs/bundle/production/*.aab
 
       - name: Upload app bundle
         if: github.event_name == 'push'

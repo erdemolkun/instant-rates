@@ -52,15 +52,25 @@ General.
 The Android app's ID there is `dynoapps.exchange_rates`, while the code's package is `com.dynoapps.currencies`. Only the ID
 matters to Google Play and to phones: with another one it would be another app. No workflow uploads the bundle.
 
+Android CI builds it on `develop`, as `app-bundle` on the run's page. It is signed with the key in four **repository
+secrets** (not environment secrets or variables), in Settings → Secrets and variables → Actions:
+
+- `RELEASE_PATH_ENCODED`: the keystore file in base64, not a path;
+- `RELEASE_STORE_PASSWORD`: the keystore's password;
+- `RELEASE_ALIAS`: the key's name in it;
+- `RELEASE_PASSWORD`: the key's password.
+
+The run fails when one is missing or the bundle isn't signed, and then that commit can't be released either. Its summary
+shows the key's fingerprints, to compare with the upload key in Play Console.
+
 ## Signing
 
 The APK is the `release` build: minified like the Play one, but signed with the shared debug key in
-`signing/debug.keystore`, because CI has no release key. That means:
+`signing/debug.keystore`. That means:
 
 - it can't be installed over the Play version, or the other way round;
 - the key is public, so only install APKs from the releases page.
 
-Signing it with the real key needs the `RELEASE_PATH_ENCODED` (the keystore, in base64),
-`RELEASE_STORE_PASSWORD`, `RELEASE_ALIAS` and `RELEASE_PASSWORD` repository secrets, which Android
-CI already reads for the app bundle, and the workflow building the `production` APK instead.
+Signing it with the real key needs the Release workflow to build the `production` APK instead, with the
+secrets that Android CI uses for the app bundle (see [Google Play](#google-play)).
 Phones with a debug-signed APK then have to uninstall it once.
