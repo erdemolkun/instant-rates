@@ -111,7 +111,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.dynoapps.currencies"
+        // Not the same as the code's package: Google Play and phones know the app by this, so it can never change.
+        applicationId = "dynoapps.exchange_rates"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = buildVersionCode()

@@ -77,4 +77,4 @@ If the iOS workflow fails, fix it in a pull request of its own. If GitHub had no
 
 [releasing.md](releasing.md) has the details, such as how the APK is signed.
 
-Google Play isn't part of this: the app isn't there yet, and no workflow uploads the app bundle. The iOS app isn't released yet.
+Google Play isn't part of this: no workflow uploads the app bundle there. The iOS app isn't released yet.

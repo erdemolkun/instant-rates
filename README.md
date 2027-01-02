@@ -52,6 +52,12 @@ Download the APK, or the app for a Mac with Apple silicon, from the
 [latest release](https://github.com/erdemolkun/instant-rates/releases/latest). How to install it on a Mac is in
 [docs/desktop.md](docs/desktop.md#install-it).
 
+<p align="center">
+    <a href="https://play.google.com/store/apps/details?id=dynoapps.exchange_rates">
+        <img src="https://play.google.com/intl/en_us/badges/images/generic/en_badge_web_generic.png" alt="Get it on Google Play!"/>
+    </a>
+</p>
+
 # Development
 
 [From a change to a release](docs/development.md) shows how the app is built, checked and released, with a diagram.
